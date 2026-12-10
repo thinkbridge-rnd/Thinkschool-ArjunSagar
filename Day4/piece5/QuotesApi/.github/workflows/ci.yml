@@ -1,0 +1,222 @@
+# REFERENCE COPY - THIS FILE IS NOT EXECUTED BY GITHUB.
+# GitHub Actions only runs workflows under the repository root's .github/workflows directory. The active workflow
+# is <repo root>/.github/workflows/ci.yml; this copy is kept inside the Day 4 Task 5 folder for submission and
+# review, and must be kept identical to the active one apart from this comment block. Paths below are relative to
+# the repository root (working-directory: Day4/piece5/QuotesApi), exactly as in the active workflow.
+name: CI
+
+# Runs on every push to any branch and on pull requests that target main.
+on:
+  push:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+defaults:
+  run:
+    working-directory: Day4/piece5/QuotesApi
+
+# Each test run writes to its own TestResults/<run> directory so reports never overwrite each other.
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: |
+          dotnet restore Quotes.Tests.Unit/Quotes.Tests.Unit.csproj
+          dotnet restore Quotes.Tests.Integration/Quotes.Tests.Integration.csproj
+
+      - name: Build
+        run: |
+          dotnet build Quotes.Tests.Unit/Quotes.Tests.Unit.csproj -c Release --no-restore
+          dotnet build Quotes.Tests.Integration/Quotes.Tests.Integration.csproj -c Release --no-restore
+
+      # Tests need no secrets: they generate a random JWT signing key per run, simulate Entra
+      # with a local RSA key (no network) and use a private in-memory SQLite database per test.
+      - name: Unit tests
+        run: >
+          dotnet test Quotes.Tests.Unit/Quotes.Tests.Unit.csproj -c Release --no-build
+          --logger "trx;LogFileName=unit.trx" --collect:"XPlat Code Coverage" --settings coverage.runsettings
+          --results-directory TestResults/unit
+
+      - name: API integration tests (SQLite)
+        if: ${{ !cancelled() }}
+        run: >
+          dotnet test Quotes.Tests.Integration/Quotes.Tests.Integration.csproj -c Release --no-build
+          --logger "trx;LogFileName=api.trx" --collect:"XPlat Code Coverage" --settings coverage.runsettings
+          --results-directory TestResults/sqlite
+
+      # Copy each run's report to a fixed path so the coverage job can find it deterministically.
+      - name: Stage coverage reports
+        if: ${{ !cancelled() }}
+        run: |
+          for run in unit sqlite; do
+            mkdir -p "TestResults/coverage-$run"
+            cp TestResults/$run/*/coverage.cobertura.xml "TestResults/coverage-$run/"
+          done
+
+      - name: Upload TRX results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: Day4/piece5/QuotesApi/TestResults/*/*.trx
+          if-no-files-found: warn
+
+      - name: Upload unit coverage
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-unit
+          path: Day4/piece5/QuotesApi/TestResults/coverage-unit/coverage.cobertura.xml
+          if-no-files-found: warn
+
+      - name: Upload SQLite coverage
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-sqlite
+          path: Day4/piece5/QuotesApi/TestResults/coverage-sqlite/coverage.cobertura.xml
+          if-no-files-found: warn
+
+  # The same integration suite against a REAL SQL Server 2022 container (Testcontainers; x64 runner, Docker preinstalled).
+  # TEST_DB_PROVIDER=SqlServer makes the test fixture start the container and fail if it cannot; there is no SQLite fallback.
+  integration-sqlserver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TEST_DB_PROVIDER: SqlServer
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore Quotes.Tests.Integration/Quotes.Tests.Integration.csproj
+
+      - name: Build
+        run: dotnet build Quotes.Tests.Integration/Quotes.Tests.Integration.csproj -c Release --no-restore
+
+      - name: API integration tests (SQL Server 2022)
+        run: >
+          dotnet test Quotes.Tests.Integration/Quotes.Tests.Integration.csproj -c Release --no-build
+          --logger "trx;LogFileName=api-sqlserver.trx" --collect:"XPlat Code Coverage" --settings coverage.runsettings
+          --results-directory TestResults/sqlserver
+
+      # The provider guard test only passes when the live database is SQL Server 2022, so its presence proves
+      # the suite really ran against it rather than skipping or falling back to SQLite.
+      - name: Verify the suite ran against SQL Server
+        if: ${{ !cancelled() }}
+        run: |
+          grep -Eq 'testName="[^"]*ActiveProvider_MatchesTheRequestedProvider[^"]*"[^>]*outcome="Passed"' TestResults/sqlserver/api-sqlserver.trx \
+            || { echo "SQL Server provider guard test did not pass"; exit 1; }
+
+      - name: Stage coverage report
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p TestResults/coverage-sqlserver
+          cp TestResults/sqlserver/*/coverage.cobertura.xml TestResults/coverage-sqlserver/
+
+      - name: Upload TRX results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-sqlserver
+          path: Day4/piece5/QuotesApi/TestResults/sqlserver/*.trx
+          if-no-files-found: warn
+
+      - name: Upload SQL Server coverage
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-sqlserver
+          path: Day4/piece5/QuotesApi/TestResults/coverage-sqlserver/coverage.cobertura.xml
+          if-no-files-found: warn
+
+  # Merges the coverage of all three runs (unit, SQLite, SQL Server) with ReportGenerator, which unions the
+  # covered lines per source line (it does NOT average the three percentages), then enforces the 70% gate.
+  coverage:
+    needs: [test, integration-sqlserver]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      # A failed test job must fail this job too; it can never be masked by the report steps below.
+      - name: Require all test jobs to have passed
+        run: |
+          echo "test: ${{ needs.test.result }}"
+          echo "integration-sqlserver: ${{ needs.integration-sqlserver.result }}"
+          [ "${{ needs.test.result }}" = success ] && [ "${{ needs.integration-sqlserver.result }}" = success ]
+
+      # download-artifact fails when an artifact is missing, so a run that produced no report cannot be skipped.
+      - name: Download unit coverage
+        if: ${{ !cancelled() }}
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage-unit
+          path: Day4/piece5/QuotesApi/TestResults/coverage-unit
+
+      - name: Download SQLite coverage
+        if: ${{ !cancelled() }}
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage-sqlite
+          path: Day4/piece5/QuotesApi/TestResults/coverage-sqlite
+
+      - name: Download SQL Server coverage
+        if: ${{ !cancelled() }}
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage-sqlserver
+          path: Day4/piece5/QuotesApi/TestResults/coverage-sqlserver
+
+      - name: Restore tools
+        if: ${{ !cancelled() }}
+        run: dotnet tool restore
+
+      - name: Generate combined coverage report
+        if: ${{ !cancelled() }}
+        run: >
+          dotnet reportgenerator
+          -reports:"TestResults/coverage-*/coverage.cobertura.xml"
+          -targetdir:CoverageReport
+          -reporttypes:"Cobertura;HtmlInline_AzurePipelines;TextSummary;MarkdownSummaryGithub"
+          -assemblyfilters:"+QuotesApi"
+
+      - name: Show coverage summary
+        if: ${{ !cancelled() }}
+        run: cat CoverageReport/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+
+      # Validates the report of every run plus the merged one; fails below 70% (exact, no rounding).
+      - name: Enforce 70% line coverage
+        if: ${{ !cancelled() }}
+        run: >
+          bash scripts/check-coverage.sh 70 CoverageReport/Cobertura.xml
+          TestResults/coverage-unit TestResults/coverage-sqlite TestResults/coverage-sqlserver
+
+      - name: Upload combined coverage report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: Day4/piece5/QuotesApi/CoverageReport
+          if-no-files-found: warn
