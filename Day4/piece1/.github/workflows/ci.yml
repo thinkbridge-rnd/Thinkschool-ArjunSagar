@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'day-*']
+  pull_request:
+    branches: [main, 'day-*']
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: |
+          dotnet restore Quotes.Tests.Unit/Quotes.Tests.Unit.csproj
+          dotnet restore Quotes.Tests.Integration/Quotes.Tests.Integration.csproj
+
+      - name: Build
+        run: |
+          dotnet build Quotes.Tests.Unit/Quotes.Tests.Unit.csproj -c Release --no-restore
+          dotnet build Quotes.Tests.Integration/Quotes.Tests.Integration.csproj -c Release --no-restore
+
+      # Tests need no secrets: they generate a random JWT signing key per run, simulate Entra
+      # with a local RSA key (no network) and use a private in-memory SQLite database per test.
+      - name: Unit tests
+        run: >
+          dotnet test Quotes.Tests.Unit/Quotes.Tests.Unit.csproj -c Release --no-build
+          --logger "trx;LogFileName=unit.trx" --results-directory TestResults
+
+      - name: API integration tests
+        if: ${{ !cancelled() }}
+        run: >
+          dotnet test Quotes.Tests.Integration/Quotes.Tests.Integration.csproj -c Release --no-build
+          --logger "trx;LogFileName=api.trx" --results-directory TestResults
+
+      - name: Upload TRX results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults/*.trx
+          if-no-files-found: warn
+
+  # The same integration suite against a REAL SQL Server 2022 container (Testcontainers; x64 runner, Docker preinstalled).
+  # TEST_DB_PROVIDER=SqlServer makes the test fixture start the container and fail if it cannot; there is no SQLite fallback.
+  integration-sqlserver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TEST_DB_PROVIDER: SqlServer
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore Quotes.Tests.Integration/Quotes.Tests.Integration.csproj
+
+      - name: Build
+        run: dotnet build Quotes.Tests.Integration/Quotes.Tests.Integration.csproj -c Release --no-restore
+
+      - name: API integration tests (SQL Server 2022)
+        run: >
+          dotnet test Quotes.Tests.Integration/Quotes.Tests.Integration.csproj -c Release --no-build
+          --logger "trx;LogFileName=api-sqlserver.trx" --results-directory TestResults
+
+      # The provider guard test only passes when the live database is SQL Server 2022, so its presence proves
+      # the suite really ran against it rather than skipping or falling back to SQLite.
+      - name: Verify the suite ran against SQL Server
+        if: ${{ !cancelled() }}
+        run: |
+          grep -Eq 'testName="[^"]*ActiveProvider_MatchesTheRequestedProvider[^"]*"[^>]*outcome="Passed"' TestResults/api-sqlserver.trx \
+            || { echo "SQL Server provider guard test did not pass"; exit 1; }
+
+      - name: Upload TRX results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-sqlserver
+          path: TestResults/*.trx
+          if-no-files-found: warn
