@@ -32,6 +32,7 @@ appsettings.Local.json
 *.trx
 coverage.cobertura.xml
 **/CoverageResults/
+**/CoverageReport/
 
 # IDE and OS files
 .DS_Store
