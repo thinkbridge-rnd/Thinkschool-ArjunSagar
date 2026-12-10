@@ -10,10 +10,13 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Host.UseSerilog((context, services, logger) => logger
     .ReadFrom.Configuration(context.Configuration)
     .ReadFrom.Services(services)
-    .Enrich.FromLogContext(), preserveStaticLogger: true);
+    .Enrich.FromLogContext()
+    .ForwardToOpenTelemetry(services), preserveStaticLogger: true);
 
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddQuotesTracing(builder.Configuration);
+// After tracing, so the SQL-stripping processor runs before the Azure exporter. Off unless Azure:Enabled (Key Vault + Application Insights).
+builder.Services.AddQuotesAzureMonitor(builder.Configuration);
 builder.Services.AddProblemDetails(options =>
     options.CustomizeProblemDetails = context =>
     {

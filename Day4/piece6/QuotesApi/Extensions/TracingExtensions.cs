@@ -21,17 +21,20 @@ public static class TracingExtensions
         var serviceName = section["ServiceName"] ?? "QuotesApi";
         var export = section.GetValue<bool>("ExportEnabled");
         var configuredEndpoint = section["OtlpEndpoint"];
+        // The Azure Monitor distro registers its own ASP.NET Core and HttpClient instrumentation; adding ours too would duplicate spans.
+        var azure = configuration.GetValue<bool>("Azure:Enabled");
 
         services.AddOpenTelemetry().WithTracing(tracing =>
         {
             tracing
                 .ConfigureResource(r => r.AddService(serviceName))
                 .AddSource(Telemetry.SourceName)
-                .AddAspNetCoreInstrumentation()
                 // Only the duration of each command is wanted. Query parameter values stay off (the default).
                 .AddEntityFrameworkCoreInstrumentation()
-                .AddHttpClientInstrumentation()
                 .AddProcessor(new StripSqlTextProcessor()); // before the exporter, so SQL text is never exported
+
+            if (!azure)
+                tracing.AddAspNetCoreInstrumentation().AddHttpClientInstrumentation();
 
             if (export)
             {

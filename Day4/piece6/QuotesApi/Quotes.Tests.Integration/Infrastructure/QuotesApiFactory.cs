@@ -80,6 +80,8 @@ public sealed class QuotesApiFactory : WebApplicationFactory<Program>
         // Test hosts never export telemetry: spans are collected in memory only. A setting from UseSetting takes
         // precedence over appsettings and environment variables, so OpenTelemetry__ExportEnabled=true cannot switch it back on.
         builder.UseSetting("OpenTelemetry:ExportEnabled", "false");
+        // Same for Azure: test hosts never read Key Vault or send anything to Application Insights, whatever the environment says.
+        builder.UseSetting("Azure:Enabled", "false");
         TestAuth.Configure(builder, _sqlServerConnectionString
             ?? (_filePath is null ? "DataSource=:memory:" : $"Data Source={_filePath}"));
         if (_sqlServerConnectionString is not null)
