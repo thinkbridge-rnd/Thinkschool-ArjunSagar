@@ -1,0 +1,6 @@
+root = true
+
+[*.cs]
+# Logging must use message templates with named properties, never interpolated or concatenated strings:
+# interpolation produces one unsearchable string instead of indexed key-value pairs.
+dotnet_diagnostic.CA2254.severity = error
