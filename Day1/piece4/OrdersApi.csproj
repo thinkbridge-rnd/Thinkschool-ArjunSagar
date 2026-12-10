@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>OrdersApi</RootNamespace>
+    <AssemblyName>OrdersApi</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="OrdersApi.Tests/**" />
+    <Compile Remove="OrderController.cs" />
+    <Compile Remove="original/**" />
+    <Content Remove="OrdersApi.Tests/**" />
+    <EmbeddedResource Remove="OrdersApi.Tests/**" />
+    <None Remove="OrdersApi.Tests/**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+<ItemGroup>
+    <Compile Remove="original/**/*.cs" />
+    <Compile Remove="OrdersApi.Tests/**/*.cs" />
+</ItemGroup>
+</Project>

@@ -1,0 +1,44 @@
+# .NET build outputs
+**/bin/
+**/obj/
+**/TestResults/
+**/publish/
+
+# Node.js
+**/node_modules/
+**/dist/
+**/.angular/
+
+# Local databases
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.mdf
+*.ldf
+
+# Secrets
+.env
+.env.*
+!.env.example
+secrets.json
+appsettings.Local.json
+*.pfx
+*.pem
+*.key
+
+# Test and coverage outputs
+*.trx
+coverage.cobertura.xml
+**/CoverageResults/
+
+# IDE and OS files
+.DS_Store
+.vs/
+.idea/
+*.user
+*.suo
+
+# AI tool local settings
+.claude/settings.local.json

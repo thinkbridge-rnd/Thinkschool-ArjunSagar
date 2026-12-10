@@ -1,0 +1,53 @@
+# Thinkschool - Arjun Sagar
+
+ThinkSchool Apprentice Software Engineer learning and implementation repository.
+
+## Repository structure
+
+Each day contains individual pieces representing assessment tasks.
+
+## Day 1 - Backend Foundations
+
+1. Environment setup
+2. Hello World in C# and TypeScript
+3. ASP.NET Core Quotes API
+4. Refactoring OrderController
+5. AI-assisted development
+6. Domain-driven design
+7. Collection aggregate
+
+## Day 2 - Backend Fundamentals
+
+1. Dependency injection
+2. Async and cancellation tokens
+3. Domain unit tests
+4. Rich domain models
+5. JWT, OAuth 2.0 and OpenID Connect
+6. JWT authentication
+7. Refresh token rotation
+
+## Day 3 - Security and Testing
+
+1. Microsoft Entra ID
+2. Authorization policies
+3. Securing API endpoints
+4. Testing pyramid
+5. xUnit, FluentAssertions and NSubstitute
+6. WebApplicationFactory integration testing
+7. SQL Server integration testing using Testcontainers
+
+## Development workflow
+
+- Create a separate branch for each practical task.
+- Preserve completed task implementations in their respective folders.
+- Review and test changes before committing.
+- Open a pull request and verify CI before merging into main.
+
+Historical workflow files are preserved inside individual task folders.
+Active GitHub Actions workflows are maintained in the root .github/workflows directory.
+
+## Technology stack
+
+.NET 10, C#, ASP.NET Core, EF Core, SQLite, SQL Server,
+Microsoft Entra ID, xUnit, FluentAssertions, NSubstitute,
+Testcontainers, Docker and GitHub Actions.

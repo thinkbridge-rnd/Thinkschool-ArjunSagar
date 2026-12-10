@@ -1,0 +1,94 @@
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text.Json;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
+using QuotesApi.Data;
+using QuotesApi.Models;
+
+namespace QuotesApi.Tests;
+
+/// <summary>
+/// Test-only auth setup. The signing key is random per test run, so no key is ever committed.
+/// Tests exercise the real authentication middleware; nothing is bypassed.
+/// </summary>
+public static class TestAuth
+{
+    public const string Issuer = "QuotesApi.Tests";
+    public const string Audience = "QuotesApi.Tests.Clients";
+    public const string Email = "tester@example.com";
+    public const string Password = "Test-Password-123!";
+
+    public static readonly byte[] SigningKey = RandomNumberGenerator.GetBytes(32);
+
+    public static void Configure(IWebHostBuilder builder, string dbPath)
+    {
+        builder.UseSetting("ConnectionStrings:DefaultConnection", $"Data Source={dbPath}");
+        builder.UseSetting("Jwt:Issuer", Issuer);
+        builder.UseSetting("Jwt:Audience", Audience);
+        builder.UseSetting("Jwt:SigningKey", Convert.ToBase64String(SigningKey));
+        builder.UseSetting("Jwt:AccessTokenMinutes", "15");
+    }
+
+    public static async Task SeedUserAsync(IServiceProvider services, string email = Email, string password = Password)
+    {
+        await using var scope = services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<QuotesDbContext>();
+        if (await db.Users.AnyAsync(u => u.Email == email)) return;
+        db.Users.Add(new User { Email = email, PasswordHash = BCrypt.Net.BCrypt.HashPassword(password, 4) });
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>Seeds the test user, logs in through the real endpoint and returns the client with a bearer header.</summary>
+    public static async Task<HttpClient> LoginAsync(this HttpClient http, IServiceProvider services)
+    {
+        await SeedUserAsync(services);
+        var res = await http.PostAsJsonAsync("/api/auth/login", new { email = Email, password = Password });
+        res.EnsureSuccessStatusCode();
+        var token = (await res.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("access_token").GetString();
+        http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        return http;
+    }
+
+    public static string CreateToken(
+        DateTime notBefore,
+        DateTime expires,
+        byte[]? key = null,
+        string issuer = Issuer,
+        string audience = Audience,
+        string algorithm = SecurityAlgorithms.HmacSha256) =>
+        new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
+        {
+            Issuer = issuer,
+            Audience = audience,
+            NotBefore = notBefore,
+            Expires = expires,
+            Subject = new ClaimsIdentity(new[] { new Claim("sub", "1") }),
+            SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key ?? SigningKey), algorithm),
+        });
+
+    public static string ExpiredToken() =>
+        CreateToken(DateTime.UtcNow.AddHours(-1), DateTime.UtcNow.AddMinutes(-1));
+
+    public static string ValidToken() =>
+        CreateToken(DateTime.UtcNow.AddMinutes(-1), DateTime.UtcNow.AddMinutes(10));
+
+    public static HttpRequestMessage Request(HttpMethod method, string url, string? token, object? body = null)
+    {
+        var req = new HttpRequestMessage(method, url);
+        if (body is not null) req.Content = JsonContent.Create(body);
+        if (token is not null) req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        return req;
+    }
+
+    public static DateTimeOffset NowTruncatedToSecond()
+    {
+        var now = DateTimeOffset.UtcNow;
+        return new DateTimeOffset(now.Year, now.Month, now.Day, now.Hour, now.Minute, now.Second, TimeSpan.Zero);
+    }
+}

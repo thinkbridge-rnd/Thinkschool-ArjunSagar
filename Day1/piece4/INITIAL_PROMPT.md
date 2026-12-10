@@ -1,0 +1,7 @@
+Create a deliberately poorly written OrderController.cs file for an ASP.NET Core 10 Minimal API using Entity Framework Core. The file should be approximately 300 lines long and contain one giant async action for POST /api/orders that handles everything from request validation, customer and product lookups, inventory checks and price calculations to business logic, database operations and HTTP response construction within the same method.
+
+Include exactly four empty catch blocks that silently swallow exceptions, use synchronous EF Core calls inside the async action and return Task<object> instead of strongly typed responses. Do not propagate cancellation tokens. Introduce a subtle off-by-one error while processing order items and a null dereference bug when accessing a customer or product that does not exist.
+
+Make the code resemble realistic legacy code by including hardcoded values, duplicated logic, unnecessary nesting, repeated database queries, inconsistent error responses and poor transaction handling. Do not separate the business logic or database access into services or repositories.
+
+Make sure the code is compilable, but do not fix any of the intentional bugs or add comments pointing them out. Do not write any tests or refactor the generated code. Leave the original file untouched once generated.
