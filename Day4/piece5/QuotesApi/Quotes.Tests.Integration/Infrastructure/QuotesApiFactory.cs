@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -7,6 +8,8 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
+using OpenTelemetry;
+using OpenTelemetry.Trace;
 using QuotesApi.Data;
 using QuotesApi.Extensions;
 using QuotesApi.Services;
@@ -65,12 +68,18 @@ public sealed class QuotesApiFactory : WebApplicationFactory<Program>
 
     public CapturingLogSink Logs { get; } = new();
 
+    /// <summary>Every finished span of this host, collected in memory (the process-wide ActivitySources feed every host's provider, so filter by trace id).</summary>
+    public List<Activity> Spans { get; } = new();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         // The application requires a connection string at startup. Point it at this factory's own database so
         // the development database named in appsettings can never be reached, even by accident.
         // Not "Development": that would load appsettings.Development.json and user secrets, and seed the dev user (a slow BCrypt hash).
         builder.UseEnvironment("Testing");
+        // Test hosts never export telemetry: spans are collected in memory only. A setting from UseSetting takes
+        // precedence over appsettings and environment variables, so OpenTelemetry__ExportEnabled=true cannot switch it back on.
+        builder.UseSetting("OpenTelemetry:ExportEnabled", "false");
         TestAuth.Configure(builder, _sqlServerConnectionString
             ?? (_filePath is null ? "DataSource=:memory:" : $"Data Source={_filePath}"));
         if (_sqlServerConnectionString is not null)
@@ -85,6 +94,7 @@ public sealed class QuotesApiFactory : WebApplicationFactory<Program>
         {
             // Serilog (ReadFrom.Services) discovers this sink; it replaces the former ILoggerProvider capture.
             services.AddSingleton<Serilog.Core.ILogEventSink>(Logs);
+            services.AddOpenTelemetry().WithTracing(t => t.AddInMemoryExporter(Spans));
 
             // Remove every registration AddDbContext made (options, their configuration callbacks, the context)
             // and register the context again against this factory's database only.

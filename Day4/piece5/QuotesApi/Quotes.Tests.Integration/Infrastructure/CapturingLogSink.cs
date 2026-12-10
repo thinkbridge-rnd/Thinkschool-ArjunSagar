@@ -5,8 +5,8 @@ using Serilog.Events;
 
 namespace Quotes.Tests.Integration;
 
-/// <summary>One captured log event: the rendered message plus every structured property (TraceId, QuoteId, ...).</summary>
-public sealed record CapturedLog(LogLevel Level, string Message, Dictionary<string, object?> State)
+/// <summary>One captured log event: the rendered message plus every structured property (TraceId, QuoteId, ...). ActivityTraceId is Serilog's top-level W3C TraceId, the OpenTelemetry trace id.</summary>
+public sealed record CapturedLog(LogLevel Level, string Message, Dictionary<string, object?> State, string? ActivityTraceId = null)
 {
     public string? TraceId => State.TryGetValue("TraceId", out var id) ? id as string : null;
 }
@@ -26,7 +26,7 @@ public sealed class CapturingLogSink : ILogEventSink
         foreach (var (name, value) in logEvent.Properties)
             state[name] = value is ScalarValue scalar ? scalar.Value : value.ToString();
 
-        Entries.Enqueue(new CapturedLog(ToLevel(logEvent.Level), logEvent.RenderMessage(), state));
+        Entries.Enqueue(new CapturedLog(ToLevel(logEvent.Level), logEvent.RenderMessage(), state, logEvent.TraceId?.ToString()));
     }
 
     private static LogLevel ToLevel(LogEventLevel level) => level switch

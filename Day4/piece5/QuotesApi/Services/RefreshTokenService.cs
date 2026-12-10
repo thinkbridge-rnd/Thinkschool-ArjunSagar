@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using QuotesApi.Data;
@@ -50,6 +51,22 @@ public sealed class RefreshTokenService
     /// </summary>
     public async Task<LoginResponse?> RotateAsync(string rawToken, CancellationToken ct)
     {
+        // One span around the whole rotation (transaction, compare-and-swap, reads, insert, commit). It is a child of the
+        // request span and the parent of the EF Core command spans. Tags: outcome and ids only, never tokens or hashes.
+        using var activity = Telemetry.Source.StartActivity("RefreshToken.Rotate");
+        try
+        {
+            return await RotateCoreAsync(rawToken, activity, ct);
+        }
+        catch
+        {
+            activity?.SetStatus(ActivityStatusCode.Error); // no exception message or stack: they could carry sensitive text
+            throw;
+        }
+    }
+
+    private async Task<LoginResponse?> RotateCoreAsync(string rawToken, Activity? activity, CancellationToken ct)
+    {
         var oldHash = _tokens.HashRefreshToken(rawToken);
         var newRaw = _tokens.CreateRefreshToken();
         var newHash = _tokens.HashRefreshToken(newRaw);
@@ -76,6 +93,10 @@ public sealed class RefreshTokenService
             var (access, expiresIn) = _tokens.CreateAccessToken(user);
             await tx.CommitAsync(ct);
 
+            activity?.SetTag("refresh.outcome", "rotated");
+            activity?.SetTag("user.id", old.UserId);
+            activity?.SetTag("refresh.family_id", old.FamilyId);
+
             _logger.LogInformation(
                 "Refresh token rotated. FamilyId={FamilyId} UserId={UserId}", old.FamilyId, old.UserId);
 
@@ -89,7 +110,10 @@ public sealed class RefreshTokenService
 
         // Unknown, expired, or revoked by logout: nothing to change.
         if (existing is null || !RefreshToken.IsReuse(existing.ReplacedByToken))
+        {
+            activity?.SetTag("refresh.outcome", "invalid");
             return null;
+        }
 
         // A replaced token was presented again (even if it has since expired): treat as leaked.
         var revoked = await _db.RefreshTokens
@@ -97,6 +121,11 @@ public sealed class RefreshTokenService
             .ExecuteUpdateAsync(s => s.SetProperty(t => t.RevokedAt, now), ct);
 
         await tx.CommitAsync(ct);
+
+        activity?.SetTag("refresh.outcome", "reuse_detected");
+        activity?.SetTag("user.id", existing.UserId);
+        activity?.SetTag("refresh.family_id", existing.FamilyId);
+        activity?.SetTag("refresh.revoked_count", revoked);
 
         _logger.LogWarning(
             "Refresh token reuse detected; token family revoked. FamilyId={FamilyId} UserId={UserId} RevokedCount={RevokedCount}",

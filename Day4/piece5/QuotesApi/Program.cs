@@ -13,6 +13,7 @@ builder.Host.UseSerilog((context, services, logger) => logger
     .Enrich.FromLogContext(), preserveStaticLogger: true);
 
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddQuotesTracing(builder.Configuration);
 builder.Services.AddProblemDetails(options =>
     options.CustomizeProblemDetails = context =>
     {
