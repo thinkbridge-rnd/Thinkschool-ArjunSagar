@@ -23,6 +23,7 @@ public static class AuthEndpointExtensions
         QuotesDbContext db,
         ITokenService tokens,
         RefreshTokenService refreshTokens,
+        ILogger<LoginRequest> logger,
         CancellationToken ct)
     {
         var errors = new Dictionary<string, string[]>();
@@ -42,13 +43,20 @@ public static class AuthEndpointExtensions
         var valid = BCrypt.Net.BCrypt.Verify(request.Password, user?.PasswordHash ?? DummyHash);
 
         if (user is null || !valid)
+        {
+            // Never the email or password: only the id of a known account (null when the email is unknown).
+            logger.LogWarning("Login rejected: invalid credentials. UserId={UserId}", user?.Id);
+
             return Results.Problem(
                 statusCode: StatusCodes.Status401Unauthorized,
                 title: "Invalid email or password.");
+        }
 
         var (accessToken, expiresIn) = tokens.CreateAccessToken(user);
 
         var refreshToken = await refreshTokens.IssueAsync(user, ct);
+
+        logger.LogInformation("User {UserId} logged in; access token valid for {ExpiresIn} seconds", user.Id, expiresIn);
 
         return Results.Ok(new LoginResponse(accessToken, refreshToken, expiresIn));
     }

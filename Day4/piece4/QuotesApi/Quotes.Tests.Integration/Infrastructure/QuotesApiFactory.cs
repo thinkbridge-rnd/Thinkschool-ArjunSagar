@@ -63,7 +63,7 @@ public sealed class QuotesApiFactory : WebApplicationFactory<Program>
     /// <summary>This factory's own clock. Tests advance it freely; no other factory sees the change.</summary>
     public FakeClock Clock { get; } = new(TestAuth.NowTruncatedToSecond());
 
-    public CapturingLoggerProvider Logs { get; } = new();
+    public CapturingLogSink Logs { get; } = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -81,9 +81,11 @@ public sealed class QuotesApiFactory : WebApplicationFactory<Program>
             builder.UseSetting("Entra:ClientId", EntraTestAuth.ClientId);
         }
 
-        builder.ConfigureLogging(l => l.AddProvider(Logs));
         builder.ConfigureServices(services =>
         {
+            // Serilog (ReadFrom.Services) discovers this sink; it replaces the former ILoggerProvider capture.
+            services.AddSingleton<Serilog.Core.ILogEventSink>(Logs);
+
             // Remove every registration AddDbContext made (options, their configuration callbacks, the context)
             // and register the context again against this factory's database only.
             if (_sqlServerConnectionString is null)

@@ -1,6 +1,16 @@
 using QuotesApi.Extensions;
+using Serilog;
+using Serilog.Context;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Serilog replaces the default logging provider. Levels and the JSON console sink come from the "Serilog" section of
+// appsettings*.json; ILogger<T> keeps working everywhere. ReadFrom.Services lets a host (e.g. the tests) add its own
+// sinks through DI; production registers none. preserveStaticLogger keeps parallel hosts from sharing Log.Logger.
+builder.Host.UseSerilog((context, services, logger) => logger
+    .ReadFrom.Configuration(context.Configuration)
+    .ReadFrom.Services(services)
+    .Enrich.FromLogContext(), preserveStaticLogger: true);
 
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddProblemDetails(options =>
@@ -18,6 +28,20 @@ builder.Services.AddProblemDetails(options =>
     });
 
 var app = builder.Build();
+
+// FIRST in the pipeline, so every log written while handling the request (request logging, exception handling,
+// authentication, endpoints, EF Core) carries the same TraceId. next() is awaited inside the using block: the pushed
+// property lives in an AsyncLocal, so it must stay open until the whole asynchronous request has finished.
+app.Use(async (context, next) =>
+{
+    using (LogContext.PushProperty("TraceId", context.TraceIdentifier))
+        await next(context);
+});
+
+// One structured "HTTP {RequestMethod} {RequestPath} responded {StatusCode} in {Elapsed} ms" line per request. Placed
+// outside the exception handler so a request that ends in an unhandled exception is still logged, as a 500.
+// The logger is taken from DI rather than the static Log.Logger (preserveStaticLogger above leaves that one unconfigured).
+app.UseSerilogRequestLogging(options => options.Logger = app.Services.GetRequiredService<Serilog.ILogger>());
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();

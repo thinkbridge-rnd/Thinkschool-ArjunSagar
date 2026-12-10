@@ -76,6 +76,9 @@ public sealed class RefreshTokenService
             var (access, expiresIn) = _tokens.CreateAccessToken(user);
             await tx.CommitAsync(ct);
 
+            _logger.LogInformation(
+                "Refresh token rotated. FamilyId={FamilyId} UserId={UserId}", old.FamilyId, old.UserId);
+
             return new LoginResponse(access, newRaw, expiresIn);
         }
 
