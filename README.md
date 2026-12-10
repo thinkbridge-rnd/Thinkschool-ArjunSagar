@@ -45,7 +45,7 @@ Each day contains individual pieces representing assessment tasks.
 
 Historical workflow files are preserved inside individual task folders.
 Active GitHub Actions workflows are maintained in the root .github/workflows directory.
-Day 4 CI and coverage details (active app: Day4/piece2/QuotesApi): Day4/piece2/QuotesApi/CI.md. Task 1 baseline: Day4/piece1/QuotesApi.
+Day 4 CI and coverage details (active app: Day4/piece4/QuotesApi): Day4/piece4/QuotesApi/CI.md. Logging: Day4/piece4/QuotesApi/LOGGING.md. Earlier Day 4 tasks: Day4/piece1, Day4/piece2.
 
 ## Technology stack
 
