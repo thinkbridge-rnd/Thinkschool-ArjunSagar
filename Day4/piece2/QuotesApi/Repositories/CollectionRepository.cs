@@ -29,10 +29,4 @@ public class CollectionRepository : ICollectionRepository
     {
         await _db.SaveChangesAsync(ct);
     }
-
-    public async Task DeleteAsync(Collection collection, CancellationToken ct)
-    {
-        _db.Collections.Remove(collection);
-        await _db.SaveChangesAsync(ct);
-    }
 }

@@ -160,18 +160,24 @@ public static class AuthExtensions
     /// Write permission is granted only if Seed:CanEditQuotes is explicitly true, and only at creation:
     /// an existing user is never modified, so a revoked permission is not silently restored.
     /// </summary>
-    public static async Task SeedDevUserAsync(this WebApplication app)
+    public static Task SeedDevUserAsync(this WebApplication app) =>
+        SeedDevUserAsync(app.Services, app.Configuration, app.Environment, app.Logger);
+
+    // The logic takes its inputs explicitly (instead of a WebApplication) so tests can supply their own
+    // environment and configuration without depending on the machine's user secrets.
+    internal static async Task SeedDevUserAsync(
+        IServiceProvider services, IConfiguration configuration, IHostEnvironment environment, ILogger logger)
     {
-        if (!app.Environment.IsDevelopment())
+        if (!environment.IsDevelopment())
             return;
 
-        var email = app.Configuration["Seed:Email"]?.Trim().ToLowerInvariant();
-        var password = app.Configuration["Seed:Password"];
+        var email = configuration["Seed:Email"]?.Trim().ToLowerInvariant();
+        var password = configuration["Seed:Password"];
 
         if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password))
             return;
 
-        await using var scope = app.Services.CreateAsyncScope();
+        await using var scope = services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<QuotesDbContext>();
 
         if (await db.Users.AnyAsync(u => u.Email == email))
@@ -181,10 +187,10 @@ public static class AuthExtensions
         {
             Email = email,
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(password),
-            CanEditQuotes = app.Configuration.GetValue<bool>("Seed:CanEditQuotes")
+            CanEditQuotes = configuration.GetValue<bool>("Seed:CanEditQuotes")
         });
         await db.SaveChangesAsync();
 
-        app.Logger.LogInformation("Seeded development user {Email}", email);
+        logger.LogInformation("Seeded development user {Email}", email);
     }
 }

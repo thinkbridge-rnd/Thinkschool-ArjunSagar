@@ -1,8 +1,8 @@
-# CI and code coverage (Day 4 Task 1)
+# CI and code coverage (Day 4 Task 2)
 
 The **active** workflow is `.github/workflows/ci.yml` at the repository root (GitHub only runs workflows there).
 `QuotesApi/.github/workflows/ci.yml` is a reference copy for submission, identical apart from a header comment.
-Both use `Day4/piece1/QuotesApi` as the working directory.
+Both use `Day4/piece2/QuotesApi` as the working directory.
 
 ## Triggers
 Push to any branch, and pull requests targeting `main`.
@@ -27,9 +27,9 @@ still ends red. Each run writes to its own directory (`TestResults/unit`, `sqlit
 `Migrations/**/*.cs` (`ExcludeByFile`): EF Core generated migrations, designers and model snapshots. They contain no
 hand-written logic and only run incidentally when the schema is created. No application logic is excluded.
 
-Measured (all three runs merged): **95.4% lines / 89.5% branches with the exclusion; 96.3% lines / 89.5% branches without it.**
+Measured figures are in `COVERAGE-TASK2.md`.
 
-## Run it locally (from `Day4/piece1/QuotesApi`)
+## Run it locally (from `Day4/piece2/QuotesApi`)
 Works the same on macOS and Linux (bash/zsh); needs the .NET 10 SDK, Python 3 and Docker (for the SQL Server run).
 The first command deletes old results so repeated runs can never merge stale reports.
 ```bash

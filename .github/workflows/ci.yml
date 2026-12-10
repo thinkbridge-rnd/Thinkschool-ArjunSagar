@@ -15,7 +15,7 @@ env:
 
 defaults:
   run:
-    working-directory: Day4/piece1/QuotesApi
+    working-directory: Day4/piece2/QuotesApi
 
 # Each test run writes to its own TestResults/<run> directory so reports never overwrite each other.
 jobs:
@@ -67,7 +67,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: test-results
-          path: Day4/piece1/QuotesApi/TestResults/*/*.trx
+          path: Day4/piece2/QuotesApi/TestResults/*/*.trx
           if-no-files-found: warn
 
       - name: Upload unit coverage
@@ -75,7 +75,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: coverage-unit
-          path: Day4/piece1/QuotesApi/TestResults/coverage-unit/coverage.cobertura.xml
+          path: Day4/piece2/QuotesApi/TestResults/coverage-unit/coverage.cobertura.xml
           if-no-files-found: warn
 
       - name: Upload SQLite coverage
@@ -83,7 +83,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: coverage-sqlite
-          path: Day4/piece1/QuotesApi/TestResults/coverage-sqlite/coverage.cobertura.xml
+          path: Day4/piece2/QuotesApi/TestResults/coverage-sqlite/coverage.cobertura.xml
           if-no-files-found: warn
 
   # The same integration suite against a REAL SQL Server 2022 container (Testcontainers; x64 runner, Docker preinstalled).
@@ -131,7 +131,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: test-results-sqlserver
-          path: Day4/piece1/QuotesApi/TestResults/sqlserver/*.trx
+          path: Day4/piece2/QuotesApi/TestResults/sqlserver/*.trx
           if-no-files-found: warn
 
       - name: Upload SQL Server coverage
@@ -139,7 +139,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: coverage-sqlserver
-          path: Day4/piece1/QuotesApi/TestResults/coverage-sqlserver/coverage.cobertura.xml
+          path: Day4/piece2/QuotesApi/TestResults/coverage-sqlserver/coverage.cobertura.xml
           if-no-files-found: warn
 
   # Merges the coverage of all three runs (unit, SQLite, SQL Server) with ReportGenerator, which unions the
@@ -168,21 +168,21 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: coverage-unit
-          path: Day4/piece1/QuotesApi/TestResults/coverage-unit
+          path: Day4/piece2/QuotesApi/TestResults/coverage-unit
 
       - name: Download SQLite coverage
         if: ${{ !cancelled() }}
         uses: actions/download-artifact@v4
         with:
           name: coverage-sqlite
-          path: Day4/piece1/QuotesApi/TestResults/coverage-sqlite
+          path: Day4/piece2/QuotesApi/TestResults/coverage-sqlite
 
       - name: Download SQL Server coverage
         if: ${{ !cancelled() }}
         uses: actions/download-artifact@v4
         with:
           name: coverage-sqlserver
-          path: Day4/piece1/QuotesApi/TestResults/coverage-sqlserver
+          path: Day4/piece2/QuotesApi/TestResults/coverage-sqlserver
 
       - name: Restore tools
         if: ${{ !cancelled() }}
@@ -213,5 +213,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: coverage-report
-          path: Day4/piece1/QuotesApi/CoverageReport
+          path: Day4/piece2/QuotesApi/CoverageReport
           if-no-files-found: warn

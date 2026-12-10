@@ -58,4 +58,24 @@ public class CollectionApiTests : IDisposable
 
         await AssertProblemAsync(res, HttpStatusCode.BadRequest);
     }
+
+    [Fact]
+    public async Task RemoveItem_QuoteNotInCollection_Returns400ProblemDetails_AndChangesNothing()
+    {
+        // Bug protected: the domain's "not in this collection" error escaping as an unhandled 500.
+        var http = await _factory.CreateClient().LoginAsync(_factory.Services);
+        var inCollection = await CreateAsync(http, "/api/quotes", new { author = "A", text = "Member" });
+        var other = await CreateAsync(http, "/api/quotes", new { author = "B", text = "Not a member" });
+        var collection = await CreateAsync(http, "/api/collections", new { name = "Favourites" });
+        Assert.Equal(HttpStatusCode.OK,
+            (await http.PostAsJsonAsync($"/api/collections/{collection}/items", new { quoteId = inCollection })).StatusCode);
+
+        var res = await http.DeleteAsync($"/api/collections/{collection}/items/{other}");
+
+        await AssertProblemAsync(res, HttpStatusCode.BadRequest);
+        Assert.Contains("does not exist in this collection", await res.Content.ReadAsStringAsync());
+        var after = await http.GetFromJsonAsync<JsonElement>($"/api/collections/{collection}");
+        Assert.Equal(inCollection, after.GetProperty("items")[0].GetProperty("quoteId").GetInt32());
+        Assert.Equal(1, after.GetProperty("items").GetArrayLength());
+    }
 }
