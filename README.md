@@ -51,6 +51,7 @@ Day 5 Task 2 (container image from dotnet publish without a Dockerfile; active a
 Day 5 Task 3 (Azure Container Apps fundamentals: resource group and Consumption environment): Day5/piece3/task3-container-apps-environment.txt.
 Day 5 Task 4 (deploy QuotesApi to Azure Container Apps with azd; active app: Day5/piece4/QuotesApi): azure.yaml and infra/ in that folder; CI and coverage: Day5/piece4/QuotesApi/CI.md.
 Day 5 Task 5 (verify the deployed QuotesApi in Application Insights with KQL; active app: Day5/piece5/QuotesApi): infra/ in that folder enables Azure Monitor through Key Vault; CI and coverage: Day5/piece5/QuotesApi/CI.md.
+Day 5 Task 6 (Polly resilience for the Entra metadata backchannel; active app: Day5/piece6/QuotesApi): Extensions/EntraBackchannelExtensions.cs and Quotes.Tests.Integration/Resilience; CI and coverage: Day5/piece6/QuotesApi/CI.md.
 
 ## Technology stack
 

@@ -1,8 +1,8 @@
 # REFERENCE COPY - THIS FILE IS NOT EXECUTED BY GITHUB.
 # GitHub Actions only runs workflows under the repository root's .github/workflows directory. The active workflow
-# is <repo root>/.github/workflows/ci.yml; this copy is kept inside the Day 5 Task 5 folder for submission and
+# is <repo root>/.github/workflows/ci.yml; this copy is kept inside the Day 5 Task 6 folder for submission and
 # review, and must be kept identical to the active one apart from this comment block. Paths below are relative to
-# the repository root (working-directory: Day5/piece5/QuotesApi), exactly as in the active workflow.
+# the repository root (working-directory: Day5/piece6/QuotesApi), exactly as in the active workflow.
 name: CI
 
 # Runs on every push to any branch and on pull requests that target main.
@@ -20,7 +20,7 @@ env:
 
 defaults:
   run:
-    working-directory: Day5/piece5/QuotesApi
+    working-directory: Day5/piece6/QuotesApi
 
 # Each test run writes to its own TestResults/<run> directory so reports never overwrite each other.
 jobs:
@@ -72,7 +72,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: test-results
-          path: Day5/piece5/QuotesApi/TestResults/*/*.trx
+          path: Day5/piece6/QuotesApi/TestResults/*/*.trx
           if-no-files-found: warn
 
       - name: Upload unit coverage
@@ -80,7 +80,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: coverage-unit
-          path: Day5/piece5/QuotesApi/TestResults/coverage-unit/coverage.cobertura.xml
+          path: Day5/piece6/QuotesApi/TestResults/coverage-unit/coverage.cobertura.xml
           if-no-files-found: warn
 
       - name: Upload SQLite coverage
@@ -88,7 +88,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: coverage-sqlite
-          path: Day5/piece5/QuotesApi/TestResults/coverage-sqlite/coverage.cobertura.xml
+          path: Day5/piece6/QuotesApi/TestResults/coverage-sqlite/coverage.cobertura.xml
           if-no-files-found: warn
 
   # The same integration suite against a REAL SQL Server 2022 container (Testcontainers; x64 runner, Docker preinstalled).
@@ -136,7 +136,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: test-results-sqlserver
-          path: Day5/piece5/QuotesApi/TestResults/sqlserver/*.trx
+          path: Day5/piece6/QuotesApi/TestResults/sqlserver/*.trx
           if-no-files-found: warn
 
       - name: Upload SQL Server coverage
@@ -144,7 +144,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: coverage-sqlserver
-          path: Day5/piece5/QuotesApi/TestResults/coverage-sqlserver/coverage.cobertura.xml
+          path: Day5/piece6/QuotesApi/TestResults/coverage-sqlserver/coverage.cobertura.xml
           if-no-files-found: warn
 
   # Merges the coverage of all three runs (unit, SQLite, SQL Server) with ReportGenerator, which unions the
@@ -173,21 +173,21 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: coverage-unit
-          path: Day5/piece5/QuotesApi/TestResults/coverage-unit
+          path: Day5/piece6/QuotesApi/TestResults/coverage-unit
 
       - name: Download SQLite coverage
         if: ${{ !cancelled() }}
         uses: actions/download-artifact@v4
         with:
           name: coverage-sqlite
-          path: Day5/piece5/QuotesApi/TestResults/coverage-sqlite
+          path: Day5/piece6/QuotesApi/TestResults/coverage-sqlite
 
       - name: Download SQL Server coverage
         if: ${{ !cancelled() }}
         uses: actions/download-artifact@v4
         with:
           name: coverage-sqlserver
-          path: Day5/piece5/QuotesApi/TestResults/coverage-sqlserver
+          path: Day5/piece6/QuotesApi/TestResults/coverage-sqlserver
 
       - name: Restore tools
         if: ${{ !cancelled() }}
@@ -218,5 +218,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: coverage-report
-          path: Day5/piece5/QuotesApi/CoverageReport
+          path: Day5/piece6/QuotesApi/CoverageReport
           if-no-files-found: warn

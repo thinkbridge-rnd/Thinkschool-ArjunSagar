@@ -49,6 +49,9 @@ public static class AuthExtensions
                 "Entra:TenantId and Entra:ClientId must be GUIDs.")
             .ValidateOnStart();
 
+        // The named, resilient HttpClient the Entra handler uses to download the OIDC metadata and signing keys.
+        services.AddEntraBackchannelClient();
+
         services.AddAuthentication(AuthSchemes.Smart)
             .AddPolicyScheme(AuthSchemes.Smart, displayName: null, policy =>
                 policy.ForwardDefaultSelector = SelectScheme)
@@ -80,11 +83,16 @@ public static class AuthExtensions
         // Signing keys come from the tenant's OIDC discovery metadata (fetched and refreshed by
         // the handler). Only RS256 and only this tenant's v2.0 issuer are accepted.
         services.AddOptions<JwtBearerOptions>(AuthSchemes.Entra)
-            .Configure<IOptions<EntraOptions>>((bearer, entra) =>
+            .Configure<IOptions<EntraOptions>, IHttpClientFactory>((bearer, entra, httpClients) =>
             {
                 var o = entra.Value;
                 bearer.Authority = o.Authority;
                 bearer.MapInboundClaims = false;
+
+                // Metadata and signing keys are downloaded through the resilient client. Validation settings below are unchanged
+                // (RequireHttpsMetadata stays true). The handler caches what it downloaded, so a short outage does not affect
+                // tokens validated against cached keys; a failed download fails closed (401), never accepting an unvalidated token.
+                bearer.Backchannel = httpClients.CreateClient(EntraBackchannel.ClientName);
 
                 // Runs only after signature, issuer, audience and lifetime are validated.
                 bearer.Events = new JwtBearerEvents
