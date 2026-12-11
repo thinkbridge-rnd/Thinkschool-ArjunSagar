@@ -46,6 +46,7 @@ Each day contains individual pieces representing assessment tasks.
 Historical workflow files are preserved inside individual task folders.
 Active GitHub Actions workflows are maintained in the root .github/workflows directory.
 Day 4 CI and coverage details (active app: Day4/piece7/QuotesApi): Day4/piece7/QuotesApi/CI.md. Logging: Day4/piece7/QuotesApi/LOGGING.md. Tracing (OpenTelemetry + Jaeger): Day4/piece7/QuotesApi/TRACING.md. Azure Application Insights, Key Vault and alert: Day4/piece7/QuotesApi/AZURE.md. Configuration (IOptions, precedence, secrets): Day4/piece7/QuotesApi/CONFIGURATION.md. Earlier Day 4 tasks: Day4/piece1, Day4/piece2, Day4/piece4, Day4/piece5, Day4/piece6.
+Day 5 Task 1 (diagnose a slow endpoint using traces; active app: Day5/piece1/QuotesApi): CI and coverage: Day5/piece1/QuotesApi/CI.md. Tracing (OpenTelemetry + Jaeger): Day5/piece1/QuotesApi/TRACING.md.
 
 ## Technology stack
 

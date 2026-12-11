@@ -1,8 +1,8 @@
-# CI and code coverage (Day 4 Task 7)
+# CI and code coverage (Day 5 Task 1)
 
 The **active** workflow is `.github/workflows/ci.yml` at the repository root (GitHub only runs workflows there).
 `QuotesApi/.github/workflows/ci.yml` is a reference copy for submission, identical apart from a header comment.
-Both use `Day4/piece7/QuotesApi` as the working directory.
+Both use `Day5/piece1/QuotesApi` as the working directory.
 
 Tracing needs no setup in CI: exporting is off by default and the test hosts collect spans in memory, so no Jaeger or OTLP receiver is required and no telemetry is sent anywhere (see `TRACING.md`). Azure Monitor / Key Vault is also off by default (`Azure:Enabled=false`, forced off in the test hosts), so CI needs no Azure credentials and makes no Azure calls (see `AZURE.md`).
 
@@ -31,7 +31,7 @@ hand-written logic and only run incidentally when the schema is created. No appl
 
 Measured figures are in `COVERAGE-TASK2.md` (Task 2), `LOGGING.md` (Task 4), `TRACING.md` (Task 5), `AZURE.md` (Task 6) and `CONFIGURATION.md` (Task 7: configuration, precedence, secrets).
 
-## Run it locally (from `Day4/piece7/QuotesApi`)
+## Run it locally (from `Day5/piece1/QuotesApi`)
 Works the same on macOS and Linux (bash/zsh); needs the .NET 10 SDK, Python 3 and Docker (for the SQL Server run).
 The first command deletes old results so repeated runs can never merge stale reports.
 ```bash

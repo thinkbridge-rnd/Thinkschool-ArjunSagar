@@ -59,13 +59,32 @@ public static class CollectionEndpointExtensions
     private static async Task<IResult> GetByIdAsync(
         int id,
         ICollectionRepository repository,
+        IQuoteRepository quoteRepository,
+        ILogger<Collection> logger,
         CancellationToken ct)
     {
         var collection = await repository.GetByIdAsync(id, ct);
 
-        return collection is null
-            ? Results.NotFound()
-            : Results.Ok(collection);
+        if (collection is null)
+            return Results.NotFound();
+
+        // Integrity check: report items whose quote no longer exists (missing or soft-deleted).
+        // The response is unchanged; only a warning is logged.
+        var missing = 0;
+        foreach (var item in collection.Items)
+        {
+            var quote = await quoteRepository.GetByIdAsync(item.QuoteId, ct);
+
+            if (quote is null)
+                missing++;
+        }
+
+        if (missing > 0)
+            logger.LogWarning(
+                "Collection {CollectionId} has {MissingCount} items whose quote no longer exists",
+                id, missing);
+
+        return Results.Ok(collection);
     }
 
     private static async Task<IResult> AddItemAsync(
