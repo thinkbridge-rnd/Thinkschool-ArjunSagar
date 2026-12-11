@@ -69,14 +69,14 @@ public static class CollectionEndpointExtensions
             return Results.NotFound();
 
         // Integrity check: report items whose quote no longer exists (missing or soft-deleted).
-        // The response is unchanged; only a warning is logged.
-        var missing = 0;
-        foreach (var item in collection.Items)
-        {
-            var quote = await quoteRepository.GetByIdAsync(item.QuoteId, ct);
+        // One batched query for all items (none for an empty collection). The response is unchanged; only a warning is logged.
+        var quoteIds = collection.Items.Select(i => i.QuoteId).ToList();
 
-            if (quote is null)
-                missing++;
+        var missing = 0;
+        if (quoteIds.Count > 0)
+        {
+            var existing = await quoteRepository.GetExistingIdsAsync(quoteIds, ct);
+            missing = quoteIds.Count - existing.Count;
         }
 
         if (missing > 0)

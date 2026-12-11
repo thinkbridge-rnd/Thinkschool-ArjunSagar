@@ -99,6 +99,7 @@ public class QuoteRepositoryDeleteTests : IDisposable
 
         public Task<List<Quote>> GetAllAsync(int page, int size, CancellationToken ct) => _inner.GetAllAsync(page, size, ct);
         public Task<Quote?> GetByIdAsync(int id, CancellationToken ct) => _inner.GetByIdAsync(id, ct);
+        public Task<HashSet<int>> GetExistingIdsAsync(IReadOnlyCollection<int> ids, CancellationToken ct) => _inner.GetExistingIdsAsync(ids, ct);
         public Task<Quote> CreateAsync(Quote quote, CancellationToken ct) => _inner.CreateAsync(quote, ct);
 
         public async Task<bool> DeleteAsync(int id, CancellationToken ct)

@@ -35,6 +35,28 @@ public class CollectionApiTests : IDisposable
     }
 
     [Fact]
+    public async Task GetCollection_SoftDeletedQuote_KeepsItemAndLogsIntegrityWarning()
+    {
+        var http = await _factory.CreateClient().LoginAsync(_factory.Services);
+        var kept = await CreateAsync(http, "/api/quotes", new { author = "A", text = "Kept" });
+        var deleted = await CreateAsync(http, "/api/quotes", new { author = "B", text = "Deleted" });
+        var collection = await CreateAsync(http, "/api/collections", new { name = "Favourites" });
+        var url = $"/api/collections/{collection}/items";
+        Assert.Equal(HttpStatusCode.OK, (await http.PostAsJsonAsync(url, new { quoteId = kept })).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await http.PostAsJsonAsync(url, new { quoteId = deleted })).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await http.DeleteAsync($"/api/quotes/{deleted}")).StatusCode);
+
+        var res = await _factory.CreateClient().GetAsync($"/api/collections/{collection}");
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        var items = (await res.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("items");
+        Assert.Equal(new[] { kept, deleted }, items.EnumerateArray().Select(i => i.GetProperty("quoteId").GetInt32()).ToArray());
+        var warning = Assert.Single(_factory.Logs.Entries, e => e.Message.Contains("whose quote no longer exists"));
+        Assert.Equal(1, Convert.ToInt32(warning.State["MissingCount"]));
+        Assert.Equal(collection, Convert.ToInt32(warning.State["CollectionId"]));
+    }
+
+    [Fact]
     public async Task AddItem_UnknownQuote_Returns404ProblemDetails()
     {
         var http = await _factory.CreateClient().LoginAsync(_factory.Services);

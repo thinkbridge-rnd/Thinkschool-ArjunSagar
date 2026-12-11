@@ -29,7 +29,7 @@ still ends red. Each run writes to its own directory (`TestResults/unit`, `sqlit
 `Migrations/**/*.cs` (`ExcludeByFile`): EF Core generated migrations, designers and model snapshots. They contain no
 hand-written logic and only run incidentally when the schema is created. No application logic is excluded.
 
-Measured figures are in `COVERAGE-TASK2.md` (Task 2), `LOGGING.md` (Task 4), `TRACING.md` (Task 5), `AZURE.md` (Task 6) and `CONFIGURATION.md` (Task 7: configuration, precedence, secrets).
+Measured figures are in `COVERAGE-TASK2.md` (Task 2), `LOGGING.md` (Task 4), `TRACING.md` (Task 5), `AZURE.md` (Task 6) and `docs/CONFIGURATION.md` (Task 7: configuration, precedence, secrets).
 
 ## Run it locally (from `Day5/piece1/QuotesApi`)
 Works the same on macOS and Linux (bash/zsh); needs the .NET 10 SDK, Python 3 and Docker (for the SQL Server run).

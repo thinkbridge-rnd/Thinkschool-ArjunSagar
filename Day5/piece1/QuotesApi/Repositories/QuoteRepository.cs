@@ -32,6 +32,18 @@ public class QuoteRepository : IQuoteRepository
             .FirstOrDefaultAsync(q => q.Id == id, ct);
     }
 
+    public async Task<HashSet<int>> GetExistingIdsAsync(
+        IReadOnlyCollection<int> ids, CancellationToken ct)
+    {
+        var found = await _db.Quotes
+            .AsNoTracking()
+            .Where(q => ids.Contains(q.Id))
+            .Select(q => q.Id)
+            .ToListAsync(ct);
+
+        return found.ToHashSet();
+    }
+
     public async Task<Quote> CreateAsync(
         Quote quote, CancellationToken ct)
     {

@@ -148,6 +148,7 @@ internal sealed class ThrowingQuoteRepository : QuotesApi.Repositories.IQuoteRep
     private static InvalidOperationException Boom() => new("database exploded");
     public Task<List<QuotesApi.Models.Quote>> GetAllAsync(int page, int size, CancellationToken ct) => throw Boom();
     public Task<QuotesApi.Models.Quote?> GetByIdAsync(int id, CancellationToken ct) => throw Boom();
+    public Task<HashSet<int>> GetExistingIdsAsync(IReadOnlyCollection<int> ids, CancellationToken ct) => throw Boom();
     public Task<QuotesApi.Models.Quote> CreateAsync(QuotesApi.Models.Quote quote, CancellationToken ct) => throw Boom();
     public Task<bool> DeleteAsync(int id, CancellationToken ct) => throw Boom();
 }
