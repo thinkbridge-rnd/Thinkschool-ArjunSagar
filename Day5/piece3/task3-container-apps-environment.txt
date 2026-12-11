@@ -1,0 +1,196 @@
+Day 5 Task 3: Azure Container Apps fundamentals
+==================================================
+Region: centralindia. Azure CLI 2.89.1. Same subscription as Day 4 Task 6.
+Values replaced by <REDACTED-...> below were removed on purpose because this repository is public:
+subscription ID, environment verification ID, default domain unique name, static IP and the creating user's identity.
+
+1. Register the resource provider (it was NotRegistered; Microsoft.OperationalInsights was already Registered)
+--------------------------------------------------------------------------------------------------------------
+$ az provider register -n Microsoft.App --wait
+(no output, exit code 0)
+$ az provider show -n Microsoft.App --query registrationState -o tsv
+Registered
+
+2. Create the resource group
+----------------------------
+$ az group create -n thinkschool-rg -l centralindia -o json
+{
+  "id": "/subscriptions/<REDACTED-SUBSCRIPTION-ID>/resourceGroups/thinkschool-rg",
+  "location": "centralindia",
+  "managedBy": null,
+  "name": "thinkschool-rg",
+  "properties": {
+    "provisioningState": "Succeeded"
+  },
+  "tags": null,
+  "type": "Microsoft.Resources/resourceGroups"
+}
+
+3. Create the Container Apps environment (Consumption only, no Log Analytics workspace)
+------------------------------------------------------------------------------------------
+$ az containerapp env create -n thinkschool-env -g thinkschool-rg -l centralindia --enable-workload-profiles false --logs-destination none -o json
+(exit code 0; output below)
+{
+  "id": "/subscriptions/<REDACTED-SUBSCRIPTION-ID>/resourceGroups/thinkschool-rg/providers/Microsoft.App/managedEnvironments/thinkschool-env",
+  "location": "Central India",
+  "name": "thinkschool-env",
+  "properties": {
+    "appInsightsConfiguration": null,
+    "appLogsConfiguration": {
+      "destination": null,
+      "logAnalyticsConfiguration": null
+    },
+    "customDomainConfiguration": {
+      "certificateKeyVaultProperties": null,
+      "certificatePassword": null,
+      "certificateValue": null,
+      "customDomainVerificationId": "<REDACTED-VERIFICATION-ID>",
+      "dnsSuffix": null,
+      "expirationDate": null,
+      "subjectName": null,
+      "thumbprint": null
+    },
+    "daprAIConnectionString": null,
+    "daprAIInstrumentationKey": null,
+    "daprConfiguration": {
+      "version": "1.16.4-msft.15"
+    },
+    "defaultDomain": "<REDACTED-UNIQUE-NAME>.centralindia.azurecontainerapps.io",
+    "eventStreamEndpoint": "https://centralindia.azurecontainerapps.dev/subscriptions/<REDACTED-SUBSCRIPTION-ID>/resourceGroups/thinkschool-rg/managedEnvironments/thinkschool-env/eventstream",
+    "infrastructureResourceGroup": null,
+    "ingressConfiguration": null,
+    "kedaConfiguration": {
+      "version": "2.20.2"
+    },
+    "openTelemetryConfiguration": null,
+    "peerAuthentication": {
+      "mtls": {
+        "enabled": false
+      }
+    },
+    "peerTrafficConfiguration": {
+      "encryption": {
+        "enabled": false
+      }
+    },
+    "provisioningState": "Succeeded",
+    "publicNetworkAccess": "Enabled",
+    "staticIp": "<REDACTED-IP>",
+    "vnetConfiguration": null,
+    "workloadProfiles": [
+      {
+        "enableFips": false,
+        "name": "Consumption",
+        "workloadProfileType": "Consumption"
+      }
+    ],
+    "zoneRedundant": false
+  },
+  "resourceGroup": "thinkschool-rg",
+  "systemData": {
+    "createdAt": "2026-12-11T07:01:22.4105011",
+    "createdBy": "<REDACTED-USER>",
+    "createdByType": "User",
+    "lastModifiedAt": "2026-12-11T07:01:22.4105011",
+    "lastModifiedBy": "<REDACTED-USER>",
+    "lastModifiedByType": "User"
+  },
+  "type": "Microsoft.App/managedEnvironments"
+}
+
+4. Show the environment
+-----------------------
+$ az containerapp env show -n thinkschool-env -g thinkschool-rg -o json
+{
+  "id": "/subscriptions/<REDACTED-SUBSCRIPTION-ID>/resourceGroups/thinkschool-rg/providers/Microsoft.App/managedEnvironments/thinkschool-env",
+  "location": "Central India",
+  "name": "thinkschool-env",
+  "properties": {
+    "appInsightsConfiguration": null,
+    "appLogsConfiguration": {
+      "destination": null,
+      "logAnalyticsConfiguration": null
+    },
+    "customDomainConfiguration": {
+      "certificateKeyVaultProperties": null,
+      "certificatePassword": null,
+      "certificateValue": null,
+      "customDomainVerificationId": "<REDACTED-VERIFICATION-ID>",
+      "dnsSuffix": null,
+      "expirationDate": null,
+      "subjectName": null,
+      "thumbprint": null
+    },
+    "daprAIConnectionString": null,
+    "daprAIInstrumentationKey": null,
+    "daprConfiguration": {
+      "version": "1.16.4-msft.15"
+    },
+    "defaultDomain": "<REDACTED-UNIQUE-NAME>.centralindia.azurecontainerapps.io",
+    "eventStreamEndpoint": "https://centralindia.azurecontainerapps.dev/subscriptions/<REDACTED-SUBSCRIPTION-ID>/resourceGroups/thinkschool-rg/managedEnvironments/thinkschool-env/eventstream",
+    "infrastructureResourceGroup": null,
+    "ingressConfiguration": null,
+    "kedaConfiguration": {
+      "version": "2.20.2"
+    },
+    "openTelemetryConfiguration": null,
+    "peerAuthentication": {
+      "mtls": {
+        "enabled": false
+      }
+    },
+    "peerTrafficConfiguration": {
+      "encryption": {
+        "enabled": false
+      }
+    },
+    "provisioningState": "Succeeded",
+    "publicNetworkAccess": "Enabled",
+    "staticIp": "<REDACTED-IP>",
+    "vnetConfiguration": null,
+    "workloadProfiles": [
+      {
+        "enableFips": false,
+        "name": "Consumption",
+        "workloadProfileType": "Consumption"
+      }
+    ],
+    "zoneRedundant": false
+  },
+  "resourceGroup": "thinkschool-rg",
+  "systemData": {
+    "createdAt": "2026-12-11T07:01:22.4105011",
+    "createdBy": "<REDACTED-USER>",
+    "createdByType": "User",
+    "lastModifiedAt": "2026-12-11T07:01:22.4105011",
+    "lastModifiedBy": "<REDACTED-USER>",
+    "lastModifiedByType": "User"
+  },
+  "type": "Microsoft.App/managedEnvironments"
+}
+
+5. Verification
+---------------
+$ az resource list -g thinkschool-rg -o table
+Name             ResourceGroup    Location      Type                               Status
+---------------  ---------------  ------------  ---------------------------------  ---------
+thinkschool-env  thinkschool-rg   centralindia  Microsoft.App/managedEnvironments  Succeeded
+
+provisioningState is Succeeded. The only resource in thinkschool-rg is the environment: no Log Analytics workspace
+(appLogsConfiguration.destination is null), no container app, registry, database or budget.
+The only other resource group in the subscription is the existing rg-quotesapi-task6, which was not touched.
+
+6. Notes on the main `az containerapp create` flags (not run in this task)
+--------------------------------------------------------------------------
+--environment thinkschool-env   Which Container Apps environment hosts the app (shared network and, if enabled, logging).
+--image <registry>/quotes-api:0.1.0   The container image to run.
+--ingress external|internal     external gives the app a public HTTPS URL under the environment's default domain;
+                                internal makes it reachable only from inside the environment's virtual network. Omit it for no HTTP ingress.
+--target-port 8080              The port the container listens on (QuotesApi listens on 8080). Ingress forwards to it.
+--min-replicas / --max-replicas Scaling bounds. --min-replicas 0 lets the app scale to zero (no cost when idle, but the
+                                first request after idle waits for a cold start); 1 keeps one instance warm. The max caps cost.
+                                Scale rules (HTTP concurrency by default) decide how many replicas run between the two bounds.
+--revision-suffix <name>        Names the new revision (<app>--<name>). Every change to the container template creates a
+                                new immutable revision; the default mode is single-revision, where traffic moves to the newest healthy one.
+Also relevant later: --env-vars with secretref: for secrets (e.g. the JWT signing key), --registry-server and
+--registry-identity for pulling the image, --cpu/--memory for size, and --system-assigned for a managed identity.
