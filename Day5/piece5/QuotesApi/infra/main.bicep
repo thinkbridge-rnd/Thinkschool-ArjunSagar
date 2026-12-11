@@ -1,6 +1,7 @@
 // Deploys QuotesApi into the EXISTING resource group (thinkschool-rg) and the EXISTING Container Apps environment (thinkschool-env).
 // Creates only: one Basic container registry (admin user disabled), one user-assigned managed identity, the AcrPull role
 // assignment for that identity, an AcrPush assignment for the deploying user, and one container app.
+// Task 5 adds: a Key Vault Secrets User assignment (module, scoped to one secret of the existing vault) and Application Insights settings.
 targetScope = 'resourceGroup'
 
 @description('azd environment name; used to tag resources.')
@@ -18,8 +19,17 @@ param principalId string = ''
 @description('Base64 HS256 signing key (>= 32 bytes). Stored only as a Container Apps secret; never committed or baked into the image.')
 param jwtSigningKey string
 
-// The image is replaced by `azd deploy`. This sample listens on 8080, so the first revision is healthy.
-param placeholderImage string = 'mcr.microsoft.com/dotnet/samples:aspnetapp'
+@description('Container image to run. No default on purpose: main.parameters.json passes SERVICE_API_IMAGE_NAME (set by azd deploy), so a re-provision can never replace QuotesApi with a placeholder.')
+param containerImage string
+
+@description('Exports telemetry to the existing Application Insights resource (connection string read from Key Vault at startup). OTLP/Jaeger export stays off either way.')
+@allowed([ 'true', 'false' ])
+param azureMonitorEnabled string = 'false'
+
+@description('Existing Key Vault (in another resource group) holding the Application Insights connection string secret.')
+param keyVaultName string = 'kv-quotesapi-aafjv'
+param keyVaultResourceGroup string = 'rg-quotesapi-task6'
+param connectionStringSecretName string = 'ApplicationInsights-ConnectionString'
 
 var tags = { 'azd-env-name': environmentName }
 var token = uniqueString(resourceGroup().id, environmentName)
@@ -69,6 +79,17 @@ resource acrPush 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (!emp
   }
 }
 
+// Lets the app identity read only the one secret it needs (Key Vault Secrets User, scoped to that secret).
+module keyVaultAccess 'key-vault-access.bicep' = {
+  name: 'key-vault-access'
+  scope: resourceGroup(keyVaultResourceGroup)
+  params: {
+    keyVaultName: keyVaultName
+    secretName: connectionStringSecretName
+    principalId: pullIdentity.properties.principalId
+  }
+}
+
 resource app 'Microsoft.App/containerApps@2024-03-01' = {
   name: 'quotesapi'
   location: location
@@ -77,7 +98,7 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = {
     type: 'UserAssigned'
     userAssignedIdentities: { '${pullIdentity.id}': {} }
   }
-  dependsOn: [ acrPull ]
+  dependsOn: [ acrPull, keyVaultAccess ]
   properties: {
     managedEnvironmentId: environment.id
     configuration: {
@@ -102,13 +123,19 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = {
       containers: [
         {
           name: 'api'
-          image: placeholderImage
+          image: containerImage
           resources: { cpu: json('0.5'), memory: '1Gi' }
           env: [
             // SQLite on the container's ephemeral disk: data is lost on restart, scale-to-zero and new revisions.
             { name: 'Database__Provider', value: 'Sqlite' }
             { name: 'ConnectionStrings__DefaultConnection', value: 'Data Source=/tmp/quotes.db' }
-            { name: 'Azure__Enabled', value: 'false' }
+            // Application Insights: the connection string is read from Key Vault by the app with the user-assigned identity
+            // (its client id must be explicit because the app has no system-assigned identity). It is never set as an env var here.
+            { name: 'Azure__Enabled', value: azureMonitorEnabled }
+            { name: 'Azure__KeyVaultUri', value: 'https://${keyVaultName}${az.environment().suffixes.keyvaultDns}' }
+            { name: 'Azure__ConnectionStringSecretName', value: connectionStringSecretName }
+            { name: 'Azure__Credential', value: 'ManagedIdentity' }
+            { name: 'Azure__ManagedIdentityClientId', value: pullIdentity.properties.clientId }
             { name: 'OpenTelemetry__ExportEnabled', value: 'false' }
             { name: 'Jwt__SigningKey', secretRef: 'jwt-signing-key' }
           ]
