@@ -17,6 +17,7 @@ namespace Quotes.Tests.Integration;
 /// The Entra backchannel pipeline (total timeout, retry, circuit breaker, attempt timeout) built by the production registration
 /// <see cref="EntraBackchannel.AddEntraBackchannelClient"/>, driven by a scripted fake handler: no network, delays of milliseconds.
 /// </summary>
+[Collection(IntegrationCollection.Name)]
 public class EntraBackchannelResilienceTests(ITestOutputHelper output)
 {
     private const string Url = "https://login.microsoftonline.com/tenant/v2.0/.well-known/openid-configuration";
