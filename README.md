@@ -48,6 +48,7 @@ Active GitHub Actions workflows are maintained in the root .github/workflows dir
 Day 4 CI and coverage details (active app: Day4/piece7/QuotesApi): Day4/piece7/QuotesApi/CI.md. Logging: Day4/piece7/QuotesApi/LOGGING.md. Tracing (OpenTelemetry + Jaeger): Day4/piece7/QuotesApi/TRACING.md. Azure Application Insights, Key Vault and alert: Day4/piece7/QuotesApi/AZURE.md. Configuration (IOptions, precedence, secrets): Day4/piece7/QuotesApi/docs/CONFIGURATION.md. Earlier Day 4 tasks: Day4/piece1, Day4/piece2, Day4/piece4, Day4/piece5, Day4/piece6.
 Day 5 Task 1 (diagnose a slow endpoint using traces; active app: Day5/piece1/QuotesApi): CI and coverage: Day5/piece1/QuotesApi/CI.md. Tracing (OpenTelemetry + Jaeger): Day5/piece1/QuotesApi/TRACING.md.
 Day 5 Task 2 (container image from dotnet publish without a Dockerfile; active app: Day5/piece2/QuotesApi): CI and coverage: Day5/piece2/QuotesApi/CI.md. Day 5 Task 1 stays in Day5/piece1/QuotesApi.
+Day 5 Task 3 (Azure Container Apps fundamentals: resource group and Consumption environment): Day5/piece3/task3-container-apps-environment.txt.
 
 ## Technology stack
 
