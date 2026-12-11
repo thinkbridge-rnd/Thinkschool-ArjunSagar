@@ -7,7 +7,7 @@
     <UserSecretsId>b97305a3-ce39-4003-bd60-16ac8f14ca27</UserSecretsId>
     <ContainerRepository>quotes-api</ContainerRepository>
     <ContainerImageTag>0.1.0</ContainerImageTag>
-    <ContainerBaseImage>mcr.microsoft.com/dotnet/aspnet:10.0-alpine</ContainerBaseImage>
+    <ContainerBaseImage>mcr.microsoft.com/dotnet/aspnet:10.0</ContainerBaseImage>
   </PropertyGroup>
 
   <ItemGroup>
