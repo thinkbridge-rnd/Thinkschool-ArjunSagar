@@ -14,6 +14,7 @@ builder.Host.UseSerilog((context, services, logger) => logger
     .ForwardToOpenTelemetry(services), preserveStaticLogger: true);
 
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddHealthChecks();
 builder.Services.AddQuotesTracing(builder.Configuration);
 // After tracing, so the SQL-stripping processor runs before the Azure exporter. Off unless Azure:Enabled (Key Vault + Application Insights).
 builder.Services.AddQuotesAzureMonitor(builder.Configuration);
@@ -55,6 +56,7 @@ app.UseAuthorization();
 await app.ApplyMigrationsAsync();
 await app.SeedDevUserAsync();
 
+app.MapHealthChecks("/health");
 app.MapAuthEndpoints();
 app.MapQuoteEndpoints();
 app.MapCollectionEndpoints();
