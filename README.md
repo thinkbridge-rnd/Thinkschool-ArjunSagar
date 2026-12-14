@@ -52,6 +52,7 @@ Day 5 Task 3 (Azure Container Apps fundamentals: resource group and Consumption 
 Day 5 Task 4 (deploy QuotesApi to Azure Container Apps with azd; active app: Day5/piece4/QuotesApi): azure.yaml and infra/ in that folder; CI and coverage: Day5/piece4/QuotesApi/CI.md.
 Day 5 Task 5 (verify the deployed QuotesApi in Application Insights with KQL; active app: Day5/piece5/QuotesApi): infra/ in that folder enables Azure Monitor through Key Vault; CI and coverage: Day5/piece5/QuotesApi/CI.md.
 Day 5 Task 6 (Polly resilience for the Entra metadata backchannel; active app: Day5/piece6/QuotesApi): Extensions/EntraBackchannelExtensions.cs and Quotes.Tests.Integration/Resilience; CI and coverage: Day5/piece6/QuotesApi/CI.md.
+Day 7 Task 1 (joins and CTEs on a fresh QuotesDay7 database in the quotes-n1-sql container; scripts in Day7/piece1): schema.sql generated from the Day 5 Task 6 SQL Server migration plus a Day 7 only Quotes.CreatedAt, seed data, author-summary.sql (CTE with window functions), verify.sql; run with Day7/piece1/run.sh.
 
 ## Technology stack
 
