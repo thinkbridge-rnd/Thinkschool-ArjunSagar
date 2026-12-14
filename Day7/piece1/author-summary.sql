@@ -1,5 +1,5 @@
 -- Day 7 Task 1: each author with their quote count and most recent quote, using a (non-recursive) CTE with window functions.
--- Returns EVERY author that has at least one active quote; run.sh limits it to 10 rows only for the submission output.
+-- Returns the top 10 authors (of those with at least one active quote), ordered by quote count, then by how recent the latest quote is.
 -- Soft-deleted quotes are excluded before counting and ranking. No join, so nothing multiplies the counts.
 -- Recency is CreatedAt; Id is used only as the last tie-break between quotes with an identical CreatedAt.
 WITH ranked AS (
@@ -12,7 +12,8 @@ WITH ranked AS (
     FROM dbo.Quotes AS q
     WHERE q.IsDeleted = 0
 )
-SELECT r.Author,
+SELECT TOP (10)
+       r.Author,
        r.QuoteCount,
        r.CreatedAt AS LatestQuoteCreatedAt,
        r.Id        AS LatestQuoteId,

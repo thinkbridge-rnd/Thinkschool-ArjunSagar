@@ -1,9 +1,9 @@
 -- Day 7 Task 1: creates the QuotesDay7 database, applies the Day 5 Task 6 SQL Server schema, adds Quotes.CreatedAt and seeds it.
--- Run through run.sh, which inlines the ':r schema.sql' line below (sqlcmd cannot read host files from inside the container).
--- Fails safely if QuotesDay7 already exists; run.sh --reset is the only way this database is ever dropped.
+-- Run with sqlcmd from the directory that contains schema.sql: the ':r schema.sql' line below is resolved relative to sqlcmd's working directory.
+-- Fails safely if QuotesDay7 already exists; it never drops anything (drop the database manually to start over).
 SET NOCOUNT ON;
 IF DB_ID(N'QuotesDay7') IS NOT NULL
-    THROW 50001, N'QuotesDay7 already exists. Use "run.sh setup --reset" to drop and recreate it.', 1;
+    THROW 50001, N'QuotesDay7 already exists. Drop it manually to recreate it.', 1;
 GO
 CREATE DATABASE QuotesDay7;
 GO
@@ -21,7 +21,7 @@ GO
 --    * quote ownership columns stay NULL (the legacy "ownerless" convention; no Users rows exist, so no QuotesApi/<id> owner);
 --    * collections use OwnerId 0 and a 3-80 character name; an item is unique per (collection, quote), max 50 per collection;
 --    * a quote soft-deleted after being added keeps its CollectionItems row (what the API does), so two such items exist;
---    * CollectionItems.QuoteId has no foreign key in the application schema, so every seeded QuoteId is checked in verify.sql.
+--    * CollectionItems.QuoteId has no foreign key in the application schema, so every seeded QuoteId was checked against Quotes when the seed was verified.
 -- Ids are explicit so the data is identical on every run. Ids 1-30 are in chronological order; 31-44 were "inserted later",
 -- and 41-42 are backdated imports: their Id is higher than that of newer quotes by the same author.
 SET XACT_ABORT ON;

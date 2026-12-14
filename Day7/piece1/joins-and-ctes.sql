@@ -1,6 +1,6 @@
 -- Day 7 Task 1: inner / left / cross joins and a recursive CTE on the existing tables (no helper tables).
 -- Soft-deleted quotes (IsDeleted = 1) are excluded explicitly: raw SQL does not get the application's EF query filter.
--- Run through run.sh (database QuotesDay7).
+-- Run with sqlcmd against the QuotesDay7 database.
 SET NOCOUNT ON;
 
 PRINT '--- 1. INNER JOIN: active quotes per collection (CollectionItems has no FK to Quotes, so the join is the only link)';
