@@ -1,0 +1,98 @@
+SET NOCOUNT ON;
+
+-- Experiment 1: Clustered index on Id
+
+PRINT 'CLUSTERED INDEX - BEFORE';
+
+SET STATISTICS IO ON;
+SET STATISTICS XML ON;
+
+SELECT *
+FROM dbo.IndexBenchmark
+WHERE Id = 75000;
+
+SET STATISTICS XML OFF;
+SET STATISTICS IO OFF;
+
+CREATE CLUSTERED INDEX IX_Benchmark_Id
+ON dbo.IndexBenchmark(Id);
+
+PRINT 'CLUSTERED INDEX - AFTER';
+
+SET STATISTICS IO ON;
+SET STATISTICS XML ON;
+
+SELECT *
+FROM dbo.IndexBenchmark
+WHERE Id = 75000;
+
+SET STATISTICS XML OFF;
+SET STATISTICS IO OFF;
+
+
+-- Experiment 2: Non-clustered index on Author
+
+PRINT 'AUTHOR INDEX - BEFORE';
+
+SET STATISTICS IO ON;
+SET STATISTICS XML ON;
+
+SELECT Id, Author
+FROM dbo.IndexBenchmark
+WHERE Author = 'Author 500';
+
+SET STATISTICS XML OFF;
+SET STATISTICS IO OFF;
+
+CREATE NONCLUSTERED INDEX IX_Benchmark_Author
+ON dbo.IndexBenchmark(Author);
+
+PRINT 'AUTHOR INDEX - AFTER';
+
+SET STATISTICS IO ON;
+SET STATISTICS XML ON;
+
+SELECT Id, Author
+FROM dbo.IndexBenchmark
+WHERE Author = 'Author 500';
+
+SET STATISTICS XML OFF;
+SET STATISTICS IO OFF;
+
+
+-- Experiment 3: Non-clustered index on CreatedAt
+
+PRINT 'DATE INDEX - BEFORE';
+
+SET STATISTICS IO ON;
+SET STATISTICS XML ON;
+
+SELECT Id, CreatedAt
+FROM dbo.IndexBenchmark
+WHERE CreatedAt >= '2026-06-15T10:00:00'
+  AND CreatedAt < '2026-06-15T11:00:00';
+
+SET STATISTICS XML OFF;
+SET STATISTICS IO OFF;
+
+CREATE NONCLUSTERED INDEX IX_Benchmark_CreatedAt
+ON dbo.IndexBenchmark(CreatedAt);
+
+PRINT 'DATE INDEX - AFTER';
+
+SET STATISTICS IO ON;
+SET STATISTICS XML ON;
+
+SELECT Id, CreatedAt
+FROM dbo.IndexBenchmark
+WHERE CreatedAt >= '2026-06-15T10:00:00'
+  AND CreatedAt < '2026-06-15T11:00:00';
+
+SET STATISTICS XML OFF;
+SET STATISTICS IO OFF;
+
+
+-- Verify all three indexes
+SELECT index_id, name, type_desc
+FROM sys.indexes
+WHERE object_id = OBJECT_ID('dbo.IndexBenchmark');
