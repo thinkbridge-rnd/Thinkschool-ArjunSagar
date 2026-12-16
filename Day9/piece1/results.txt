@@ -1,0 +1,222 @@
+Day 9 Task 1 - Isolation Levels and Read Anomalies
+
+Environment
+-----------
+Database: QuotesDay7
+Table: dbo.IsolationDemo
+Reader session: 54
+Writer session: 56
+READ_COMMITTED_SNAPSHOT: 0
+SNAPSHOT isolation: OFF
+Lock timeout: 5000 milliseconds
+
+Initial data
+------------
+Id|Balance
+--|-------
+1|100
+3|300
+5|500
+
+1. Dirty read - READ UNCOMMITTED
+--------------------------------
+Writer open transactions:
+
+OpenTransactions
+----------------
+1
+
+Reader during uncommitted update:
+
+Id|Balance
+--|-------
+1|900
+
+Reader after writer rollback:
+
+Id|Balance
+--|-------
+1|100
+
+Result: Dirty read reproduced.
+
+2. Dirty read - READ COMMITTED
+------------------------------
+Writer open transactions:
+
+OpenTransactions
+----------------
+1
+
+Reader attempting to read uncommitted data:
+
+Msg 1222, Level 16, State 51, Server 7b7539776646, Line 1
+Lock request time out period exceeded.
+
+Reader after writer rollback:
+
+Id|Balance
+--|-------
+1|100
+
+Result: Dirty read prevented.
+
+3. Non-repeatable read - READ COMMITTED
+--------------------------------------
+First read:
+
+Id|Balance
+--|-------
+1|100
+
+Writer updated the balance to 200 and committed.
+
+Second read:
+
+Id|Balance
+--|-------
+1|200
+
+OpenTransactions
+----------------
+1
+
+Result: Non-repeatable read reproduced.
+Initial balance restored to 100.
+
+4. Non-repeatable read - REPEATABLE READ
+---------------------------------------
+First read:
+
+Id|Balance
+--|-------
+1|100
+
+Writer attempting to update:
+
+Msg 1222, Level 16, State 51, Server 7b7539776646, Line 1
+Lock request time out period exceeded.
+The statement has been terminated.
+
+Second read:
+
+Id|Balance
+--|-------
+1|100
+
+OpenTransactions
+----------------
+1
+
+Writer retry after reader committed:
+
+Id|Balance
+--|-------
+1|200
+
+Result: Non-repeatable read prevented.
+Initial balance restored to 100.
+
+5. Phantom read - REPEATABLE READ
+--------------------------------
+First read:
+
+Id|Balance
+--|-------
+1|100
+3|300
+5|500
+
+(3 rows affected)
+
+Writer inserted ID 4 with balance 400.
+
+Second read:
+
+Id|Balance
+--|-------
+1|100
+3|300
+4|400
+5|500
+
+(4 rows affected)
+
+OpenTransactions
+----------------
+1
+
+Result: Phantom read reproduced.
+Inserted row removed after the experiment.
+
+6. Phantom read - SERIALIZABLE
+-----------------------------
+First read:
+
+Id|Balance
+--|-------
+1|100
+3|300
+5|500
+
+(3 rows affected)
+
+Writer attempting to insert:
+
+Msg 1222, Level 16, State 48, Server 7b7539776646, Line 1
+Lock request time out period exceeded.
+The statement has been terminated.
+
+Second read:
+
+Id|Balance
+--|-------
+1|100
+3|300
+5|500
+
+(3 rows affected)
+
+OpenTransactions
+----------------
+1
+
+Writer retry after reader committed:
+
+Id|Balance
+--|-------
+1|100
+3|300
+4|400
+5|500
+
+(4 rows affected)
+
+Result: Phantom read prevented.
+
+Final data after cleanup
+------------------------
+Id|Balance
+--|-------
+1|100
+3|300
+5|500
+
+(3 rows affected)
+
+Minimum standard isolation level required
+-----------------------------------------
+Dirty read          : READ COMMITTED
+Non-repeatable read : REPEATABLE READ
+Phantom read        : SERIALIZABLE
+
+Notes
+-----
+Results are selected excerpts from actual SQL Server
+terminal outputs, organized by experiment.
+
+ROWLOCK and FORCESEEK were used in both phantom read
+experiments to control locking granularity and index access.
+
+Lock timeouts demonstrate blocking without requiring
+either session to wait indefinitely.
