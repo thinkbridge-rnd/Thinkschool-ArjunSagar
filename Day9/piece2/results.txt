@@ -1,0 +1,121 @@
+DAY 9 TASK 2 - DEADLOCK REPRODUCTION AND PREVENTION
+
+Database: QuotesDay7
+Table: dbo.DeadlockDemo
+Isolation level: READ COMMITTED
+Session A: 55
+Session B: 56
+
+1. INITIAL BALANCES
+
+AccountId|Balance
+---------|-------
+1|1000
+2|1000
+
+2. DEADLOCK REPRODUCTION
+
+Session A lock order: Account 1 -> Account 2
+Session B lock order: Account 2 -> Account 1
+
+Actual victim message:
+
+Msg 1205, Level 13, State 51, Server 7b7539776646, Line 1
+Transaction (Process ID 56) was deadlocked on lock resources with another process and has been chosen as the deadlock victim. Rerun the transaction.
+
+Session B after automatic rollback:
+
+SessionId|OpenTransactions
+---------|----------------
+56|0
+
+Session A after commit:
+
+OpenTransactions
+----------------
+0
+
+Final balances after deadlock:
+
+AccountId|Balance
+---------|-------
+1|1100
+2|1100
+
+3. ACTUAL DEADLOCK GRAPH
+
+Source: SQL Server system_health Extended Events
+Event: xml_deadlock_report
+Timestamp: 2026-12-16T06:33:00.174Z
+
+Victim process: processe93a37088
+Victim session: 56
+Victim priority: -5 (LOW)
+
+Surviving process: processe90b64ca8
+Surviving session: 55
+Surviving priority: 0 (NORMAL)
+
+Resource 1: locke9f8ab580
+Owner: Session 55, exclusive lock
+Waiter: Session 56, exclusive lock requested
+
+Resource 2: locke8524d880
+Owner: Session 56, exclusive lock
+Waiter: Session 55, exclusive lock requested
+
+Both resources are key locks on dbo.DeadlockDemo.
+
+Raw event: deadlock-event.xml (13508 bytes)
+Extracted graph: deadlock-graph.xml (14075 bytes)
+
+Both XML files passed XML validation.
+
+4. CORRECTED TRANSACTIONS
+
+Both sessions acquire locks in the same order:
+Account 1 -> Account 2
+
+Balances reset before the corrected experiment:
+
+AccountId|Balance
+---------|-------
+1|1000
+2|1000
+
+Session A update results:
+
+(1 rows affected)
+(1 rows affected)
+
+OpenTransactions
+----------------
+0
+
+Session B update results:
+
+(1 rows affected)
+(1 rows affected)
+
+OpenTransactions
+----------------
+0
+
+Actual final balances:
+
+AccountId|Balance
+---------|-------
+1|1300
+2|1300
+(2 rows affected)
+
+Both transactions committed successfully.
+No deadlock error was reported during the corrected execution.
+
+5. CONCLUSION
+
+Consistent lock ordering prevents circular waiting between
+these transactions, eliminating the reproduced deadlock.
+
+The fix does not guarantee prevention of every possible
+deadlock elsewhere in the application.
