@@ -1,0 +1,230 @@
+=== Run 1: database did not exist (created and migrated; seed statement then failed on a T-SQL syntax error, fixed afterwards) ===
+target: 127.0.0.1,1434/QuotesPerformance (local-only guard passed)
+sql server: connected (product version 16.0.4250.1)
+database QuotesPerformance: does not exist; creating it by applying the existing SQL Server migration
+sql server: connected (product version 16.0.4250.1)
+migrations: applied [20261209131617_InitialSqlServer], pending [none]
+RESULT: FAILED (SqlException): Incorrect syntax near the keyword 'SET'.
+
+=== Run 2: first complete run (seed inserted; digit grouping here follows the machine locale, fixed to invariant in run 3) ===
+target: 127.0.0.1,1434/QuotesPerformance (local-only guard passed)
+sql server: connected (product version 16.0.4250.1)
+database QuotesPerformance: exists
+migrations: applied [20261209131617_InitialSqlServer], pending [none]
+seed: inserted 10000 quotes
+dataset: total=10000 active=10000 authors=350 quotesPerAuthor=24..52 mismatchesVsGenerator=0
+
+== Identity resolution ==
+A  tracked, two separate queries                             sameInstance=True entries=1
+B  AsNoTracking, two separate queries                        sameInstance=False entries=0
+C  AsNoTrackingWithIdentityResolution, two separate queries  sameInstance=False entries=0
+     (identity resolution works inside ONE query execution, not across separate queries)
+D  one query returning the same row twice (UNION ALL):
+   tracked                                                   sameInstance=True rows=2 entries=1
+   AsNoTracking                                              sameInstance=False rows=2 entries=0
+   AsNoTrackingWithIdentityResolution                        sameInstance=True rows=2 entries=0
+
+== Entity states and modification (SaveChanges is never called) ==
+E1 tracked, after load:       state=Unchanged
+E2 tracked, after Delete():   state=Modified IsDeleted original=False current=True isModified=True hasChanges=True
+E3 untracked, after load:     state=Detached entries=0
+E4 untracked, after Delete(): state=Detached IsDeleted(in memory)=True hasChanges=False entries=0
+E5 fresh context reads database: active=10000 softDeleted=0 (unchanged)
+
+dataset re-validated after the demonstrations:
+dataset: total=10000 active=10000 authors=350 quotesPerAuthor=24..52 mismatchesVsGenerator=0
+
+== Benchmark: 10,000-row read, tracked vs untracked ==
+tracked:   db.Quotes.AsTracking().OrderBy(q => q.Id).ToList()
+untracked: db.Quotes.AsNoTracking().OrderBy(q => q.Id).ToList()
+runtime=10.0.15 gc=workstation concurrentGC=default warm-ups=3/variant measured=7/variant
+warm-up complete (results discarded, correctness still checked)
+round 1 position 1: tracked   time=   63.881 ms  allocated= 1,33,77,280 bytes  gc0/1/2=3/3/1
+round 1 position 2: untracked time=   41.364 ms  allocated=   73,31,648 bytes  gc0/1/2=1/0/0
+round 2 position 1: untracked time=   45.562 ms  allocated=   73,35,056 bytes  gc0/1/2=1/1/1
+round 2 position 2: tracked   time=   59.058 ms  allocated= 1,33,73,976 bytes  gc0/1/2=1/0/0
+round 3 position 1: tracked   time=   60.946 ms  allocated= 1,33,74,992 bytes  gc0/1/2=1/0/0
+round 3 position 2: untracked time=   54.334 ms  allocated=   73,32,416 bytes  gc0/1/2=1/1/0
+round 4 position 1: untracked time=   37.482 ms  allocated=   73,30,496 bytes  gc0/1/2=0/0/0
+round 4 position 2: tracked   time=   59.066 ms  allocated= 1,33,73,400 bytes  gc0/1/2=2/0/0
+round 5 position 1: tracked   time=   77.151 ms  allocated= 1,33,79,128 bytes  gc0/1/2=3/3/1
+round 5 position 2: untracked time=   41.442 ms  allocated=   73,34,144 bytes  gc0/1/2=1/0/0
+round 6 position 1: untracked time=   41.012 ms  allocated=   73,36,016 bytes  gc0/1/2=1/1/1
+round 6 position 2: tracked   time=   60.476 ms  allocated= 1,33,73,592 bytes  gc0/1/2=1/0/0
+round 7 position 1: tracked   time=   62.886 ms  allocated= 1,33,73,208 bytes  gc0/1/2=1/0/0
+round 7 position 2: untracked time=   50.926 ms  allocated=   73,30,880 bytes  gc0/1/2=1/1/0
+
+median tracked:   time=60.946 ms  allocated=1,33,73,976 bytes
+median untracked: time=41.442 ms  allocated=73,32,416 bytes
+time:       untracked is 1.47x faster (32.0% less time)
+allocation: untracked allocates 1.82x less (45.2% fewer bytes, 60,41,560 bytes saved)
+allocation = GC.GetTotalAllocatedBytes(precise: true) delta, process-wide: includes new managed allocations by EF Core and SqlClient on any thread;
+  excludes unmanaged memory and anything allocated before the region; reuse of already pooled buffers is not a new allocation.
+
+dataset re-validated after the benchmark:
+dataset: total=10000 active=10000 authors=350 quotesPerAuthor=24..52 mismatchesVsGenerator=0
+RESULT: OK
+
+=== Run 3: repeat run on the existing database (seed skipped, dataset validated) ===
+target: 127.0.0.1,1434/QuotesPerformance (local-only guard passed)
+sql server: connected (product version 16.0.4250.1)
+database QuotesPerformance: exists
+migrations: applied [20261209131617_InitialSqlServer], pending [none]
+seed: skipped, table already has 10000 rows (validated below)
+dataset: total=10000 active=10000 authors=350 quotesPerAuthor=24..52 mismatchesVsGenerator=0
+
+== Identity resolution ==
+A  tracked, two separate queries                             sameInstance=True entries=1
+B  AsNoTracking, two separate queries                        sameInstance=False entries=0
+C  AsNoTrackingWithIdentityResolution, two separate queries  sameInstance=False entries=0
+     (identity resolution works inside ONE query execution, not across separate queries)
+D  one query returning the same row twice (UNION ALL):
+   tracked                                                   sameInstance=True rows=2 entries=1
+   AsNoTracking                                              sameInstance=False rows=2 entries=0
+   AsNoTrackingWithIdentityResolution                        sameInstance=True rows=2 entries=0
+
+== Entity states and modification (SaveChanges is never called) ==
+E1 tracked, after load:       state=Unchanged
+E2 tracked, after Delete():   state=Modified IsDeleted original=False current=True isModified=True hasChanges=True
+E3 untracked, after load:     state=Detached entries=0
+E4 untracked, after Delete(): state=Detached IsDeleted(in memory)=True hasChanges=False entries=0
+E5 fresh context reads database: active=10000 softDeleted=0 (unchanged)
+
+dataset re-validated after the demonstrations:
+dataset: total=10000 active=10000 authors=350 quotesPerAuthor=24..52 mismatchesVsGenerator=0
+
+== Benchmark: 10,000-row read, tracked vs untracked ==
+tracked:   db.Quotes.AsTracking().OrderBy(q => q.Id).ToList()
+untracked: db.Quotes.AsNoTracking().OrderBy(q => q.Id).ToList()
+runtime=10.0.15 gc=workstation concurrentGC=default warm-ups=3/variant measured=7/variant
+warm-up complete (results discarded, correctness still checked)
+round 1 position 1: tracked   time=   72.077 ms  allocated=  13,697,976 bytes  gc0/1/2=1/0/0
+round 1 position 2: untracked time=   49.462 ms  allocated=   7,673,808 bytes  gc0/1/2=1/0/0
+round 2 position 1: untracked time=   50.188 ms  allocated=   7,650,912 bytes  gc0/1/2=1/1/0
+round 2 position 2: tracked   time=   57.522 ms  allocated=  13,701,312 bytes  gc0/1/2=3/1/1
+round 3 position 1: tracked   time=   86.076 ms  allocated=  13,694,440 bytes  gc0/1/2=2/1/0
+round 3 position 2: untracked time=   45.373 ms  allocated=   7,650,528 bytes  gc0/1/2=1/0/0
+round 4 position 1: untracked time=   46.626 ms  allocated=   7,651,248 bytes  gc0/1/2=1/1/1
+round 4 position 2: tracked   time=   54.428 ms  allocated=  13,693,624 bytes  gc0/1/2=1/0/0
+round 5 position 1: tracked   time=   51.803 ms  allocated=  13,693,432 bytes  gc0/1/2=1/0/0
+round 5 position 2: untracked time=   61.325 ms  allocated=   7,651,680 bytes  gc0/1/2=1/1/0
+round 6 position 1: untracked time=   43.254 ms  allocated=   7,649,568 bytes  gc0/1/2=1/0/0
+round 6 position 2: tracked   time=   62.928 ms  allocated=  13,693,432 bytes  gc0/1/2=1/0/0
+round 7 position 1: tracked   time=   62.604 ms  allocated=  13,695,440 bytes  gc0/1/2=1/0/0
+round 7 position 2: untracked time=   42.967 ms  allocated=   7,649,760 bytes  gc0/1/2=0/0/0
+
+median tracked:   time=62.604 ms  allocated=13,694,440 bytes
+median untracked: time=46.626 ms  allocated=7,650,912 bytes
+time:       untracked is 1.34x faster (25.5% less time)
+allocation: untracked allocates 1.79x less (44.1% fewer bytes, 6,043,528 bytes saved)
+allocation = GC.GetTotalAllocatedBytes(precise: true) delta, process-wide: includes new managed allocations by EF Core and SqlClient on any thread;
+  excludes unmanaged memory and anything allocated before the region; reuse of already pooled buffers is not a new allocation.
+
+dataset re-validated after the benchmark:
+dataset: total=10000 active=10000 authors=350 quotesPerAuthor=24..52 mismatchesVsGenerator=0
+RESULT: OK
+
+=== Local-only guard rejections (placeholder password; each must fail before any connection) ===
+--- password variable not set
+RESULT: FAILED (GuardException): QUOTES_PERF_SA_PASSWORD is not set.
+exit=1
+--- wrong database (master)
+RESULT: FAILED (GuardException): The database must be exactly 'QuotesPerformance'.
+exit=1
+--- wrong database (case differs)
+RESULT: FAILED (GuardException): The database must be exactly 'QuotesPerformance'.
+exit=1
+--- wrong database (QuotesN1)
+RESULT: FAILED (GuardException): The database must be exactly 'QuotesPerformance'.
+exit=1
+--- wrong port
+RESULT: FAILED (GuardException): The port must be exactly 1434.
+exit=1
+--- non-local host
+RESULT: FAILED (GuardException): The host must be localhost or 127.0.0.1.
+exit=1
+--- non-local host (LAN address)
+RESULT: FAILED (GuardException): The host must be localhost or 127.0.0.1.
+exit=1
+
+=== Run 4: after the targeted simplifications (existing validated dataset; seed skipped) ===
+target: 127.0.0.1,1434/QuotesPerformance (local-only guard passed)
+sql server: connected (product version 16.0.4250.1)
+database QuotesPerformance: exists
+migrations: applied [20261209131617_InitialSqlServer], pending [none]
+seed: skipped, table already has 10000 rows (validated below)
+dataset: total=10000 active=10000 authors=350 quotesPerAuthor=24..52 mismatchesVsGenerator=0
+
+== Identity resolution ==
+A  tracked, two separate queries                             sameInstance=True entries=1
+B  AsNoTracking, two separate queries                        sameInstance=False entries=0
+C  AsNoTrackingWithIdentityResolution, two separate queries  sameInstance=False entries=0
+     (identity resolution works inside ONE query execution, not across separate queries)
+D  one query returning the same row twice (UNION ALL):
+   tracked                                                   sameInstance=True rows=2 entries=1
+   AsNoTracking                                              sameInstance=False rows=2 entries=0
+   AsNoTrackingWithIdentityResolution                        sameInstance=True rows=2 entries=0
+
+== Entity states and modification (SaveChanges is never called) ==
+E1 tracked, after load:       state=Unchanged
+E2 tracked, after Delete():   state=Modified IsDeleted original=False current=True isModified=True hasChanges=True
+E3 untracked, after load:     state=Detached entries=0
+E4 untracked, after Delete(): state=Detached IsDeleted(in memory)=True hasChanges=False entries=0
+E5 fresh context reads database: active=10000 softDeleted=0 (unchanged)
+
+dataset re-validated after the demonstrations:
+dataset: total=10000 active=10000 authors=350 quotesPerAuthor=24..52 mismatchesVsGenerator=0
+
+== Benchmark: 10,000-row read, tracked vs untracked ==
+tracked:   db.Quotes.AsTracking().OrderBy(q => q.Id).ToList()
+untracked: db.Quotes.AsNoTracking().OrderBy(q => q.Id).ToList()
+runtime=10.0.15 gc=workstation concurrentGC=default warm-ups=3/variant measured=7/variant
+warm-up complete (results discarded, correctness still checked)
+round 1 position 1: tracked   time=   52.867 ms  allocated=  13,698,632 bytes  gc0/1/2=1/0/0
+round 1 position 2: untracked time=   39.516 ms  allocated=   7,649,376 bytes  gc0/1/2=1/0/0
+round 2 position 1: untracked time=   35.389 ms  allocated=   7,650,144 bytes  gc0/1/2=1/1/0
+round 2 position 2: tracked   time=   54.396 ms  allocated=  13,695,040 bytes  gc0/1/2=3/1/1
+round 3 position 1: tracked   time=   66.465 ms  allocated=  13,694,448 bytes  gc0/1/2=2/1/0
+round 3 position 2: untracked time=   39.664 ms  allocated=   7,649,184 bytes  gc0/1/2=1/0/0
+round 4 position 1: untracked time=   45.407 ms  allocated=   7,650,480 bytes  gc0/1/2=1/1/1
+round 4 position 2: tracked   time=   78.260 ms  allocated=  13,693,240 bytes  gc0/1/2=1/0/0
+round 5 position 1: tracked   time=   72.507 ms  allocated=  13,693,240 bytes  gc0/1/2=1/0/0
+round 5 position 2: untracked time=   39.113 ms  allocated=   7,650,360 bytes  gc0/1/2=1/1/0
+round 6 position 1: untracked time=   36.593 ms  allocated=   7,649,184 bytes  gc0/1/2=1/0/0
+round 6 position 2: tracked   time=   68.828 ms  allocated=  13,693,432 bytes  gc0/1/2=1/0/0
+round 7 position 1: tracked   time=   96.629 ms  allocated=  13,693,240 bytes  gc0/1/2=1/0/0
+round 7 position 2: untracked time=   37.943 ms  allocated=   7,649,568 bytes  gc0/1/2=0/0/0
+
+median tracked:   time=68.828 ms  allocated=13,693,432 bytes
+median untracked: time=39.113 ms  allocated=7,649,568 bytes
+time:       untracked is 1.76x faster (43.2% less time)
+allocation: untracked allocates 1.79x less (44.1% fewer bytes, 6,043,864 bytes saved)
+allocation = GC.GetTotalAllocatedBytes(precise: true) delta, process-wide: includes new managed allocations by EF Core and SqlClient on any thread;
+  excludes unmanaged memory and anything allocated before the region; reuse of already pooled buffers is not a new allocation.
+
+dataset re-validated after the benchmark:
+dataset: total=10000 active=10000 authors=350 quotesPerAuthor=24..52 mismatchesVsGenerator=0
+RESULT: OK
+
+=== Guard rejections after the simplifications (placeholder password) ===
+--- password variable not set
+RESULT: FAILED (GuardException): QUOTES_PERF_SA_PASSWORD is not set.
+exit=1
+--- wrong database (master)
+RESULT: FAILED (GuardException): The database must be exactly 'QuotesPerformance'.
+exit=1
+--- wrong database (case differs)
+RESULT: FAILED (GuardException): The database must be exactly 'QuotesPerformance'.
+exit=1
+--- wrong database (QuotesN1)
+RESULT: FAILED (GuardException): The database must be exactly 'QuotesPerformance'.
+exit=1
+--- wrong port
+RESULT: FAILED (GuardException): The port must be exactly 1434.
+exit=1
+--- non-local host
+RESULT: FAILED (GuardException): The host must be localhost or 127.0.0.1.
+exit=1
+--- non-local host (LAN address)
+RESULT: FAILED (GuardException): The host must be localhost or 127.0.0.1.
+exit=1
