@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../../Day5/piece6/QuotesApi/QuotesApi.csproj" />
+
+    <!-- Shared with Day 10 Task 1, not copied: the local-only guard and the dataset validation. -->
+    <Compile Include="../../piece1/QuotesPerf/LocalOnlyGuard.cs" Link="LocalOnlyGuard.cs" />
+    <Compile Include="../../piece1/QuotesPerf/PerfDatabase.cs" Link="PerfDatabase.cs" />
+  </ItemGroup>
+
+</Project>
