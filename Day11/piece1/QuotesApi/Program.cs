@@ -4,6 +4,11 @@ using Serilog.Context;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Day 11 profiling mode (off by default). Validated first, before anything can reach a database or Azure.
+var profiling = builder.Configuration.GetValue<bool>("Perf:Profiling");
+if (profiling)
+    PerfEndpointExtensions.RequireLocalProfilingSetup(builder.Configuration);
+
 // Serilog replaces the default logging provider. Levels and the JSON console sink come from the "Serilog" section of
 // appsettings*.json; ILogger<T> keeps working everywhere. ReadFrom.Services lets a host (e.g. the tests) add its own
 // sinks through DI; production registers none. preserveStaticLogger keeps parallel hosts from sharing Log.Logger.
@@ -53,13 +58,23 @@ app.UseStatusCodePages();
 app.UseAuthentication();
 app.UseAuthorization();
 
-await app.ApplyMigrationsAsync();
-await app.SeedDevUserAsync();
+if (profiling)
+{
+    // Read-only profiling: no migrations, no development-user seeding, no mutation endpoints, loopback peers only.
+    app.UseLoopbackOnly();
+    app.MapHealthChecks("/health");
+    app.MapPerfEndpoints();
+}
+else
+{
+    await app.ApplyMigrationsAsync();
+    await app.SeedDevUserAsync();
 
-app.MapHealthChecks("/health");
-app.MapAuthEndpoints();
-app.MapQuoteEndpoints();
-app.MapCollectionEndpoints();
+    app.MapHealthChecks("/health");
+    app.MapAuthEndpoints();
+    app.MapQuoteEndpoints();
+    app.MapCollectionEndpoints();
+}
 
 app.Run();
 

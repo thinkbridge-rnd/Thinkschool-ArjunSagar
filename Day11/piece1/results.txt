@@ -1,0 +1,69 @@
+Day 11 Task 1 - profiling the deliberately slow endpoint GET /api/perf/authors-with-quotes?take=50
+Branch day-11-task-1, baseline commit 5e2c508. Nothing here has been optimised.
+
+SETUP
+- API: Day11/piece1/QuotesApi in profiling mode (Perf:Profiling=true, Release build, ASPNETCORE_ENVIRONMENT=Development).
+- Database: existing QuotesPerformance on the local container (127.0.0.1:1434), 10,000 active quotes, 350 authors. Not modified.
+- Profiling mode: migrations and development-user seeding skipped, only /health and the perf endpoint mapped, Azure and OTLP export off,
+  loopback listener and loopback peers only, local SQL Server validated. Startup rejections were each tested (see VERIFICATION).
+- Machine: k6, the API and the SQL Server container all ran on the same laptop. Numbers are local and relative, not production figures.
+
+ONE REQUEST: SQL EMITTED (EF Core command log, one request, take=50)
+Executed DbCommand lines for that single request: 51  (1 author-list query + 50 per-author queries)
+Response: 50 authors, 2080 quotes, 493,646 bytes. Parameter values are '?' because sensitive data logging is not enabled.
+
+Statement 1 (once):
+Executed DbCommand (Nms) [Parameters=["@p='?' (DbType = Int32)"], CommandType='Text', CommandTimeout='30']"
+""SELECT TOP(@p) [q0].[Author]
+FROM (
+    SELECT DISTINCT [q].[Author]
+    FROM [Quotes] AS [q]
+    WHERE [q].[IsDeleted] = CAST(0 AS bit)
+) AS [q0]
+ORDER BY [q0].[Author]"
+
+Statement 2 (50 times; all 50 have the identical text; the elapsed time EF prints was replaced by Nms here):
+Executed DbCommand (Nms) [Parameters=["@author='?' (Size = 4000)"], CommandType='Text', CommandTimeout='30']"
+""SELECT [q].[Id], [q].[Author], [q].[CreatedByIssuer], [q].[CreatedBySubject], [q].[IsDeleted], [q].[Text]
+FROM [Quotes] AS [q]
+WHERE [q].[IsDeleted] = CAST(0 AS bit) AND [q].[Author] = @author
+ORDER BY [q].[Id]"
+
+EXECUTION PLAN of statement 2 (actual plan; file slow-plan.sqlplan, produced by slow-query-plan.sql with @author = N'Author 010')
+Operators: Clustered Index Scan (estimated rows 50, rows READ 10000, IsDeleted = 0 evaluated in the scan) -> Filter (Author = @author, 50 rows out).
+Degree of parallelism 1. No sort (ORDER BY Id is satisfied by the clustered index). No MissingIndexes element in the plan.
+Table 'Quotes'. Scan count 1, logical reads 558, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Time statistics reported by the batch (two lines: the statement execution and the batch total including plan output; one execution, not extrapolated): CPU time = 12 ms,  elapsed time = 11 ms. | CPU time = 16 ms,  elapsed time = 17 ms.
+Missing-index DMV rows for dbo.Quotes in this database after the run: 0 (query result at the end of the script).
+Existing indexes on Quotes: only PK_Quotes (clustered on Id). Author and Text are nvarchar(max).
+
+LOAD (k6 2.4.0, script load/authors-with-quotes.js): 10 warm-up requests, then 5 VUs back to back for 120 s, three runs, EF command logging off
+Measured scenario only; warm-up excluded. Failure rate = http_req_failed; every response also passed the body check (50 authors, counts match).
+run  requests   p50 ms   p90 ms   p95 ms   p99 ms   max ms   failure rate
+  1      1195    498.8    531.0    551.7    664.8    774.5   0.00%
+  2      1155    514.8    569.6    585.1    623.8    747.5   0.00%
+  3       984    609.8    733.0    792.7    962.7   1166.4   0.00%
+median of the three runs: p50 514.8 ms, p99 664.8 ms  (run 3 was clearly slower than runs 1 and 2: the spread between runs is real)
+
+Preliminary 30 s runs (kept for transparency; too few samples for a meaningful p99, about 3 requests above it):
+run  requests   p50 ms   p90 ms   p95 ms   p99 ms   max ms   failure rate
+  1       343    421.6    497.1    565.3    665.5    687.3   0.00%
+  2       310    469.5    607.6    652.1    716.1    762.3   0.00%
+  3       330    452.1    497.5    510.9    541.5    589.0   0.00%
+
+THE TWO BIGGEST PROBLEMS SUPPORTED BY THE EVIDENCE
+1. N+1: one HTTP request issues 51 sequential database commands (1 author-list query + 50 per-author queries), each requiring a separate database round trip. Each per-author query retrieves a different subset of quotes. This is confirmed by the command log of a single request.
+2. No usable index on Author: the representative execution plan for Author 010 shows a Clustered Index Scan reading 10,000 rows with 558 logical reads to return 50 matching quotes. The Author predicate is evaluated by a separate Filter operator. All 50 per-author queries use the same SQL shape, but their individual execution plans were not captured. Author is nvarchar(max), so it cannot be an index key without a schema change. SQL Server recorded no missing-index suggestion.
+NOT CLAIMED: how much of the HTTP latency each problem accounts for. The server-side time of one execution is not multiplied by 51 or
+subtracted from the HTTP latency because that attribution is not reliable. The relative contribution is for Task 2 to measure by changing them.
+
+VERIFICATION
+- Release build of Day11/piece1/QuotesApi: 0 errors.
+- Existing tests of the Day 11 copy with the flag off (SQLite): unit 140/140 passed, integration 234/234 passed.
+- Flag off: /api/perf/authors-with-quotes = 404, /api/quotes = 200, /health = 200 (scratch SQLite file, not QuotesPerformance).
+- Profiling mode: /health = 200, /api/quotes, /api/auth/login and /api/collections/1 = 404, take=0 and take=101 = 400.
+- Startup rejections (each exited 134 before any connection, message names the rule only): wrong database, wrong port, non-local host,
+  wrong provider, Azure enabled, OTLP export enabled, non-loopback listen address, integrated security.
+- QuotesPerformance read-only snapshot before vs after all runs: identical (databases list, Quotes row count and CHECKSUM_AGG, Users 0,
+  RefreshTokens 0, Collections 0, CollectionItems 0, migration history 1 row, all index names). That shows these sampled values are unchanged,
+  not that nothing at all changed.
