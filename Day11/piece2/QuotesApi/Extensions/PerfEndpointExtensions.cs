@@ -13,7 +13,7 @@ namespace QuotesApi.Extensions;
 /// </summary>
 public static class PerfEndpointExtensions
 {
-    private const string RequiredDatabase = "QuotesPerformance";
+    private const string RequiredDatabase = "QuotesPerformanceTask2";   // the isolated copy; the Task 1 database QuotesPerformance is deliberately rejected
     private const int RequiredPort = 1434;
     private static readonly string[] LoopbackHosts = ["127.0.0.1", "localhost", "[::1]"];
 
@@ -63,28 +63,34 @@ public static class PerfEndpointExtensions
         return app;
     }
 
-    // Deliberately inefficient, for Day 11 profiling: 1 query for the authors, then one more query per author (N+1).
-    // Author has no index (and is nvarchar(max), so it cannot have one), so each of those queries scans the whole table.
+    // Day 11 Task 2: the N+1 of Task 1 replaced by ONE statement. The selected authors are a subquery that is joined to their quotes,
+    // so the database picks the authors and returns their quotes in a single round trip. Each row carries the author-list value
+    // ("Group"), which is the grouping key: SQL Server decides (with its collation) which quotes belong to which listed author, exactly
+    // as the per-author equality did before, and .NET only has to cut the ordered rows into groups.
     private static async Task<IResult> GetAuthorsWithQuotesAsync(QuotesDbContext db, CancellationToken ct, int take = 50)
     {
         if (take is < 1 or > 100)
             return Results.BadRequest("take must be between 1 and 100.");
 
-        var authors = await db.Quotes.AsNoTracking()
-            .Select(q => q.Author).Distinct().OrderBy(a => a).Take(take)
+        var authors = db.Quotes.AsNoTracking()
+            .Select(q => q.Author).Distinct().OrderBy(a => a).Take(take);
+
+        // Projection: only the three fields of the response, so a narrow covering index can serve the query.
+        var rows = await (from a in authors
+                          join q in db.Quotes.AsNoTracking() on a equals q.Author
+                          orderby a, q.Id
+                          select new { Group = a, q.Id, q.Author, q.Text })
             .ToListAsync(ct);
 
         var result = new List<AuthorWithQuotes>();
-        foreach (var author in authors)
+        foreach (var group in rows.GroupBy(r => r.Group))
         {
-            var quotes = await db.Quotes.AsNoTracking()
-                .Where(q => q.Author == author).OrderBy(q => q.Id)
-                .ToListAsync(ct);
-            result.Add(new AuthorWithQuotes(author, quotes.Count, quotes));
+            var quotes = group.Select(r => new QuoteView(r.Id, r.Author, r.Text)).ToList();
+            result.Add(new AuthorWithQuotes(group.Key, quotes.Count, quotes));
         }
-
         return Results.Ok(result);
     }
 
-    private sealed record AuthorWithQuotes(string Author, int QuoteCount, List<Quote> Quotes);
+    private sealed record QuoteView(int Id, string Author, string Text);
+    private sealed record AuthorWithQuotes(string Author, int QuoteCount, List<QuoteView> Quotes);
 }

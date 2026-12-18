@@ -31,10 +31,15 @@ public class QuotesDbContext : DbContext
 
         modelBuilder.Entity<Quote>(entity =>
         {
-            entity.Property(q => q.Author).IsRequired();
+            // Bounded like the domain rule (Quote.MaxAuthorLength), so Author can be an index key (nvarchar(max) cannot).
+            entity.Property(q => q.Author).IsRequired().HasMaxLength(Quote.MaxAuthorLength);
             entity.Property(q => q.Text).IsRequired();
             entity.Property(q => q.CreatedByIssuer).HasMaxLength(256);
             entity.Property(q => q.CreatedBySubject).HasMaxLength(256);
+
+            // Author lookups and the ordered author list. IsDeleted is included (SQL Server only) because the global filter below
+            // reads it on every query; the clustered key Id is part of every non-clustered index, so rows are ordered (Author, Id).
+            entity.HasIndex(q => q.Author).HasDatabaseName("IX_Quotes_Author").IncludeProperties(q => q.IsDeleted);
 
             // Soft-deleted quotes are hidden from every normal query.
             entity.HasQueryFilter(q => !q.IsDeleted);

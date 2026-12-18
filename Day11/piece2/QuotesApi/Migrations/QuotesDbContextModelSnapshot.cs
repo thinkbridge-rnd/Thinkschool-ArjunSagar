@@ -15,7 +15,7 @@ namespace QuotesApi.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
             modelBuilder.Entity("QuotesApi.Models.Collection", b =>
                 {
@@ -52,6 +52,7 @@ namespace QuotesApi.Migrations
 
                     b.Property<string>("Author")
                         .IsRequired()
+                        .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("CreatedByIssuer")
@@ -70,6 +71,10 @@ namespace QuotesApi.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Author")
+                        .HasDatabaseName("IX_Quotes_Author")
+                        .HasAnnotation("SqlServer:Include", new[] { "IsDeleted" });
 
                     b.ToTable("Quotes");
                 });

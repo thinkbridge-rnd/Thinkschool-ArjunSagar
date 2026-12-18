@@ -61,7 +61,8 @@ namespace QuotesApi.Migrations.SqlServer
 
                     b.Property<string>("Author")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<string>("CreatedByIssuer")
                         .HasMaxLength(256)
@@ -79,6 +80,16 @@ namespace QuotesApi.Migrations.SqlServer
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Author")
+                        .HasDatabaseName("IX_Quotes_Author");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("Author"), new[] { "IsDeleted" });
+
+                    b.HasIndex(new[] { "Author" }, "IX_Quotes_Author_Covering")
+                        .HasDatabaseName("IX_Quotes_Author_Covering");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex(new[] { "Author" }, "IX_Quotes_Author_Covering"), new[] { "Text", "IsDeleted" });
 
                     b.ToTable("Quotes");
                 });

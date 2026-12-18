@@ -1,0 +1,226 @@
+Day 11 Task 2 - drop p99 by 10x: CONSOLIDATED RESULTS
+Branch day-11-task-2, baseline commit edca32e. Task 1 evidence (results.txt, slow-plan.sqlplan, slow-query-plan.sql, load/) is unchanged.
+
+OUTCOME: THE 10x TARGET WAS ACHIEVED (median p99 <= 66.48 ms).
+  Task 1 baseline median p99 664.8 ms  ->  final median p99 47.0 ms  =  14.13x (92.9% lower). Median p50 514.8 -> 29.8 ms (17.3x). 0% failures, checks 100%.
+
+BENCHMARK LEDGER (all runs of every stage are kept; only the last row is the official result of the final repository code)
+  All stages: k6 2.4.0, unchanged load/authors-with-quotes.js, 10 warm-up requests, 5 VUs, 120 s, three runs, take=50, Release, EF command logging off. Median of the three run-level p99 values.
+  A  Task 1 N+1, original schema (results.txt)                     p99 664.8 / 623.8 / 962.7   median 664.8 ms   1.00x   historical baseline, the reference for every factor
+  B  JOIN only, original schema (temporary app)                    p99 227.9 / 200.7 / 273.2   median 227.9 ms   2.92x   SUPERSEDED (isolation experiment)
+  C  JOIN + IX_Quotes_Author, before PK_Quotes rebuild             p99  80.8 / 104.0 / 108.3   median 104.0 ms   6.39x   SUPERSEDED (design replaced)
+  D  JOIN + IX_Quotes_Author, after PK_Quotes rebuild              p99  98.6 /  95.3 /  90.2   median  95.3 ms   6.98x   SUPERSEDED (design replaced)
+  E  EARLIER EXPERIMENT: projected JOIN + covering index, temporary app outside the repository (first full series, no controlled conditions)
+       run 1: 16,961 requests, p50 30.2, p95 44.1, p99 78.6, max 544.9 ms
+       run 2: 17,089 requests, p50 30.8, p95 41.2, p99 51.5, max 230.1 ms
+       run 3: 13,494 requests, p50 35.6, p95 61.6, p99 91.0, max 407.5 ms
+       median p99 78.6 ms (8.46x), median p50 30.8 ms; 0% failures; target NOT met by the median.  SUPERSEDED: shown for the spread, not the final result.
+  F  CONTROLLED A/E SESSION (same machine, interleaved E A A E E A, 60 s cooldowns, idle gate before each run; temporary apps, not the repository code)
+       E (projected JOIN + covering index): p99 74.1 / 49.6 / 45.7   median 49.6 ms (p50 29.7)   [run 1 coincided with 50,641 swapped-out pages]
+       A (N+1, original schema, re-run): p99 1138.3 / 869.2 / 1512.2   median 1138.3 ms (p50 522.7); slower than Task 1 because the host was busier.
+       The in-session ratio (1138.3 / 49.6 = 22.9x) is inflated by that slow A and is NOT the headline; reference only. SUPERSEDED as a result by G.
+  G  FINAL OFFICIAL BENCHMARK of the final repository code (below): p99 47.0 / 49.9 / 44.9, median 47.0 ms, 14.13x against A (664.8 ms). THIS IS THE RESULT.
+
+FINAL DESIGN
+- Endpoint (Extensions/PerfEndpointExtensions.cs): ONE statement. The listed authors (DISTINCT ... ORDER BY ... TOP(take)) are a subquery joined to the quotes on Author;
+  only Id, Author and Text are selected (projection into a small view type that serialises to the same id/author/text fields); each row carries the listed author as the grouping key so SQL Server
+  collation semantics decide membership. Route, take (1..100), ordering, soft-delete filter, cancellation unchanged.
+- Model: Author HasMaxLength(200); IX_Quotes_Author (Author) INCLUDE (IsDeleted) in the shared model (SQLite creates a plain index on Author);
+  SqlServerQuotesDbContext adds IX_Quotes_Author_Covering (Author) INCLUDE (Text, IsDeleted), SQL Server only (SQLite has no INCLUDE, so a second index there would be a duplicate).
+  The measured winning configuration had both indexes (single covering index only, forced by hint: 5.7 ms CPU/454 reads vs 4.8 ms/345 reads with both), so both are kept.
+- Migrations (uncommitted, consolidated with EF tooling): Migrations/20261218060729_BoundAuthorAndIndex (SQLite, unchanged: index only) and
+  Migrations/SqlServer/20261218091549_BoundAuthorAndIndex (DATALENGTH guard, ALTER COLUMN nvarchar(200), both indexes). The earlier SQL Server migration was rolled back with
+  `dotnet ef database update <previous>` on the copy and removed with `dotnet ef migrations remove` (no --force, no manual history edits, no drop/restore). migration.sql is the reviewed script.
+- Profiling guard: database must be exactly QuotesPerformanceTask2; no migration or seeding in profiling mode.
+- The PK_Quotes rebuild is NOT part of any migration (rebuild-index.sql stays a stand-alone maintenance script).
+
+FINAL OFFICIAL RESULT (final repository code, QuotesPerformanceTask2 with both indexes; k6 2.4.0, unchanged load/authors-with-quotes.js, 10 warm-up requests, 5 VUs, 120 s, three runs, take=50, Release, EF command logging off)
+  run  requests   p50 ms   p95 ms   p99 ms   max ms  failures  checks
+    1     17780     29.8     39.4     47.0    143.2     0.00%    100%
+    2     17348     30.6     41.1     49.9    130.5     0.00%    100%
+    3     18164     29.4     38.8     44.9    114.3     0.00%    100%
+  median of run-level values: p50 29.8 ms, p99 47.0 ms. Improvement vs the Task 1 baseline (664.8): 14.13x. Target 66.48 ms: met, and every individual run was also below it.
+  Conditions: the idle gate (1-minute load < 2.5, wait at most 60 s) was met before run 1 only; runs 2 and 3 started with load 4.7 and 4.4 anyway. No swap-outs in any run (page-outs 652 / 1965 / 1278).
+  The laptop was CPU saturated during every run (API ~115-157% CPU, k6 ~82-87%, SQL container ~97-108%). All three runs used a fresh API process, port 5198 verified free, listener verified as the launched process, 0 SQL commands logged.
+  Only the optimized code was re-run (as instructed). The N+1 baseline was not repeated; the Task 1 value is the reference.
+Earlier controlled A/E session (same machine, interleaved E A A E E A, same protocol): E runs p99 74.1 / 49.6 / 45.7 (median 49.6); A runs p99 1138.3 / 869.2 / 1512.2 (median 1138.3,
+  slower than in Task 1 because the host was busier). Run 1 of E coincided with 50,641 swapped-out pages.
+
+FINAL ACTUAL PLAN (final-query-plan.sql -> final-plan.sqlplan, @p = 50, QuotesPerformanceTask2)
+  Nested Loops (2080 rows): Top (50) <- Stream Aggregate <- Index Scan IX_Quotes_Author (2,081 rows, 12 logical reads);  Index Seek IX_Quotes_Author_Covering, 50 executions, 2,080 rows, 315 logical reads.
+  TOTAL LOGICAL READS IN THE FINAL PLAN: 327 (12 + 315), the sum of the plan's per-operator counters (final-plan.sqlplan). Two other figures are different measurements and must not be confused with it:
+    - STATISTICS IO for the same single execution reports 363 logical reads on Quotes (scan count 51); the 36-read difference to the operator counters was not investigated.
+    - 345 is the SQL Server statement-statistics average over 30 warm executions in the earlier screening (sys.dm_exec_query_stats), not the final plan's total.
+  No clustered index access, no hash join, no sort, no missing-index element, DOP 1. Statement: 1 command per request.
+  Screening statistics (30 warm executions, sys.dm_exec_query_stats, not official): average CPU 4.8 ms, elapsed 8.1 ms, average 345 logical reads per execution, against 19.5 ms CPU / 551 reads for the previous entity query.
+  Both indexes: IX_Quotes_Author 44 pages; IX_Quotes_Author_Covering 540 pages (96.5% full, 2.8% fragmented).
+
+RESPONSE EQUIVALENCE (final repository code)
+  493,646 bytes, byte-identical (cmp) to the Task 1 response; 1 SQL command; take=0 and take=101 return 400; /api/quotes returns 404 in profiling mode.
+  Collation checks on a disposable database (case, accent and trailing-space variants, soft-deleted rows, interleaved Ids): the join, with and without the covering index, returned exactly the rows of
+  the old per-author queries in the same order (binary comparison); ordinal grouping of a batched IN-query would have lost 3 of 15 rows, so batching was rejected. The disposable database was dropped.
+
+CONSOLIDATION PROCEDURE AND DATABASE INTEGRITY (QuotesPerformanceTask2 only)
+  Protective COPY_ONLY, CHECKSUM backup (verified with RESTORE VERIFYONLY) of the copy before the rollback, kept outside the repository; host copy SHA-256 matched the container copy.
+  After the rollback (history = InitialSqlServer only, Author nvarchar(max), only PK_Quotes): 0 rows differing in both directions (binary), checksum 1113836274, other tables 0 rows.
+  After the consolidated migration: history = InitialSqlServer + BoundAuthorAndIndex, Author nvarchar(200) (400 bytes), indexes PK_Quotes, IX_Quotes_Author, IX_Quotes_Author_Covering,
+  0 rows differing in both directions, checksum 1113836274, ownership columns all NULL, other tables unchanged. QuotesPerformance, QuotesN1 and QuotesDay7 were never modified.
+  PHYSICAL STATE: the rollback and reapplication left PK_Quotes at 1,073 pages (56.0% full, 99.2% fragmented) against 537 after the earlier authorised rebuild. A second rebuild was NOT run
+  (it needs separate approval). The final plan does not touch the clustered index, so the final benchmark above was measured on this bloated clustered index.
+
+REGRESSION AND MIGRATION COMPATIBILITY (final code)
+  Release build 0 errors. Unit tests 140/140. Integration tests on SQLite 235/235 and on SQL Server via Testcontainers 235/235. No test weakened, removed or skipped.
+  MigrationUpgradeTests (new, both providers): migrates to the previous migration, inserts an active row, a 200-character-author row and a soft-deleted row, migrates to the latest, and asserts the rows,
+  the full history, no pending migrations, no pending model changes, and the index set (SQL Server: IX_Quotes_Author and IX_Quotes_Author_Covering; SQLite: IX_Quotes_Author only).
+  DatabaseSetupTests cover fresh creation through the whole history on both providers. `has-pending-model-changes` reported none for both contexts. Normal mode (no Perf:Profiling) was verified earlier:
+  /health 200, /api/quotes 200, migrations applied, perf endpoint not mapped; the profiling guard does not apply to it.
+
+LIMITATIONS
+  Local, single-machine, CPU-saturated measurements with an x86-64 SQL Server container emulated on an Apple M2 host: absolute values are not production figures, and run-to-run noise is large.
+  The gate for low host load was met only once. The benefit also depends on the covering index, which roughly duplicates the table (about 540 pages) and adds write cost.
+  Upgrading a populated SQL Server table with ALTER COLUMN leaves fragmented space until PK_Quotes is rebuilt; a fresh install does not. The case-variant edge is verified on SQL Server only on a disposable test table.
+  Azure Monitor, Key Vault, Entra and container publishing flows were covered only by the existing test suites; nothing was deployed.
+
+=========================== EARLIER STAGES (HISTORY: SUPERSEDED, kept as evidence) ===========================
+Everything below describes intermediate designs (entity-materialising JOIN with the single IX_Quotes_Author, then the experiments). Its conclusions, including "target not met", the single-index design and the
+SQL Server migration 20261218060731, are superseded by the final design, plan and benchmark above. Only the measurements are kept.
+
+FOUR CONFIGURATIONS (all: k6 2.4.0, unchanged load/authors-with-quotes.js, 10 warm-up requests, 5 VUs, 120 s measured, three runs, take=50, Release, EF command logging off;
+all three runs of each configuration are shown, none discarded; same 10,000-row dataset and the full 493,646-byte response)
+A. Original N+1, original schema (51 SQL commands/request)  [Task 1, results.txt]
+  run  requests   p50 ms   p90 ms   p95 ms   p99 ms   max ms  failures  checks
+    1      1195    498.8    531.0    551.7    664.8    774.5    0.00%  100%
+    2      1155    514.8    569.6    585.1    623.8    747.5    0.00%  100%
+    3       984    609.8    733.0    792.7    962.7   1166.4    0.00%  100%
+  median of run-level values: p50 514.8 ms, p99 664.8 ms; p99 improvement vs A 1.00x
+B. JOIN, ORIGINAL schema (QuotesPerformance, Author nvarchar(max), only PK_Quotes; 1 command)  [isolation experiment, temporary app built from piece1 + only the JOIN block]
+  run  requests   p50 ms   p90 ms   p95 ms   p99 ms   max ms  failures  checks
+    1      5251    103.3    139.7    158.9    227.9    442.4    0.00%  100%
+    2      5239    105.2    133.5    144.4    200.7    389.7    0.00%  100%
+    3      4825    109.3    146.2    221.9    273.2    559.3    0.00%  100%
+  median of run-level values: p50 105.2 ms, p99 227.9 ms; p99 improvement vs A 2.92x
+C. JOIN, migrated schema + IX_Quotes_Author, BEFORE rebuild (QuotesPerformanceTask2; 1 command)
+  run  requests   p50 ms   p90 ms   p95 ms   p99 ms   max ms  failures  checks
+    1     12981     41.5     52.3     58.1     80.8    315.4    0.00%  100%
+    2     11975     43.8     59.2     66.0    104.0    319.3    0.00%  100%
+    3     11929     43.4     61.1     68.6    108.3    330.4    0.00%  100%
+  median of run-level values: p50 43.4 ms, p99 104.0 ms; p99 improvement vs A 6.39x
+D. JOIN, migrated schema + IX_Quotes_Author, AFTER PK_Quotes rebuild (QuotesPerformanceTask2; 1 command)
+  run  requests   p50 ms   p90 ms   p95 ms   p99 ms   max ms  failures  checks
+    1     12495     43.2     56.8     62.0     98.6    197.7    0.00%  100%
+    2     12430     42.5     57.8     64.4     95.3    150.7    0.00%  100%
+    3     11049     47.3     64.4     71.5     90.2    280.8    0.00%  100%
+  median of run-level values: p50 43.2 ms, p99 95.3 ms; p99 improvement vs A 6.98x
+Summary (median of run-level values):  A p50 514.8 / p99 664.8 | B p50 105.2 / p99 227.9 (2.92x) | C p50 43.4 / p99 104.0 (6.39x) | D p50 43.2 / p99 95.3 (6.98x)
+Conditions that differ: B ran on QuotesPerformance, C and D on the restored copy QuotesPerformanceTask2; the benchmarks ran at different times on a shared laptop (k6, API and SQL Server container on one machine),
+so run-to-run noise exists (D run p99 values 98.6 / 95.3 / 90.2 ms vs C 80.8 / 104.0 / 108.3 ms: the rebuild's p99 effect is smaller than that spread). The baseline A was not re-run.
+
+[SUPERSEDED] WHAT CHANGED IN THE APPLICATION (intermediate design)
+- Endpoint (Extensions/PerfEndpointExtensions.cs): the N+1 is one statement. The selected authors (DISTINCT ... ORDER BY Author ... TOP(take)) are a subquery joined to Quotes on Author; rows return
+  ordered by author then Id, each carrying the author-list value as grouping key, and .NET cuts them into groups. Route, take (1..100, default 50), ordering, soft-delete filter, AsNoTracking,
+  cancellation and Quote entities are unchanged.
+- Model (Data/QuoteDbcontext.cs): Author HasMaxLength(Quote.MaxAuthorLength = 200) and one index IX_Quotes_Author on (Author) INCLUDE (IsDeleted).
+- Migrations: Migrations/20261218060729_BoundAuthorAndIndex (SQLite: index only; the TEXT type does not change) and Migrations/SqlServer/20261218060731_BoundAuthorAndIndex
+  (DATALENGTH guard, ALTER COLUMN nvarchar(200), CREATE INDEX). Both snapshots updated; has-pending-model-changes reported none for both contexts.
+- Profiling guard: the Task 2 profiling mode requires the database to be exactly QuotesPerformanceTask2 (QuotesPerformance is rejected, tested, exit 134). Other safeguards unchanged.
+- The index rebuild is NOT part of any migration (rebuild-index.sql is a stand-alone maintenance script).
+
+[SUPERSEDED] ACTUAL SQL of the intermediate entity-materialising version (the final projected SQL is in final-query-plan.sql): exactly 1 Executed DbCommand; the same text was emitted on the original and on the migrated schema.
+SELECT [q2].[Author] AS [Group], [q3].[Id], [q3].[Author], [q3].[CreatedByIssuer], [q3].[CreatedBySubject], [q3].[IsDeleted], [q3].[Text]
+FROM (
+    SELECT TOP(@p) [q0].[Author]
+    FROM (
+        SELECT DISTINCT [q].[Author]
+        FROM [Quotes] AS [q]
+        WHERE [q].[IsDeleted] = CAST(0 AS bit)
+    ) AS [q0]
+    ORDER BY [q0].[Author]
+) AS [q2]
+INNER JOIN (
+    SELECT [q1].[Id], [q1].[Author], [q1].[CreatedByIssuer], [q1].[CreatedBySubject], [q1].[IsDeleted], [q1].[Text]
+    FROM [Quotes] AS [q1]
+    WHERE [q1].[IsDeleted] = CAST(0 AS bit)
+) AS [q3] ON [q2].[Author] = [q3].[Author]
+ORDER BY [q2].[Author], [q3].[Id]
+
+[SUPERSEDED] ACTUAL EXECUTION PLANS AND INDEX STATISTICS (intermediate designs B, C, D)
+Plan files: slow-plan.sqlplan (Task 1, per-author statement), optimized-plan.sqlplan (C, before rebuild), optimized-plan-after-rebuild.sqlplan (D). Script: optimized-query-plan.sql (read-only, @p = 50).
+B's plan (original schema; plan XML kept outside the repo) was: Clustered Index Scan PK_Quotes (10,000 rows, 558 reads) -> Sort -> Filter -> Stream Aggregate -> Top (author list), then a second
+  Clustered Index Scan (10,000 rows, 558 reads) -> Hash Match -> Sort. 1,116 reads, 2,080 rows, no missing-index element.
+C plan (before rebuild): Top <- Stream Aggregate <- Index Scan IX_Quotes_Author (2,081 rows read, 12 reads); Clustered Index Scan PK_Quotes 10,000 rows, 1,116 reads; Hash Match; Sort. Statement total 1,128 reads, scan count 2.
+  Single execution: CPU 26 ms, elapsed 25 ms (batch 31/31 ms).
+D plan (after rebuild): identical shape. Index Scan IX_Quotes_Author 2,081 rows, 12 reads; Clustered Index Scan PK_Quotes 10,000 rows, 539 reads; Hash Match; Sort. Statement total 551 reads, scan count 2, 2,080 rows
+  returned, DOP 1, no missing-index element. Single execution: CPU 15 ms, elapsed 16 ms (batch 22/23 ms). One execution each, so only indicative.
+Index usage: IX_Quotes_Author is used for the author list in C and D. The quotes side of the join does NOT use it (clustered scan + hash join, no seek) in C and D. The Task 1 per-author plan scanned the
+  clustered index (558 reads) 50 times per request.
+
+INDEX REBUILD (explicitly authorised, QuotesPerformanceTask2 only; rebuild-index.sql, guarded by DB_NAME(), run with sqlcmd -b, exit 0)
+Instance: local container quotes-n1-sql (SQL Server 16.0.4250.1) on 127.0.0.1:1434. A verified COPY_ONLY backup of the source exists outside the repository (and a copy in the container).
+Before: PK_Quotes 1111 leaf pages, 51.7% full, 99.7% fragmentation (1110 fragments); IX_Quotes_Author 44 pages, 98.3% full, 0.0% fragmentation; 10,000 rows.
+After:  PK_Quotes  537 leaf pages, 97.7% full,  1.3% fragmentation (27 fragments);  IX_Quotes_Author 44 pages, 98.3% full, 0.0% (unchanged). (QuotesPerformance, the original, has 556 pages at 97.5%.)
+  (sys.dm_db_index_physical_stats also listed two single-page, zero-row allocation units for PK_Quotes after the rebuild; they hold no rows.)
+Pre vs post comparison (compare.sql, identical output before and after the rebuild): quote values, ownership columns, other tables, migration history, column types, index names and checksum all unchanged:
+Quotes rows original / copy 10000 10000
+Quotes in original not identical in copy (binary compare, all columns) 0
+Quotes in copy not identical in original 0
+ownership columns non-null in copy 0
+other tables rows original / copy (Users,RefreshTokens,Collections,CollectionItems) 0,0,0,0 0,0,0,0
+migration history original 20261209131617_InitialSqlServer
+migration history copy 20261209131617_InitialSqlServer,20261218060731_BoundAuthorAndIndex
+Quotes.Author type original nvarchar -1
+Quotes.Author type copy nvarchar 400
+indexes on Quotes original PK_Quotes
+indexes on Quotes copy PK_Quotes,IX_Quotes_Author
+Quotes checksum original / copy 1113836274 1113836274
+QuotesPerformance (original) read-only snapshot (databases, Quotes rows and checksum, other tables, history, index names, Quotes column types, PK_Quotes page density) was identical before and after the rebuild
+  and before and after every benchmark.
+
+RESPONSE EQUIVALENCE
+Task 1 response (before.json, captured from the unchanged code on the original database, kept outside the repo): 493,646 bytes, 51 SQL commands.
+Optimized code, migrated schema, before rebuild: 493,646 bytes, byte-identical (cmp), 1 command. Optimized JOIN on the original schema (B): byte-identical, 1 command.
+After the rebuild (D): 493,646 bytes, byte-identical (cmp), exactly 1 SQL command. Structure checked earlier: 50 authors, 2,080 quotes, fields author/quoteCount/quotes and id/author/text, authors ascending,
+quote Ids ascending within each author, 2,080 distinct Ids, soft-deleted rows excluded.
+
+DATABASE PRESERVATION (copy procedure)
+copy-database.sql made QuotesPerformanceTask2 from QuotesPerformance (pre-checks, COPY_ONLY + CHECKSUM backup, RESTORE VERIFYONLY, restore with MOVE). migration.sql (reviewed EF script) was applied to the copy only after a guard batch.
+Comparison after the migration (and again after the rebuild, identical):
+Quotes rows original / copy 10000 10000
+Quotes in original not identical in copy (binary compare, all columns) 0
+Quotes in copy not identical in original 0
+ownership columns non-null in copy 0
+other tables rows original / copy (Users,RefreshTokens,Collections,CollectionItems) 0,0,0,0 0,0,0,0
+migration history original 20261209131617_InitialSqlServer
+migration history copy 20261209131617_InitialSqlServer,20261218060731_BoundAuthorAndIndex
+Quotes.Author type original nvarchar -1
+Quotes.Author type copy nvarchar 400
+indexes on Quotes original PK_Quotes
+indexes on Quotes copy PK_Quotes,IX_Quotes_Author
+Quotes checksum original / copy 1113836274 1113836274
+QuotesN1 (50 quotes) and QuotesDay7 (44 quotes) were not touched.
+
+APPLICATION-SIDE DIAGNOSTICS (diagnostic only, NOT official benchmark results)
+Temporary instrumented copy of the app outside the repo, QuotesPerformanceTask2 before the rebuild, a Python load generator (30 s per cell, 1 and 5 concurrent clients), server-side stopwatch timings in ms p50 / p99:
+  whole pipeline: EF 1 client 17.95/36.9, 5 clients 40.7/86.7;  raw ADO.NET (same SQL, all columns read, no entities) 1 client 16.9/39.2, 5 clients 38.8/117.5
+  execute+consume rows: EF 16.95/35.3 (1), 37.9/83.5 (5); raw 16.6/38.6 (1), 38.2/116.3 (5).  Time to first row about 11.5 ms (1 client), 19-20 ms (5 clients).
+  in-memory grouping 0.23/0.71 (1), 0.31/6.0 (5);  JSON serialisation of the 493,646-byte result alone 0.30/4.4 (warm, single thread); everything after the handler (write + middleware) 0.46/1.6 (1).
+Finding: database execution plus row streaming is about 93-95% of server time; EF materialisation, grouping and JSON serialisation together are about 1 ms. Raw ADO.NET is not faster than EF.
+Not shown: whether GC pauses explain the p99 tail (not attributed).
+
+[SUPERSEDED] REGRESSION AND MIGRATION COMPATIBILITY (run against the intermediate design)
+- Release build of Day11/piece2/QuotesApi: 0 errors (rebuilt after the last change).
+- Unit tests 140/140 (files unchanged since the earlier run, not repeated).
+- Integration tests, SQLite (default provider): 235/235 (234 existing + 1 new).
+- Integration tests, SQL Server via Testcontainers (TEST_DB_PROVIDER=SqlServer, disposable mcr.microsoft.com/mssql/server:2022-latest container, removed by the fixture afterwards): 235/235, 1 m 30 s.
+  No tests were weakened, removed or skipped.
+- Fresh database creation through the complete migration history on both providers: existing DatabaseSetupTests.Startup_AppliesEveryEfMigration_WithoutEnsureCreated (passes on both).
+- Upgrade previous -> latest with data on both providers: NEW MigrationUpgradeTests.LatestMigration_PreservesExistingRows_AndLeavesNoPendingModelChanges (Quotes.Tests.Integration/Infrastructure).
+  Disposable database; migrates to the previous migration, inserts an active row, a row whose Author is exactly 200 characters and a soft-deleted row, migrates to the latest, then asserts the migration history,
+  no pending migrations, no pending model changes (HasPendingModelChanges false), all three rows unchanged and IX_Quotes_Author present. Passed on SQLite and on SQL Server.
+- Normal mode (no Perf:Profiling), run from the Release build with a throwaway SQLite database outside the repo: /health 200, /api/quotes 200, migrations applied, perf endpoint not mapped (404). Not restricted by the profiling guard.
+- Profiling mode: /health 200; /api/quotes, login and collections return 404; take=0 and take=101 return 400; QuotesPerformance rejected at startup; no migration or seeding lines in the startup log; loopback only.
+- Not exercised by me beyond the test suites: Azure Monitor, Key Vault, Entra and container publishing flows (the existing tests cover configuration, auth, tracing and resilience; no cloud resource was accessed, nothing was deployed).
+
+[SUPERSEDED] LIMITATIONS (at the intermediate stage)
+- Target not met at that stage (D = 6.98x). Local, single-machine measurements; run-to-run spread is comparable to the rebuild's effect on p99.
+- The case-variant author edge was not exercised (the dataset has none).
+- B was measured through a temporary app copy whose files are outside the repository.
