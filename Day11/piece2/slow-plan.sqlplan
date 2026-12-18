@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ShowPlanXML xmlns="http://schemas.microsoft.com/sqlserver/2004/07/showplan" Version="1.564" Build="16.0.4250.1">
+ <BatchSequence>
+  <Batch>
+   <Statements>
+    <StmtSimple StatementText="SELECT [q].[Id], [q].[Author], [q].[CreatedByIssuer], [q].[CreatedBySubject], [q].[IsDeleted], [q].[Text]&#10;FROM [Quotes] AS [q]&#10;WHERE [q].[IsDeleted] = CAST(0 AS bit) AND [q].[Author] = @author&#10;ORDER BY [q].[Id]" StatementId="1" StatementCompId="2" StatementType="SELECT" StatementSqlHandle="0x0900E9C828962E7598D10CB2C67D6149BC210000000000000000000000000000000000000000000000000000" DatabaseContextSettingsId="4" ParentObjectId="0" StatementParameterizationType="1" RetrievedFromCache="true" StatementSubTreeCost="0.427193" StatementEstRows="50" SecurityPolicyApplied="false" StatementOptmLevel="TRIVIAL" QueryHash="0x127722EF3726F6E3" QueryPlanHash="0x7369A3DF9B0F47A8" CardinalityEstimationModelVersion="160">
+     <StatementSetOptions QUOTED_IDENTIFIER="false" ARITHABORT="false" CONCAT_NULL_YIELDS_NULL="true" ANSI_NULLS="true" ANSI_PADDING="true" ANSI_WARNINGS="true" NUMERIC_ROUNDABORT="false"/>
+     <QueryPlan DegreeOfParallelism="1" CachedPlanSize="32" CompileTime="3" CompileCPU="3" CompileMemory="216">
+      <MemoryGrantInfo SerialRequiredMemory="0" SerialDesiredMemory="0" GrantedMemory="0" MaxUsedMemory="0"/>
+      <OptimizerHardwareDependentProperties EstimatedAvailableMemoryGrant="81254" EstimatedPagesCached="40627" EstimatedAvailableDegreeOfParallelism="4" MaxCompileMemory="3499144"/>
+      <OptimizerStatsUsage>
+       <StatisticsInfo LastUpdate="2026-12-17T03:23:27.68" ModificationCount="0" SamplingPercent="100" Statistics="[_WA_Sys_00000002_4BAC3F29]" Table="[Quotes]" Schema="[dbo]" Database="[QuotesPerformance]"/>
+       <StatisticsInfo LastUpdate="2026-12-17T03:23:27.61" ModificationCount="0" SamplingPercent="100" Statistics="[_WA_Sys_00000004_4BAC3F29]" Table="[Quotes]" Schema="[dbo]" Database="[QuotesPerformance]"/>
+      </OptimizerStatsUsage>
+      <QueryTimeStats ElapsedTime="6" CpuTime="6"/>
+      <RelOp NodeId="0" PhysicalOp="Filter" LogicalOp="Filter" EstimateRows="50" EstimateIO="0" EstimateCPU="0.0018" AvgRowSize="4626" EstimatedTotalSubtreeCost="0.427193" Parallel="0" EstimateRebinds="0" EstimateRewinds="0" EstimatedExecutionMode="Row">
+       <OutputList>
+        <ColumnReference Database="[QuotesPerformance]" Schema="[dbo]" Table="[Quotes]" Alias="[q]" Column="Id"/>
+        <ColumnReference Database="[QuotesPerformance]" Schema="[dbo]" Table="[Quotes]" Alias="[q]" Column="Author"/>
+        <ColumnReference Database="[QuotesPerformance]" Schema="[dbo]" Table="[Quotes]" Alias="[q]" Column="Text"/>
+        <ColumnReference Database="[QuotesPerformance]" Schema="[dbo]" Table="[Quotes]" Alias="[q]" Column="IsDeleted"/>
+        <ColumnReference Database="[QuotesPerformance]" Schema="[dbo]" Table="[Quotes]" Alias="[q]" Column="CreatedByIssuer"/>
+        <ColumnReference Database="[QuotesPerformance]" Schema="[dbo]" Table="[Quotes]" Alias="[q]" Column="CreatedBySubject"/>
+       </OutputList>
+       <RunTimeInformation>
+        <RunTimeCountersPerThread Thread="0" ActualRows="50" Batches="0" ActualElapsedms="6" ActualCPUms="6" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row"/>
+       </RunTimeInformation>
+       <Filter StartupExpression="0">
+        <RelOp NodeId="1" PhysicalOp="Clustered Index Scan" LogicalOp="Clustered Index Scan" EstimateRows="50" EstimatedRowsRead="10000" EstimateIO="0.414236" EstimateCPU="0.011157" AvgRowSize="4626" EstimatedTotalSubtreeCost="0.425393" TableCardinality="10000" Parallel="0" EstimateRebinds="0" EstimateRewinds="0" EstimatedExecutionMode="Row">
+         <OutputList>
+          <ColumnReference Database="[QuotesPerformance]" Schema="[dbo]" Table="[Quotes]" Alias="[q]" Column="Id"/>
+          <ColumnReference Database="[QuotesPerformance]" Schema="[dbo]" Table="[Quotes]" Alias="[q]" Column="Author"/>
+          <ColumnReference Database="[QuotesPerformance]" Schema="[dbo]" Table="[Quotes]" Alias="[q]" Column="Text"/>
+          <ColumnReference Database="[QuotesPerformance]" Schema="[dbo]" Table="[Quotes]" Alias="[q]" Column="IsDeleted"/>
+          <ColumnReference Database="[QuotesPerformance]" Schema="[dbo]" Table="[Quotes]" Alias="[q]" Column="CreatedByIssuer"/>
+          <ColumnReference Database="[QuotesPerformance]" Schema="[dbo]" Table="[Quotes]" Alias="[q]" Column="CreatedBySubject"/>
+         </OutputList>
+         <RunTimeInformation>
+          <RunTimeCountersPerThread Thread="0" ActualRows="10000" Batches="0" ActualElapsedms="3" ActualCPUms="3" ActualScans="1" ActualLogicalReads="558" ActualPhysicalReads="0" ActualReadAheads="0" ActualLobLogicalReads="0" ActualLobPhysicalReads="0" ActualLobReadAheads="0" ActualRowsRead="10000" ActualEndOfScans="1" ActualExecutions="1" ActualExecutionMode="Row"/>
+         </RunTimeInformation>
+         <IndexScan Ordered="1" ScanDirection="FORWARD" ForcedIndex="0" ForceSeek="0" ForceScan="0" NoExpandHint="0" Storage="RowStore">
+          <DefinedValues>
+           <DefinedValue>
+            <ColumnReference Database="[QuotesPerformance]" Schema="[dbo]" Table="[Quotes]" Alias="[q]" Column="Id"/>
+           </DefinedValue>
+           <DefinedValue>
+            <ColumnReference Database="[QuotesPerformance]" Schema="[dbo]" Table="[Quotes]" Alias="[q]" Column="Author"/>
+           </DefinedValue>
+           <DefinedValue>
+            <ColumnReference Database="[QuotesPerformance]" Schema="[dbo]" Table="[Quotes]" Alias="[q]" Column="Text"/>
+           </DefinedValue>
+           <DefinedValue>
+            <ColumnReference Database="[QuotesPerformance]" Schema="[dbo]" Table="[Quotes]" Alias="[q]" Column="IsDeleted"/>
+           </DefinedValue>
+           <DefinedValue>
+            <ColumnReference Database="[QuotesPerformance]" Schema="[dbo]" Table="[Quotes]" Alias="[q]" Column="CreatedByIssuer"/>
+           </DefinedValue>
+           <DefinedValue>
+            <ColumnReference Database="[QuotesPerformance]" Schema="[dbo]" Table="[Quotes]" Alias="[q]" Column="CreatedBySubject"/>
+           </DefinedValue>
+          </DefinedValues>
+          <Object Database="[QuotesPerformance]" Schema="[dbo]" Table="[Quotes]" Index="[PK_Quotes]" Alias="[q]" IndexKind="Clustered" Storage="RowStore"/>
+          <Predicate>
+           <ScalarOperator ScalarString="[QuotesPerformance].[dbo].[Quotes].[IsDeleted] as [q].[IsDeleted]=(0)">
+            <Compare CompareOp="EQ">
+             <ScalarOperator>
+              <Identifier>
+               <ColumnReference Database="[QuotesPerformance]" Schema="[dbo]" Table="[Quotes]" Alias="[q]" Column="IsDeleted"/>
+              </Identifier>
+             </ScalarOperator>
+             <ScalarOperator>
+              <Const ConstValue="(0)"/>
+             </ScalarOperator>
+            </Compare>
+           </ScalarOperator>
+          </Predicate>
+         </IndexScan>
+        </RelOp>
+        <Predicate>
+         <ScalarOperator ScalarString="[QuotesPerformance].[dbo].[Quotes].[Author] as [q].[Author]=[@author]">
+          <Compare CompareOp="EQ">
+           <ScalarOperator>
+            <Identifier>
+             <ColumnReference Database="[QuotesPerformance]" Schema="[dbo]" Table="[Quotes]" Alias="[q]" Column="Author"/>
+            </Identifier>
+           </ScalarOperator>
+           <ScalarOperator>
+            <Identifier>
+             <ColumnReference Column="@author"/>
+            </Identifier>
+           </ScalarOperator>
+          </Compare>
+         </ScalarOperator>
+        </Predicate>
+       </Filter>
+      </RelOp>
+      <ParameterList>
+       <ColumnReference Column="@author" ParameterDataType="nvarchar(4000)" ParameterCompiledValue="N'Author 010'" ParameterRuntimeValue="N'Author 010'"/>
+      </ParameterList>
+     </QueryPlan>
+    </StmtSimple>
+   </Statements>
+  </Batch>
+ </BatchSequence>
+</ShowPlanXML>
