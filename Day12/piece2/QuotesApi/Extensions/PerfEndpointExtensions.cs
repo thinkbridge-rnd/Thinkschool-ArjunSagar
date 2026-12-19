@@ -8,10 +8,11 @@ namespace QuotesApi.Extensions;
 
 /// <summary>
 /// Day 11 profiling mode ("Perf:Profiling", off by default and set nowhere in the repository's configuration files).
-/// When on, the app exposes only /health and one deliberately inefficient read-only endpoint, and refuses to start unless it
-/// is wired to the local QuotesPerformance database. Migrations and development-user seeding are skipped (see Program.cs).
+/// When on, the app exposes only /health and two read-only, optimized profiling endpoints that return the same response:
+/// GET /api/perf/authors-with-quotes (EF Core) and GET /api/perf/authors-with-quotes/dapper (Dapper, Day 12). It refuses to
+/// start unless it is wired to the local QuotesPerformanceTask2 database. Migrations and development-user seeding are skipped (see Program.cs).
 /// </summary>
-public static class PerfEndpointExtensions
+public static partial class PerfEndpointExtensions
 {
     private const string RequiredDatabase = "QuotesPerformanceTask2";   // the isolated copy; the Task 1 database QuotesPerformance is deliberately rejected
     private const int RequiredPort = 1434;
@@ -60,6 +61,7 @@ public static class PerfEndpointExtensions
     public static WebApplication MapPerfEndpoints(this WebApplication app)
     {
         app.MapGet("/api/perf/authors-with-quotes", GetAuthorsWithQuotesAsync);
+        app.MapDapperPerfEndpoint();
         return app;
     }
 
