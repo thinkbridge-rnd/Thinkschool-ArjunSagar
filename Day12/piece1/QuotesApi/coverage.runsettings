@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Coverage settings for the coverlet.collector data collector (passed with the dotnet test settings option).
+     Only the QuotesApi application assembly is measured; test assemblies and third-party packages are not.
+     The sole exclusion is EF Core generated migration code (Migrations/**): it is produced by the EF Core tooling,
+     contains no hand-written logic, and is exercised only incidentally when the schema is created. -->
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat Code Coverage">
+        <Configuration>
+          <Format>cobertura</Format>
+          <Include>[QuotesApi]*</Include>
+          <ExcludeByFile>**/Migrations/**/*.cs</ExcludeByFile>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>
