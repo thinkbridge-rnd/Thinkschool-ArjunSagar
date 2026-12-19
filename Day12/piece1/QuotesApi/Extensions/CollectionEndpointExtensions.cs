@@ -1,13 +1,15 @@
 using System.Security.Claims;
-using Microsoft.AspNetCore.Authorization;
+using MediatR;
 using Microsoft.Extensions.Options;
 using QuotesApi.Authorization;
-using QuotesApi.Models;
-using QuotesApi.Repositories;
+using QuotesApi.Collections;
+using QuotesApi.Collections.Commands;
+using QuotesApi.Collections.Queries;
 using QuotesApi.Services;
 
 namespace QuotesApi.Extensions;
 
+/// <summary>Endpoints bind the request, dispatch one command or query, and map the outcome to HTTP.</summary>
 public static class CollectionEndpointExtensions
 {
     public static WebApplication MapCollectionEndpoints(
@@ -17,6 +19,7 @@ public static class CollectionEndpointExtensions
 
         group.MapPost("/", CreateAsync).RequireAuthorization(Policies.CanEditQuotes);
         group.MapGet("/{id:int}", GetByIdAsync);
+        group.MapGet("/{id:int}/details", GetDetailsAsync);
         group.MapPost("/{id:int}/items", AddItemAsync).RequireAuthorization(Policies.CanEditQuotes);
         group.MapDelete("/{id:int}/items/{quoteId:int}", RemoveItemAsync).RequireAuthorization(Policies.CanEditQuotes);
 
@@ -26,7 +29,7 @@ public static class CollectionEndpointExtensions
     private static async Task<IResult> CreateAsync(
         CreateCollectionRequest request,
         ClaimsPrincipal user,
-        ICollectionRepository repository,
+        ISender sender,
         IOptions<JwtOptions> jwt,
         IOptions<EntraOptions> entra,
         CancellationToken ct)
@@ -38,132 +41,69 @@ public static class CollectionEndpointExtensions
         if (owner is null)
             return Results.Forbid();
 
-        try
-        {
-            var collection = new Collection(request.Name!, owner);
+        var result = await sender.Send(new CreateCollectionCommand(request.Name, owner), ct);
 
-            await repository.AddAsync(collection, ct);
-
-            return Results.Created(
-                $"/api/collections/{collection.Id}",
-                collection);
-        }
-        catch (ArgumentException ex)
-        {
-            return Results.Problem(
-                detail: ex.Message,
-                statusCode: 400);
-        }
+        return result.Status == CollectionCommandStatus.Success
+            ? Results.Created($"/api/collections/{result.Collection!.Id}", result.Collection)
+            : ToFailure(result);
     }
 
     private static async Task<IResult> GetByIdAsync(
         int id,
-        ICollectionRepository repository,
-        IQuoteRepository quoteRepository,
-        ILogger<Collection> logger,
+        ISender sender,
         CancellationToken ct)
     {
-        var collection = await repository.GetByIdAsync(id, ct);
+        var view = await sender.Send(new GetCollectionQuery(id), ct);
 
-        if (collection is null)
-            return Results.NotFound();
+        return view is null ? Results.NotFound() : Results.Ok(view);
+    }
 
-        // Integrity check: report items whose quote no longer exists (missing or soft-deleted).
-        // One batched query for all items (none for an empty collection). The response is unchanged; only a warning is logged.
-        var quoteIds = collection.Items.Select(i => i.QuoteId).ToList();
+    private static async Task<IResult> GetDetailsAsync(
+        int id,
+        ISender sender,
+        CancellationToken ct)
+    {
+        var view = await sender.Send(new GetCollectionDetailsQuery(id), ct);
 
-        var missing = 0;
-        if (quoteIds.Count > 0)
-        {
-            var existing = await quoteRepository.GetExistingIdsAsync(quoteIds, ct);
-            missing = quoteIds.Count - existing.Count;
-        }
-
-        if (missing > 0)
-            logger.LogWarning(
-                "Collection {CollectionId} has {MissingCount} items whose quote no longer exists",
-                id, missing);
-
-        return Results.Ok(collection);
+        return view is null ? Results.NotFound() : Results.Ok(view);
     }
 
     private static async Task<IResult> AddItemAsync(
         int id,
         AddCollectionItemRequest request,
         ClaimsPrincipal user,
-        IAuthorizationService authorization,
-        ICollectionRepository repository,
-        IQuoteRepository quoteRepository,
-        IClock clock,
+        ISender sender,
         CancellationToken ct)
     {
-        var collection = await repository.GetByIdAsync(id, ct);
+        var result = await sender.Send(new AddCollectionItemCommand(id, request.QuoteId, user), ct);
 
-        if (collection is null)
-            return Results.NotFound();
-
-        var ownership = await authorization.AuthorizeAsync(user, collection, Policies.CanModifyOwnCollection);
-
-        if (!ownership.Succeeded)
-            return Results.Forbid();
-
-        var quote = await quoteRepository.GetByIdAsync(
-            request.QuoteId, ct);
-
-        if (quote is null)
-            return Results.Problem(
-                detail: "Quote does not exist.",
-                statusCode: 404);
-
-        try
-        {
-            collection.AddItem(request.QuoteId, clock.UtcNow.UtcDateTime);
-
-            await repository.UpdateAsync(collection, ct);
-
-            return Results.Ok(collection);
-        }
-        catch (InvalidOperationException ex)
-        {
-            return Results.Problem(
-                detail: ex.Message,
-                statusCode: 400);
-        }
+        return result.Status == CollectionCommandStatus.Success
+            ? Results.Ok(result.Collection)
+            : ToFailure(result);
     }
 
     private static async Task<IResult> RemoveItemAsync(
         int id,
         int quoteId,
         ClaimsPrincipal user,
-        IAuthorizationService authorization,
-        ICollectionRepository repository,
+        ISender sender,
         CancellationToken ct)
     {
-        var collection = await repository.GetByIdAsync(id, ct);
+        var result = await sender.Send(new RemoveCollectionItemCommand(id, quoteId, user), ct);
 
-        if (collection is null)
-            return Results.NotFound();
-
-        var ownership = await authorization.AuthorizeAsync(user, collection, Policies.CanModifyOwnCollection);
-
-        if (!ownership.Succeeded)
-            return Results.Forbid();
-
-        try
-        {
-            collection.RemoveItem(quoteId);
-
-            await repository.UpdateAsync(collection, ct);
-
-            return Results.NoContent();
-        }
-        catch (InvalidOperationException ex)
-        {
-            return Results.Problem(
-                detail: ex.Message,
-                statusCode: 400);
-        }
+        return result.Status == CollectionCommandStatus.Success
+            ? Results.NoContent()
+            : ToFailure(result);
     }
+
+    private static IResult ToFailure(CollectionCommandResult result) => result.Status switch
+    {
+        CollectionCommandStatus.CollectionNotFound => Results.NotFound(),
+        CollectionCommandStatus.Forbidden => Results.Forbid(),
+        CollectionCommandStatus.QuoteNotFound => Results.Problem(detail: result.Detail, statusCode: 404),
+        CollectionCommandStatus.Invalid => Results.Problem(detail: result.Detail, statusCode: 400),
+        _ => throw new InvalidOperationException($"Unmapped collection command status {result.Status}.")
+    };
 }
 
 public record CreateCollectionRequest(string? Name);

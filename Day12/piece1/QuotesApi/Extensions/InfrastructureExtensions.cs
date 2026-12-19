@@ -39,6 +39,9 @@ public static class InfrastructureExtensions
         services.AddScoped<IQuoteRepository, QuoteRepository>();
         services.AddScoped<ICollectionRepository, CollectionRepository>();
 
+        // CQRS-lite: collection commands and queries are MediatR handlers (no pipeline behaviors).
+        services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblyContaining<Program>());
+
         services.AddTransient<IQuoteValidator, QuoteValidator>();
         services.AddSingleton<IClock, SystemClock>();
 
