@@ -1,0 +1,38 @@
+
+.detail {
+  /* Bounded to the viewport; long quotes scroll inside the panel and the header (with Close) stays in view. */
+  max-height: 70vh; max-height: 70dvh; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px; animation: fade-in 200ms ease both;
+}
+.detail-head {
+  position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 16px 22px 10px; background: var(--surface);
+}
+.detail-body { padding: 4px 22px 20px; }
+@media (min-width: 1080px) { .detail { max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); } }
+h2 { margin: 0; font-size: 0.9375rem; font-weight: 600; color: var(--text-2); }
+h2:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+
+.icon-button {
+  display: grid; place-items: center; width: 30px; height: 30px; padding: 0; color: var(--text-2);
+  background: transparent; border: 0; border-radius: 8px; cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, transform 150ms ease;
+}
+.icon-button:hover { background: var(--bg); color: var(--text); }
+.icon-button:active { transform: scale(0.95); }
+
+blockquote { margin: 0; font-size: 1.1875rem; line-height: 1.6; color: var(--text); overflow-wrap: anywhere; }
+.author { display: flex; align-items: center; gap: 10px; margin: 16px 0 0; font-size: 0.875rem; font-weight: 600; }
+.avatar { display: grid; place-items: center; width: 24px; height: 24px; font-size: 0.75rem; color: var(--accent); background: var(--bg); border: 1px solid var(--border); border-radius: 50%; }
+.id { margin-left: auto; font-weight: 400; color: var(--text-2); }
+
+.skeleton { display: grid; gap: 10px; }
+.skeleton span { height: 12px; background: var(--border); border-radius: 6px; animation: pulse 1.4s ease-in-out infinite; }
+.skeleton span:nth-child(2) { width: 80%; }
+.skeleton span:nth-child(3) { width: 30%; margin-top: 6px; }
+
+.message { text-align: left; }
+.message p { margin: 0 0 12px; color: var(--text-2); }
+.message .message-title { font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.message.error .message-title { color: #b91c1c; }
+
