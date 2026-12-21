@@ -15,4 +15,12 @@ export class QuotesApiService {
     const params = new HttpParams().set('page', page).set('size', size);
     return this.http.get<Quote[]>('/api/quotes', { params });
   }
+
+  /**
+   * GET /api/quotes/{id}. Public. 200 with one quote, or 404 when the id does not exist or the quote was
+   * soft-deleted (the same status for both). The body has the same id/author/text fields as a list item.
+   */
+  getQuote(id: number): Observable<Quote> {
+    return this.http.get<Quote>(`/api/quotes/${id}`);
+  }
 }

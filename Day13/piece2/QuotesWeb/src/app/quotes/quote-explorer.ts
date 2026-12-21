@@ -1,7 +1,21 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, DOCUMENT, OnInit, computed, effect, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DOCUMENT,
+  ElementRef,
+  Injector,
+  OnInit,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, catchError, map, of, switchMap } from 'rxjs';
+import { QuoteDetail } from './quote-detail';
 import { Quote } from './quote.model';
 import { QuotesApiService } from './quotes-api.service';
 
@@ -15,6 +29,7 @@ type LoadResult =
 
 @Component({
   selector: 'app-quote-explorer',
+  imports: [QuoteDetail],
   templateUrl: './quote-explorer.html',
   styleUrl: './quote-explorer.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -22,6 +37,10 @@ type LoadResult =
 export class QuoteExplorer implements OnInit {
   private readonly api = inject(QuotesApiService);
   private readonly document = inject(DOCUMENT);
+  private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly detail = viewChild(QuoteDetail);
+  private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
 
   protected readonly pageSize = PAGE_SIZE;
 
@@ -34,6 +53,10 @@ export class QuoteExplorer implements OnInit {
   readonly targetPage = signal(1);
   readonly status = signal<Status>('loading');
   readonly errorMessage = signal('');
+  /** The quote shown in the detail panel. Independent of the list's request state. */
+  readonly selectedId = signal<number | null>(null);
+  /** The quote whose button opened the panel; focus returns to it when the panel is closed. */
+  private openedFrom: number | null = null;
 
   // Derived state.
   readonly filteredQuotes = computed(() => {
@@ -103,16 +126,46 @@ export class QuoteExplorer implements OnInit {
   }
 
   protected previous(): void {
-    if (this.canGoPrevious()) this.load(this.page() - 1);
+    if (!this.canGoPrevious()) return;
+    this.selectedId.set(null); // the quotes on screen change, so the panel closes (its request is cancelled)
+    this.load(this.page() - 1);
   }
 
   protected next(): void {
-    if (this.canGoNext()) this.load(this.page() + 1);
+    if (!this.canGoNext()) return;
+    this.selectedId.set(null);
+    this.load(this.page() + 1);
   }
 
-  /** Refresh and Retry both repeat the last requested page, keeping the search term. */
+  /** Repeats the last requested page, keeping the search term. Used by the list's Retry. */
   protected reload(): void {
     this.load(this.targetPage());
+  }
+
+  /** The toolbar's Refresh: reloads the list and, if a quote is open, re-fetches that quote too. */
+  protected refresh(): void {
+    this.reload();
+    this.detail()?.reload();
+  }
+
+  protected select(id: number): void {
+    this.openedFrom = id;
+    this.selectedId.set(id); // selecting the open quote again does not re-fetch; it only moves focus to the panel
+    afterNextRender(() => this.detail()?.focusHeading(), { injector: this.injector });
+  }
+
+  /** Close button or Escape inside the panel. Returns focus to the opening card, or to the search box if it is gone. */
+  protected close(): void {
+    const from = this.openedFrom;
+    this.openedFrom = null;
+    this.selectedId.set(null);
+    afterNextRender(() => this.restoreFocus(from), { injector: this.injector });
+  }
+
+  private restoreFocus(id: number | null): void {
+    const card =
+      id === null ? null : this.host.nativeElement.querySelector<HTMLButtonElement>(`button[data-quote-id="${id}"]`);
+    (card ?? this.searchInput()?.nativeElement)?.focus();
   }
 
   protected onSearch(event: Event): void {

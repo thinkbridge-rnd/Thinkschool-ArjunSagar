@@ -313,3 +313,231 @@ describe('QuoteExplorer — zoneless rendering', () => {
     expect(cards().length).toBe(1);
   });
 });
+
+describe('QuoteExplorer — quote detail panel', () => {
+  const detailUrl = (id: number) => `/api/quotes/${id}`;
+  const fetched = (id: number, text = `Fetched detail ${id}`): Quote => ({ id, author: `Author ${id}`, text });
+
+  function setupDetail() {
+    const base = setup();
+    const { fixture, el } = base;
+    const viewButton = (id: number) => el.querySelector<HTMLButtonElement>(`button[data-quote-id="${id}"]`)!;
+    const panel = () => el.querySelector('#quote-detail');
+    const closeButton = () => el.querySelector<HTMLButtonElement>('button[aria-label="Close quote details"]')!;
+    const heading = () => el.querySelector<HTMLElement>('#quote-detail-title');
+    const search = () => el.querySelector<HTMLInputElement>('#quote-search')!;
+    const open = async (id: number) => {
+      viewButton(id).click();
+      await fixture.whenStable();
+      await fixture.whenStable(); // the panel's request is issued one change-detection pass after it is created
+    };
+    const pressEscape = (target: Element) => target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    return { ...base, viewButton, panel, closeButton, heading, search, open, pressEscape };
+  }
+
+  it('selecting a card fetches GET /api/quotes/{id} and shows that response (not the list object) in a named region', async () => {
+    const { http, fixture, el, cards, panel, viewButton, open, loadPage1 } = setupDetail();
+    await loadPage1(makeQuotes(10));
+    await open(3);
+    const req = http.expectOne(detailUrl(3));
+    expect(req.request.method).toBe('GET');
+    req.flush(fetched(3, 'Text that only the detail endpoint returned'));
+    await fixture.whenStable();
+
+    expect(panel()!.textContent).toContain('Text that only the detail endpoint returned');
+    expect(panel()!.getAttribute('aria-labelledby')).toBe('quote-detail-title');
+    expect(viewButton(3).getAttribute('aria-expanded')).toBe('true');
+    expect(viewButton(4).getAttribute('aria-expanded')).toBe('false');
+    expect(viewButton(3).getAttribute('aria-controls')).toBe('quote-detail'); // only the selected card points at the panel
+    expect(viewButton(4).hasAttribute('aria-controls')).toBe(false);
+    expect(el.querySelector('#quote-detail')).not.toBeNull(); // ...and the id it references exists
+    expect(cards()[2].classList.contains('selected')).toBe(true);
+    expect(cards().length).toBe(10); // the list is untouched
+    expect(el.querySelector('[aria-busy="true"]')).toBeNull();
+  });
+
+  it('moves focus to the panel heading when a quote is selected, and does not refetch when it is selected again', async () => {
+    const { http, fixture, heading, viewButton, open, loadPage1 } = setupDetail();
+    await loadPage1(makeQuotes(10));
+    await open(3);
+    http.expectOne(detailUrl(3)).flush(fetched(3));
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(heading());
+
+    viewButton(3).focus();
+    await open(3);
+    http.expectNone(detailUrl(3));
+    expect(document.activeElement).toBe(heading());
+  });
+
+  it('rapid A then B: the request for A is cancelled and only B is ever shown', async () => {
+    const { http, fixture, panel, open, loadPage1 } = setupDetail();
+    await loadPage1(makeQuotes(10));
+    await open(1);
+    const a = http.expectOne(detailUrl(1));
+    await open(2);
+    expect(a.cancelled).toBe(true);
+    http.expectOne(detailUrl(2)).flush(fetched(2, 'Detail two'));
+    await fixture.whenStable();
+    expect(panel()!.textContent).toContain('Detail two');
+    expect(panel()!.textContent).not.toContain('Fetched detail 1');
+  });
+
+  it('Close cancels the pending request and returns focus to the card that opened the panel', async () => {
+    const { http, fixture, panel, viewButton, closeButton, open, loadPage1 } = setupDetail();
+    await loadPage1(makeQuotes(10));
+    await open(2);
+    const req = http.expectOne(detailUrl(2));
+
+    closeButton().click();
+    await fixture.whenStable();
+    expect(req.cancelled).toBe(true);
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(viewButton(2));
+  });
+
+  it('search keeps the open panel; if the opening card is filtered out, closing falls back to the search box', async () => {
+    const { http, fixture, cards, panel, heading, search, open, pressEscape, type, loadPage1 } = setupDetail();
+    await loadPage1(makeQuotes(10));
+    await open(2);
+    http.expectOne(detailUrl(2)).flush(fetched(2));
+    await fixture.whenStable();
+
+    await type('author 5'); // card 2 is no longer in the list
+    expect(cards().length).toBe(1);
+    expect(panel()).not.toBeNull(); // the panel is about one quote, not about the filter
+
+    pressEscape(heading()!);
+    await fixture.whenStable();
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(search());
+  });
+
+  it('Escape only closes the panel when pressed inside it', async () => {
+    const { http, fixture, panel, search, open, pressEscape, loadPage1 } = setupDetail();
+    await loadPage1(makeQuotes(10));
+    await open(2);
+    http.expectOne(detailUrl(2)).flush(fetched(2));
+    await fixture.whenStable();
+
+    pressEscape(search());
+    await fixture.whenStable();
+    expect(panel()).not.toBeNull();
+  });
+
+  it('changing page closes the panel and cancels its pending request', async () => {
+    const { http, fixture, panel, open, click, loadPage1 } = setupDetail();
+    await loadPage1(makeQuotes(10));
+    await open(2);
+    const req = http.expectOne(detailUrl(2));
+
+    await click('Next');
+    expect(req.cancelled).toBe(true);
+    expect(panel()).toBeNull();
+    http.expectOne(url(2)).flush(makeQuotes(3, 11));
+    await fixture.whenStable();
+    expect(panel()).toBeNull();
+  });
+
+  it('Refresh reloads the list and re-fetches the open quote', async () => {
+    const { http, fixture, panel, open, click, loadPage1 } = setupDetail();
+    await loadPage1(makeQuotes(10));
+    await open(2);
+    http.expectOne(detailUrl(2)).flush(fetched(2, 'old text'));
+    await fixture.whenStable();
+
+    await click('Refresh');
+    const listReq = http.expectOne(url(1));
+    const detailReq = http.expectOne(detailUrl(2)); // exactly one detail request, for the selected id
+    listReq.flush(makeQuotes(10));
+    detailReq.flush(fetched(2, 'new text'));
+    await fixture.whenStable();
+    expect(panel()!.textContent).toContain('new text');
+    expect(panel()!.textContent).not.toContain('old text');
+  });
+
+  it('a quote deleted before Refresh shows "no longer available"; closing falls back to the search box', async () => {
+    const { http, fixture, el, cards, panel, search, open, click, closeButton, loadPage1 } = setupDetail();
+    await loadPage1(makeQuotes(10));
+    await open(2);
+    http.expectOne(detailUrl(2)).flush(fetched(2));
+    await fixture.whenStable();
+
+    await click('Refresh');
+    http.expectOne(url(1)).flush(makeQuotes(10).filter((q) => q.id !== 2)); // quote 2 is gone
+    http.expectOne(detailUrl(2)).flush('', { status: 404, statusText: 'Not Found' });
+    await fixture.whenStable();
+    expect(panel()!.textContent).toContain('This quote is no longer available');
+    expect(cards().length).toBe(9);
+    expect(el.querySelector('button[data-quote-id="2"]')).toBeNull();
+
+    closeButton().click();
+    await fixture.whenStable();
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(search());
+  });
+});
+
+describe('QuoteExplorer — list and detail interleaving', () => {
+  const detailUrl = (id: number) => `/api/quotes/${id}`;
+  const serverError = { status: 500, statusText: 'Server Error' };
+  const fetched = (id: number): Quote => ({ id, author: `Author ${id}`, text: `Fetched detail ${id}` });
+
+  async function openOnPage1() {
+    const ctx = setup();
+    await ctx.loadPage1(makeQuotes(10));
+    ctx.el.querySelector<HTMLButtonElement>('button[data-quote-id="2"]')!.click();
+    await ctx.fixture.whenStable();
+    await ctx.fixture.whenStable();
+    return ctx;
+  }
+
+  it('the detail can resolve while the list reload is still pending, without disturbing either', async () => {
+    const { http, fixture, el, cards, click } = await openOnPage1();
+    http.expectOne(detailUrl(2)).flush(fetched(2));
+    await fixture.whenStable();
+
+    await click('Refresh');
+    const listReq = http.expectOne(url(1));
+    const detailReq = http.expectOne(detailUrl(2));
+    detailReq.flush(fetched(2)); // detail answers first
+    await fixture.whenStable();
+    expect(el.querySelector('#quote-detail')!.textContent).toContain('Fetched detail 2');
+    expect(el.querySelector('[aria-busy="true"]')).not.toBeNull(); // the list is still loading
+    expect(cards().length).toBe(0);
+
+    listReq.flush(makeQuotes(10)); // then the list
+    await fixture.whenStable();
+    expect(cards().length).toBe(10);
+    expect(el.querySelector('#quote-detail')!.textContent).toContain('Fetched detail 2'); // panel intact
+  });
+
+  it('a detail error does not put the list into an error state', async () => {
+    const { http, fixture, el, cards } = await openOnPage1();
+    http.expectOne(detailUrl(2)).flush('x', serverError);
+    await fixture.whenStable();
+    const alerts = el.querySelectorAll('[role="alert"]');
+    expect(alerts.length).toBe(1);
+    expect(el.querySelector('#quote-detail')!.contains(alerts[0])).toBe(true);
+    expect(cards().length).toBe(10);
+  });
+
+  it('a list error does not disturb a loaded detail panel, and list Retry does not refetch the detail', async () => {
+    const { http, fixture, el, click } = await openOnPage1();
+    http.expectOne(detailUrl(2)).flush(fetched(2));
+    await fixture.whenStable();
+
+    await click('Refresh');
+    http.expectOne(url(1)).flush('x', serverError);
+    http.expectOne(detailUrl(2)).flush(fetched(2));
+    await fixture.whenStable();
+    expect(el.querySelector('#quote-detail')!.textContent).toContain('Fetched detail 2');
+    expect(el.querySelector('.message.error')).not.toBeNull(); // the LIST shows its own error
+
+    await click('Retry'); // the list's Retry
+    http.expectOne(url(1)).flush(makeQuotes(10));
+    http.expectNone(detailUrl(2));
+    await fixture.whenStable();
+    expect(el.querySelector('#quote-detail')!.textContent).toContain('Fetched detail 2');
+  });
+});

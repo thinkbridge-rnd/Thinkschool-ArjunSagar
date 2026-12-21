@@ -1,4 +1,3 @@
-.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .search { position: relative; display: flex; align-items: center; }
 .search-icon { position: absolute; left: 14px; color: var(--text-2); pointer-events: none; }
@@ -23,18 +22,6 @@
 .summary { margin: 0; font-size: 0.9375rem; color: var(--text-2); }
 .summary strong { color: var(--text); font-weight: 600; }
 
-.button {
-  display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; font: inherit; font-size: 0.875rem; font-weight: 500;
-  color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; cursor: pointer;
-  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
-}
-.button:hover:not(:disabled) { background: var(--surface); border-color: #cbd5e1; }
-.button:active:not(:disabled) { transform: scale(0.97); }
-.button:disabled { color: #94a3b8; background: var(--surface); cursor: not-allowed; }
-.button.primary { color: #fff; background: var(--accent); border-color: var(--accent); }
-.button.primary:hover:not(:disabled) { background: #1d4ed8; border-color: #1d4ed8; }
-.button:focus-visible, .icon-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
 .list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .card {
   padding: 20px 22px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
@@ -42,9 +29,11 @@
 }
 li.card:hover { transform: translateY(-1px); border-color: #cbd5e1; box-shadow: 0 4px 14px rgb(15 23 42 / 0.06); }
 blockquote { margin: 0; font-size: 1.0625rem; line-height: 1.6; color: var(--text); }
-.author { display: flex; align-items: center; gap: 10px; margin: 14px 0 0; font-size: 0.875rem; font-weight: 600; color: var(--text); }
+/* List cards show at most three lines; the detail panel shows the complete quote. */
+.card blockquote { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
+.author { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 0.875rem; font-weight: 600; color: var(--text); }
 .avatar { display: grid; place-items: center; width: 24px; height: 24px; font-size: 0.75rem; color: var(--accent); background: var(--surface); border: 1px solid var(--border); border-radius: 50%; }
-.id { margin-left: auto; font-weight: 400; color: var(--text-2); }
+.id { margin-left: 6px; font-weight: 400; color: var(--text-2); }
 
 .skeleton { display: grid; gap: 10px; animation: none; }
 .skeleton span { height: 12px; background: var(--surface); border-radius: 6px; animation: pulse 1.4s ease-in-out infinite; }
@@ -59,12 +48,22 @@ blockquote { margin: 0; font-size: 1.0625rem; line-height: 1.6; color: var(--tex
 
 .pagination { display: flex; justify-content: space-between; margin-top: 24px; }
 
-@keyframes fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-@keyframes pulse { 50% { opacity: 0.5; } }
 @media (max-width: 480px) {
   .toolbar { flex-wrap: wrap; }
   .card { padding: 16px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+
+.card-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+.card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+
+.layout { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+.detail-col { min-width: 0; }
+/* Wide screens: the panel sits beside the list and the block grows symmetrically past the 760px content column. */
+@media (min-width: 1080px) {
+  .layout.with-detail { grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; margin-inline: -160px; }
+  .layout.with-detail .list-col { grid-column: 1; grid-row: 1; }
+  .layout.with-detail .detail-col { grid-column: 2; grid-row: 1; position: sticky; top: 20px; align-self: start; }
+}
+@media (max-width: 480px) {
+  .card-foot { flex-wrap: wrap; }
 }

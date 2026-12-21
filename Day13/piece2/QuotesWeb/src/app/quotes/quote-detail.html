@@ -1,0 +1,49 @@
+<section
+  id="quote-detail"
+  class="detail"
+  aria-labelledby="quote-detail-title"
+  [attr.aria-busy]="view().kind === 'loading'"
+  (keydown.escape)="onEscape($event)"
+>
+  <header class="detail-head">
+    <h2 id="quote-detail-title" #heading tabindex="-1">Quote details</h2>
+    <button type="button" class="icon-button" aria-label="Close quote details" (click)="closed.emit()">
+      <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
+        <path d="m5 5 10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+      </svg>
+    </button>
+  </header>
+
+  <p class="visually-hidden" role="status" aria-live="polite">{{ announcement() }}</p>
+
+  <div class="detail-body">
+  @switch (view().kind) {
+    @case ('loading') {
+      <div class="skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
+    }
+    @case ('success') {
+      @if (quote(); as q) {
+        <blockquote>{{ q.text }}</blockquote>
+        <p class="author">
+          <span class="avatar" aria-hidden="true">{{ q.author.charAt(0).toUpperCase() }}</span>
+          {{ q.author }}
+          <span class="id">#{{ q.id }}</span>
+        </p>
+      }
+    }
+    @case ('notFound') {
+      <div class="message">
+        <p class="message-title">This quote is no longer available</p>
+        <p>It may have been deleted. Close this panel and refresh the list.</p>
+      </div>
+    }
+    @case ('error') {
+      <div class="message error" role="alert">
+        <p class="message-title">Couldn’t load this quote</p>
+        <p>{{ errorMessage() }}</p>
+        <button type="button" class="button primary" (click)="reload()">Retry</button>
+      </div>
+    }
+  }
+  </div>
+</section>
