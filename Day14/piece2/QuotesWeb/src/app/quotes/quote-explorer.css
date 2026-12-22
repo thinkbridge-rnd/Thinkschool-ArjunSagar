@@ -1,0 +1,81 @@
+/*
+ * Layout. Every track that holds user text is minmax(0, …): an `auto` track's minimum is its content's min-content
+ * width, so one unbroken 200-character author name used to widen the whole list column past the viewport and over the panel.
+ */
+.layout { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+.list-col, .detail-col { min-width: 0; }
+.detail-col.is-empty { display: none; }
+@media (min-width: 1024px) {
+  .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: 24px; align-items: start; }
+  .list-col { grid-column: 1; grid-row: 1; }
+  .detail-col, .detail-col.is-empty { display: block; grid-column: 2; grid-row: 1; position: sticky; top: 20px; }
+}
+.detail-placeholder {
+  display: grid; justify-items: center; gap: 10px; padding: 36px 24px; text-align: center; color: #94a3b8;
+  border: 1px dashed var(--border-strong); border-radius: var(--radius);
+}
+.detail-placeholder p { margin: 0; max-width: 30ch; font-size: 0.875rem; color: var(--text-2); }
+
+/* Search. */
+.search { position: relative; display: flex; align-items: center; }
+.search-icon { position: absolute; left: 16px; color: var(--text-2); pointer-events: none; }
+.search input {
+  width: 100%; min-width: 0; height: 50px; padding: 0 48px; font: inherit; color: var(--text); background: var(--bg);
+  border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.search input::placeholder { color: var(--text-2); }
+.search input:hover { border-color: var(--border-strong); }
+.search input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
+.search input::-webkit-search-cancel-button { display: none; }
+.search .clear { position: absolute; right: 8px; }
+.hint { margin: 8px 2px 0; font-size: 0.8125rem; color: var(--text-2); }
+
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 18px 0 14px; }
+.summary { margin: 0; font-size: 0.9375rem; color: var(--text-2); }
+.summary strong { color: var(--text); font-weight: 600; }
+
+/* Cards. */
+.list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.card {
+  min-width: 0; padding: 18px 20px 14px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--shadow-sm); animation: fade-in 200ms ease both; transition: box-shadow 180ms ease, border-color 180ms ease, background-color 180ms ease;
+}
+li.card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); }
+.card.selected { border-color: var(--accent); background: #fbfdff; box-shadow: 0 0 0 1px var(--accent), var(--shadow-md); }
+.card .quote-mark { margin-bottom: 8px; }
+.card.selected .quote-mark { color: var(--accent); }
+/* Three-line preview; `anywhere` (unlike break-word) also lowers the min-content width, so long runs cannot widen the card. */
+blockquote {
+  margin: 0; font-size: 1.0625rem; line-height: 1.6; color: var(--text); overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
+}
+.card-foot {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--surface-2);
+}
+.author { display: flex; align-items: baseline; gap: 8px; min-width: 0; margin: 0; font-size: 0.875rem; }
+.author-name {
+  min-width: 0; font-weight: 600; color: var(--text); overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+}
+.id { flex-shrink: 0; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.view { height: 34px; padding-inline: 10px; }
+
+.skeleton { display: grid; gap: 10px; }
+.skeleton .sk-mark { width: 18px; height: 14px; }
+.skeleton .sk-short { width: 70%; }
+.skeleton .sk-foot { display: flex; gap: 10px; align-items: center; height: auto; margin-top: 8px; background: none; animation: none; }
+.skeleton .sk-avatar { width: 32px; height: 32px; border-radius: 50%; }
+.skeleton .sk-name { width: 120px; }
+
+.pagination { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 24px; }
+.page-pill {
+  display: grid; place-items: center; min-width: 38px; height: 38px; padding: 0 10px; font-weight: 600; font-variant-numeric: tabular-nums;
+  color: #fff; background: var(--accent); border-radius: 10px;
+}
+
+@media (max-width: 560px) {
+  .card { padding: 16px 16px 12px; }
+  .card-foot { grid-template-columns: auto minmax(0, 1fr); }
+  .view { grid-column: 1 / -1; justify-self: end; }
+}

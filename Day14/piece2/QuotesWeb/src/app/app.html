@@ -1,0 +1,41 @@
+<header class="site-header">
+  <div class="container header-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" focusable="false">
+          <path d="M10 7.5H6.8A1.8 1.8 0 0 0 5 9.3v3.4c0 1 .8 1.8 1.8 1.8H9c0 1.6-1 2.6-2.6 3l.5 1.5c2.8-.6 4.1-2.6 4.1-5.6V8.5a1 1 0 0 0-1-1Zm9 0h-3.2a1.8 1.8 0 0 0-1.8 1.8v3.4c0 1 .8 1.8 1.8 1.8H18c0 1.6-1 2.6-2.6 3l.5 1.5c2.8-.6 4.1-2.6 4.1-5.6V8.5a1 1 0 0 0-1-1Z" fill="currentColor" />
+        </svg>
+      </span>
+      <span class="brand-text">
+        <h1 class="brand-name">Quotes Explorer</h1>
+        <span class="brand-tagline">Browse, search and add quotes</span>
+      </span>
+    </div>
+    <app-auth-control />
+  </div>
+</header>
+
+<main class="container">
+  <div class="page-head">
+    <div class="page-title">
+      <h2>Explore quotes</h2>
+      <p>Browse the library ten at a time and open any quote to read it in full.</p>
+    </div>
+    <button type="button" class="button primary add-button" #addButton aria-haspopup="dialog" (click)="openCreate()">
+      <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
+        <path d="M10 4.5v11M4.5 10h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      </svg>
+      Add quote
+    </button>
+  </div>
+
+  <app-quote-explorer />
+</main>
+
+<dialog #createDialog class="modal" aria-labelledby="create-heading" (close)="onCreateClosed()">
+  <app-quote-create
+    (created)="explorer().reloadAfterCreate()"
+    (viewQuote)="onViewCreated($event)"
+    (closeRequested)="closeCreate()"
+  />
+</dialog>

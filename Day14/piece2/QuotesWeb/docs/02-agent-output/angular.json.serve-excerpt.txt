@@ -1,0 +1,11 @@
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "QuotesWeb:build:production"
+            },
+            "development": {
+              "buildTarget": "QuotesWeb:build:development"
+            }
+          },
+          "defaultConfiguration": "development",
