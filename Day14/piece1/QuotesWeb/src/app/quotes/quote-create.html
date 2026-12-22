@@ -1,0 +1,137 @@
+<section class="create" aria-labelledby="create-heading">
+  <header class="modal-head">
+    <h2 id="create-heading">Add a quote</h2>
+    <button
+      type="button"
+      class="icon-button"
+      aria-label="Close add quote panel"
+      (click)="closeRequested.emit()"
+    >
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
+        <path
+          d="m5 5 10 10M15 5 5 15"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+        />
+      </svg>
+    </button>
+  </header>
+
+  <div class="modal-body">
+    <div class="auth">
+      @if (auth.isSignedIn()) {
+        <p class="signed-in" #signedInStatus tabindex="-1" role="status">
+          <span class="avatar small" aria-hidden="true">{{
+            (auth.userEmail() ?? '?').charAt(0).toUpperCase()
+          }}</span>
+          <span class="wrap-anywhere"
+            >Signed in as <strong>{{ auth.userEmail() }}</strong></span
+          >
+        </p>
+        <button type="button" class="button" (click)="signOut()">Sign out</button>
+      } @else {
+        <app-sign-in-form [notice]="signInNotice()" [primary]="false" (signedIn)="onSignedIn()" />
+      }
+    </div>
+
+    <form class="quote-form" [formGroup]="form" (ngSubmit)="submit()" aria-label="New quote">
+      <div class="field">
+        <label for="quote-author">Author <span class="required">(required)</span></label>
+        <input
+          id="quote-author"
+          #authorInput
+          type="text"
+          formControlName="author"
+          autocomplete="off"
+          [readOnly]="submitting()"
+          [attr.aria-readonly]="submitting() ? 'true' : null"
+          [attr.aria-invalid]="authorView().showErrors ? 'true' : null"
+          [attr.aria-describedby]="
+            authorView().showErrors ? 'quote-author-hint quote-author-error' : 'quote-author-hint'
+          "
+        />
+        <p class="hint" id="quote-author-hint">
+          <span>Up to {{ authorMax }} characters.</span>
+          <span class="count">{{ authorLength() }} / {{ authorMax }}</span>
+        </p>
+        <p class="field-error" id="quote-author-error" aria-live="polite">
+          @if (authorView().showErrors) {
+            @for (m of authorView().messages; track m) {
+              <span>{{ m }}</span>
+            }
+          }
+        </p>
+      </div>
+
+      <div class="field">
+        <label for="quote-text">Quote <span class="required">(required)</span></label>
+        <textarea
+          id="quote-text"
+          #textInput
+          rows="5"
+          formControlName="text"
+          [readOnly]="submitting()"
+          [attr.aria-readonly]="submitting() ? 'true' : null"
+          [attr.aria-invalid]="textView().showErrors ? 'true' : null"
+          [attr.aria-describedby]="
+            textView().showErrors ? 'quote-text-hint quote-text-error' : 'quote-text-hint'
+          "
+        ></textarea>
+        <p class="hint" id="quote-text-hint">
+          <span>Up to {{ textMax }} characters.</span>
+          <span class="count">{{ textLength() }} / {{ textMax }}</span>
+        </p>
+        <p class="field-error" id="quote-text-error" aria-live="polite">
+          @if (textView().showErrors) {
+            @for (m of textView().messages; track m) {
+              <span>{{ m }}</span>
+            }
+          }
+        </p>
+      </div>
+
+      @if (submitError(); as message) {
+        <p class="form-error" role="alert">{{ message }}</p>
+      }
+
+      <div class="actions">
+        <button
+          type="submit"
+          class="button primary"
+          [attr.aria-disabled]="submitting() ? 'true' : null"
+        >
+          {{ submitting() ? 'Adding…' : 'Add quote' }}
+        </button>
+      </div>
+
+      @if (status() === 'success' && createdQuote(); as quote) {
+        <div class="success" role="status">
+          <svg
+            class="success-icon"
+            viewBox="0 0 20 20"
+            width="20"
+            height="20"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.6" />
+            <path
+              d="m6.5 10.2 2.3 2.3 4.7-4.9"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <p #successHeading tabindex="-1" class="wrap-anywhere">
+            Quote <strong>#{{ quote.id }}</strong> by {{ quote.author }} was added.
+          </p>
+          <button type="button" class="button" (click)="viewCreated()">View created quote</button>
+        </div>
+      }
+    </form>
+  </div>
+</section>
