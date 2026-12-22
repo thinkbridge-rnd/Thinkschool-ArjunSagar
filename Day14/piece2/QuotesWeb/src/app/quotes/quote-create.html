@@ -36,14 +36,13 @@
       }
     </div>
 
-    <form class="quote-form" [formGroup]="form" (ngSubmit)="submit()" aria-label="New quote">
+    <form class="quote-form" novalidate (submit)="onSubmit($event)" aria-label="New quote">
       <div class="field">
         <label for="quote-author">Author <span class="required">(required)</span></label>
         <input
           id="quote-author"
-          #authorInput
           type="text"
-          formControlName="author"
+          [formField]="form.author"
           autocomplete="off"
           [readOnly]="submitting()"
           [attr.aria-readonly]="submitting() ? 'true' : null"
@@ -69,9 +68,8 @@
         <label for="quote-text">Quote <span class="required">(required)</span></label>
         <textarea
           id="quote-text"
-          #textInput
           rows="5"
-          formControlName="text"
+          [formField]="form.text"
           [readOnly]="submitting()"
           [attr.aria-readonly]="submitting() ? 'true' : null"
           [attr.aria-invalid]="textView().showErrors ? 'true' : null"

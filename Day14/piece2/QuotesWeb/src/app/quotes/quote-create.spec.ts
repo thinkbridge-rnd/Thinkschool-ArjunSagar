@@ -110,6 +110,10 @@ describe('QuoteCreate — structure and empty state', () => {
     expect(el.querySelector('#quote-author-hint')?.textContent).toContain('0 / 200');
     expect(el.querySelector('#quote-text-hint')?.textContent).toContain('0 / 1000');
     expect(el.querySelector('#quote-author-error')?.textContent?.trim()).toBe('');
+    // Native required semantics for assistive technology; novalidate keeps the browser's own bubbles out.
+    expect(author().required).toBe(true);
+    expect(text().required).toBe(true);
+    expect(el.querySelector('.quote-form')?.hasAttribute('novalidate')).toBe(true);
   });
 
   it('names the sign-in and quote forms as landmarks', async () => {
@@ -129,8 +133,10 @@ describe('QuoteCreate — validation and focus (zoneless, no forced change detec
     await fixture.whenStable();
 
     http.expectNone('/api/quotes');
-    expect(el.querySelector('#quote-author-error')?.textContent).toContain('Author is required.');
-    expect(el.querySelector('#quote-text-error')?.textContent).toContain('Text is required.');
+    expect(el.querySelector('#quote-author-error')?.textContent?.trim()).toBe(
+      'Author is required.',
+    ); // once
+    expect(el.querySelector('#quote-text-error')?.textContent?.trim()).toBe('Text is required.');
     expect(author().getAttribute('aria-invalid')).toBe('true');
     expect(text().getAttribute('aria-invalid')).toBe('true');
     expect(author().getAttribute('aria-describedby')).toBe('quote-author-hint quote-author-error');
@@ -177,6 +183,31 @@ describe('QuoteCreate — validation and focus (zoneless, no forced change detec
     expect(el.querySelector('#quote-author-error')?.textContent?.trim()).toBe('');
     expect(author().hasAttribute('aria-invalid')).toBe(false);
     expect(author().getAttribute('aria-describedby')).toBe('quote-author-hint');
+  });
+
+  it('tracks pristine → dirty → touched per field, and reset after a successful submit returns to pristine and untouched', async () => {
+    const { fixture, cmp, author, text, type, blur, signedIn, submitQuote, post } = setup();
+    await signedIn();
+    const state = () => ({
+      dirty: cmp.form.author().dirty(),
+      touched: cmp.form.author().touched(),
+      textDirty: cmp.form.text().dirty(),
+    });
+    expect(state()).toEqual({ dirty: false, touched: false, textDirty: false });
+
+    await type(author(), 'Ada');
+    expect(state()).toEqual({ dirty: true, touched: false, textDirty: false });
+    await blur(author());
+    expect(state()).toEqual({ dirty: true, touched: true, textDirty: false });
+
+    await type(text(), 'Hello');
+    await submitQuote();
+    post().flush(created, { status: 201, statusText: 'Created' });
+    await fixture.whenStable();
+
+    expect(state()).toEqual({ dirty: false, touched: false, textDirty: false });
+    expect(cmp.form().value()).toEqual({ author: '', text: '' });
+    expect(cmp.form.text().touched()).toBe(false); // submit had marked it touched
   });
 
   it('shows the error of a second field touched after the first one (group touched-state does not re-emit)', async () => {
@@ -376,8 +407,25 @@ describe('QuoteCreate — submission', () => {
     expect(viewed).toEqual([31]);
   });
 
+  it('after a success submitted with Enter from a field, the reset form shows no error when focus leaves that field', async () => {
+    // Found in the real browser (and present in the Day 14 Task 1 version too): focus moving from the field to the
+    // success message blurred the freshly reset, empty field, which marked it touched and showed "Author is required.".
+    const { fixture, el, signedIn, fill, submitQuote, post, author, cmp } = setup();
+    await signedIn();
+    await fill('Ada', 'Hello');
+    author().focus(); // Enter pressed in the Author field submits the form
+    await submitQuote();
+    post().flush(created, { status: 201, statusText: 'Created' });
+    await fixture.whenStable();
+
+    expect(document.activeElement).toBe(el.querySelector('.success p'));
+    expect(cmp.form.author().touched()).toBe(false);
+    expect(el.querySelector('#quote-author-error')?.textContent?.trim()).toBe('');
+    expect(author().hasAttribute('aria-invalid')).toBe(false);
+  });
+
   it('shows the submitting state, blocks duplicate submits and keeps focus where it was', async () => {
-    const { fixture, http, el, signedIn, fill, submitQuote, post, author, text, addButton } =
+    const { fixture, http, el, signedIn, fill, submitQuote, post, author, text, addButton, cmp } =
       setup();
     await signedIn();
     await fill('Ada', 'Hello');
@@ -400,6 +448,17 @@ describe('QuoteCreate — submission', () => {
     expect(text().readOnly).toBe(true);
     expect(author().getAttribute('aria-readonly')).toBe('true');
     expect(author().disabled).toBe(false);
+    // Read-only is an explicit binding, not a Signal Forms readonly() rule: a readonly() field skips validation and
+    // reports itself untouched while read-only. Validation and field state must stay live during the request.
+    expect(cmp.form.author().touched()).toBe(true);
+    cmp.form.author().value.set(' ');
+    expect(
+      cmp.form
+        .author()
+        .errors()
+        .map((e) => e.kind),
+    ).toEqual(['required']);
+    cmp.form.author().value.set('Ada');
 
     req.flush(created, { status: 201, statusText: 'Created' });
     await fixture.whenStable();
@@ -415,8 +474,8 @@ describe('QuoteCreate — submission', () => {
     await fill('Ada', 'Hello');
     await submitQuote();
 
-    // The fields are read-only in the UI; a programmatic change must not alter the request already sent.
-    cmp.form.controls.author.setValue('Changed');
+    // The fields are read-only in the UI; a programmatic change to the model must not alter the request already sent.
+    cmp.form.author().value.set('Changed');
     const req = post();
     expect(req.request.body).toEqual({ author: 'Ada', text: 'Hello' });
     req.flush(created, { status: 201, statusText: 'Created' });
@@ -447,6 +506,45 @@ describe('QuoteCreate — submission', () => {
     expect(content()).toContain('was added');
   });
 
+  it('a new attempt clears the previous outcome even when it is invalid (error message, then success message)', async () => {
+    const { fixture, el, signedIn, fill, type, submitQuote, post, author } = setup();
+    await signedIn();
+    await fill('Ada', 'Hello');
+    await submitQuote();
+    post().flush('boom', { status: 500, statusText: 'Server Error' });
+    await fixture.whenStable();
+    expect(el.querySelector('.form-error')).not.toBeNull();
+
+    await type(author(), '  ');
+    await submitQuote(); // invalid: nothing is sent, but the stale HTTP 500 message goes
+    await fixture.whenStable();
+    expect(el.querySelector('.form-error')).toBeNull();
+
+    await fill('Ada', 'Hello');
+    await submitQuote();
+    post().flush(created, { status: 201, statusText: 'Created' });
+    await fixture.whenStable();
+    expect(el.querySelector('.success')).not.toBeNull();
+
+    await submitQuote(); // the reset form is empty, so invalid: the success message goes
+    await fixture.whenStable();
+    expect(el.querySelector('.success')).toBeNull();
+  });
+
+  it('cancels the in-flight request when the component is destroyed', async () => {
+    const { fixture, signedIn, fill, submitQuote, post, cmp } = setup();
+    await signedIn();
+    await fill('Ada', 'Hello');
+    await submitQuote();
+    const req = post();
+
+    fixture.destroy();
+
+    expect(req.cancelled).toBe(true); // unsubscribed, not merely ignored
+    await new Promise((resolve) => setTimeout(resolve)); // submit() settles its promise chain asynchronously
+    expect(cmp.form().submitting()).toBe(false); // ...and is then released, not left submitting forever
+  });
+
   it('reports an unreachable API and keeps the values', async () => {
     const { fixture, el, signedIn, fill, submitQuote, post, author } = setup();
     await signedIn();
@@ -472,6 +570,50 @@ describe('QuoteCreate — submission', () => {
     );
     expect(content()).toContain('Signed in as');
     expect(author().value).toBe('Ada');
+  });
+
+  it('401 for a request sent with an earlier token does not end the newer session', async () => {
+    // Independent review finding: submit with token A, sign out and sign in again (token B) while the request is
+    // pending, then the original request is rejected with 401. Session B must survive and the draft must be kept.
+    const {
+      fixture,
+      el,
+      http,
+      signedIn,
+      signIn,
+      fill,
+      submitQuote,
+      post,
+      author,
+      text,
+      button,
+      content,
+    } = setup();
+    await signedIn();
+    await fill('Ada', 'Hello');
+    await submitQuote();
+    const req = post();
+    expect(req.request.headers.get('Authorization')).toBe('Bearer tok-abc');
+
+    button('Sign out').click();
+    await fixture.whenStable();
+    await signIn();
+    http.expectOne('/api/auth/login').flush({ ...loginResponse, access_token: 'tok-new' });
+    http.expectOne('/api/auth/logout').flush(null, noContent);
+    await fixture.whenStable();
+
+    req.flush(null, { status: 401, statusText: 'Unauthorized' });
+    await fixture.whenStable();
+
+    expect(content()).toContain('Signed in as');
+    expect(el.querySelector('.signin')).toBeNull();
+    expect(content()).not.toContain('Your session has ended');
+    expect(el.querySelector('.form-error[role="alert"]')?.textContent).toContain('was not added');
+    expect(author().value).toBe('Ada');
+    expect(text().value).toBe('Hello');
+
+    await submitQuote(); // the retry uses the current session's token
+    expect(post().request.headers.get('Authorization')).toBe('Bearer tok-new');
   });
 
   it('401: ends the session, asks to sign in again, focuses the email field and keeps the values', async () => {
@@ -521,6 +663,24 @@ describe('QuoteCreate — mapping server validation errors', () => {
     expect(text().value).toBe('Hello');
   });
 
+  it('focuses a field that is invalid only because of the server error (errors applied before focus)', async () => {
+    const { fixture, el, signedIn, fill, submitQuote, post, author, text, addButton } = setup();
+    await signedIn();
+    await fill('Ada', 'Hello');
+    addButton().focus();
+    await submitQuote();
+    post().flush(problem({ text: ['Text is not allowed.'] }), {
+      status: 400,
+      statusText: 'Bad Request',
+    });
+    await fixture.whenStable();
+
+    expect(document.activeElement).toBe(text());
+    expect(text().getAttribute('aria-describedby')).toBe('quote-text-hint quote-text-error');
+    expect(el.querySelector('#quote-text-error')?.textContent).toContain('Text is not allowed.');
+    expect(author().hasAttribute('aria-invalid')).toBe(false);
+  });
+
   it('matches field names case-insensitively (Author / TEXT)', async () => {
     const { fixture, el, signedIn, fill, submitQuote, post } = setup();
     await signedIn();
@@ -541,14 +701,19 @@ describe('QuoteCreate — mapping server validation errors', () => {
     await signedIn();
     await fill('Ada', 'Hello');
     await submitQuote();
-    cmp.form.controls.author.setValue(''); // now locally invalid (required) while the request is in flight
+    cmp.form.author().value.set(''); // now locally invalid (required) while the request is in flight
     post().flush(problem({ author: ['Author is not allowed.'] }), {
       status: 400,
       statusText: 'Bad Request',
     });
     await fixture.whenStable();
 
-    expect(cmp.form.controls.author.errors).toEqual({ required: true, server: true });
+    expect(
+      cmp.form
+        .author()
+        .errors()
+        .map((e) => e.kind),
+    ).toEqual(['required', 'server']);
     const shown = el.querySelector('#quote-author-error')?.textContent ?? '';
     expect(shown).toContain('Author is required.');
     expect(shown).toContain('Author is not allowed.');
@@ -569,9 +734,14 @@ describe('QuoteCreate — mapping server validation errors', () => {
 
     expect(el.querySelector('#quote-author-error')?.textContent?.trim()).toBe('');
     expect(author().hasAttribute('aria-invalid')).toBe(false);
-    expect(cmp.form.controls.author.errors).toBeNull();
+    expect(cmp.form.author().errors()).toEqual([]);
     expect(el.querySelector('#quote-text-error')?.textContent).toContain('T-msg.');
-    expect(cmp.form.controls.text.errors).toEqual({ server: true });
+    expect(
+      cmp.form
+        .text()
+        .errors()
+        .map((e) => e.kind),
+    ).toEqual(['server']);
   });
 
   it('after the server error is cleared by editing, a new submit sends the request again', async () => {

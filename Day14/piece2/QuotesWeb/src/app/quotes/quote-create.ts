@@ -13,23 +13,23 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { FieldTree, FormField, ValidationError, form, submit } from '@angular/forms/signals';
 import { AuthService } from '../auth/auth.service';
 import { SignInForm } from '../auth/sign-in-form';
-import { watchForm } from '../shared/watch-form';
 import { Quote } from './quote.model';
 import { QuotesApiService } from './quotes-api.service';
 import {
   AUTHOR_MAX_LENGTH,
+  QuoteDraft,
   TEXT_MAX_LENGTH,
   dotnetTrim,
-  maxTrimmedLength,
-  requiredTrimmed,
+  quoteSchema,
 } from './quote-validation';
 
-type SubmitStatus = 'idle' | 'submitting' | 'success' | 'error';
+type SubmitStatus = 'idle' | 'success' | 'error';
 type FieldName = 'author' | 'text';
 type ServerErrors = Partial<Record<FieldName, string[]>>;
+type SubmissionErrors = ValidationError.WithOptionalFieldTree[];
 
 interface FieldView {
   /** True when the field is invalid AND has been touched (blurred or a submit was attempted). */
@@ -37,19 +37,17 @@ interface FieldView {
   messages: string[];
 }
 
-const FIELD_LABEL: Record<FieldName, string> = { author: 'Author', text: 'Text' };
-const FIELD_MAX: Record<FieldName, number> = { author: AUTHOR_MAX_LENGTH, text: TEXT_MAX_LENGTH };
+const EMPTY_DRAFT: QuoteDraft = { author: '', text: '' };
 
 @Component({
   selector: 'app-quote-create',
-  imports: [ReactiveFormsModule, SignInForm],
+  imports: [FormField, SignInForm],
   templateUrl: './quote-create.html',
   styleUrl: './quote-create.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class QuoteCreate {
   private readonly api = inject(QuotesApiService);
-  private readonly fb = inject(NonNullableFormBuilder);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly auth = inject(AuthService);
@@ -64,88 +62,58 @@ export class QuoteCreate {
   protected readonly authorMax = AUTHOR_MAX_LENGTH;
   protected readonly textMax = TEXT_MAX_LENGTH;
 
-  readonly form = this.fb.group({
-    author: ['', [requiredTrimmed, maxTrimmedLength(AUTHOR_MAX_LENGTH)]],
-    text: ['', [requiredTrimmed, maxTrimmedLength(TEXT_MAX_LENGTH)]],
-  });
-
-  // Reactive Forms state is not signal-based, so the form bumps a version signal on every control event (value,
-  // status, touched, pristine, reset) and every computed below reads it. That is what makes the zoneless OnPush
-  // template re-render when a control changes; no markForCheck / detectChanges is involved. See watchForm().
-  private readonly formVersion = signal(0);
+  /**
+   * The draft is a plain signal and the form is a field tree over it: every value, touched, dirty and error state is
+   * itself a signal, so the zoneless OnPush template re-renders from them with no event bridging.
+   */
+  private readonly draft = signal<QuoteDraft>({ ...EMPTY_DRAFT });
+  readonly form = form(this.draft, quoteSchema, { name: 'quote' });
 
   readonly status = signal<SubmitStatus>('idle');
   /** Non-field failure of the last submit (401, 403, 5xx, network, unrecognised 400). */
   readonly submitError = signal<string | null>(null);
-  readonly serverErrors = signal<ServerErrors>({});
   readonly createdQuote = signal<Quote | null>(null);
 
   /** Shown when a submit was attempted while signed out, or when the session ended. */
   readonly signInNotice = signal<string | null>(null);
 
-  protected readonly submitting = computed(() => this.status() === 'submitting');
-  protected readonly authorView = computed(() => this.fieldView('author'));
-  protected readonly textView = computed(() => this.fieldView('text'));
-  protected readonly authorLength = computed(
-    () => (this.formVersion(), dotnetTrim(this.form.controls.author.value).length),
-  );
-  protected readonly textLength = computed(
-    () => (this.formVersion(), dotnetTrim(this.form.controls.text.value).length),
-  );
+  /** Set by submit() for exactly as long as the request is in flight. */
+  protected readonly submitting = computed(() => this.form().submitting());
+  protected readonly authorView = computed(() => fieldView(this.form.author));
+  protected readonly textView = computed(() => fieldView(this.form.text));
+  protected readonly authorLength = computed(() => dotnetTrim(this.form.author().value()).length);
+  protected readonly textLength = computed(() => dotnetTrim(this.form.text().value()).length);
 
-  private readonly authorInput = viewChild<ElementRef<HTMLInputElement>>('authorInput');
-  private readonly textInput = viewChild<ElementRef<HTMLTextAreaElement>>('textInput');
   private readonly signInForm = viewChild(SignInForm);
   private readonly signedInStatus = viewChild<ElementRef<HTMLElement>>('signedInStatus');
   private readonly successHeading = viewChild<ElementRef<HTMLElement>>('successHeading');
 
-  constructor() {
-    watchForm(this.form, () => this.formVersion.update((v) => v + 1), this.destroyRef);
-
-    // Editing a field clears the server's complaint about that field only. Angular has already re-run the
-    // validators (dropping the `server` error key) by the time valueChanges emits.
-    for (const name of ['author', 'text'] as const) {
-      this.form.controls[name].valueChanges
-        .pipe(takeUntilDestroyed())
-        .subscribe(() => this.clearServerError(name));
-    }
-  }
-
-  protected submit(): void {
+  protected async onSubmit(event: Event): Promise<void> {
+    event.preventDefault(); // no ReactiveFormsModule here, so nothing else stops the native submission
     if (this.submitting()) return; // duplicate Enter / double click while a request is pending
 
+    // Every attempt, valid or not, starts without the previous attempt's outcome.
     this.submitError.set(null);
-    this.form.markAllAsTouched();
+    this.status.set('idle');
 
-    if (this.form.invalid) {
-      this.status.set('idle');
-      this.focusFirstInvalid();
-      return;
-    }
-
-    const token = this.auth.accessToken();
-    if (token === null) {
-      this.status.set('idle');
-      this.signInNotice.set('Sign in to add your quote. What you have typed is kept.');
-      this.focusSignInAfterRender();
-      return;
-    }
-
-    // The payload is a snapshot taken now, normalised exactly as the API will normalise it.
-    const { author, text } = this.form.getRawValue();
-    this.status.set('submitting');
-    this.api
-      .createQuote({ author: dotnetTrim(author), text: dotnetTrim(text) }, token)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (quote) => this.onCreated(quote),
-        error: (e: unknown) => this.onFailure(e),
-      });
+    let focusFirstInvalid = false;
+    await submit(this.form, {
+      // Runs only when the form is valid; marks every field touched first either way.
+      action: async () => {
+        const errors = await this.send();
+        focusFirstInvalid = errors.length > 0;
+        return errors;
+      },
+      onInvalid: () => (focusFirstInvalid = true),
+    });
+    // submit() resolves only after it has attached the server's field errors, so the first invalid field is
+    // determined, and focused, with those errors in place.
+    if (focusFirstInvalid) this.focusFirstInvalid();
   }
 
   /** Opening the panel: the first thing to fill in (the sign-in email when signed out, otherwise the author). */
   focusFirstField(): void {
-    if (this.auth.isSignedIn()) this.authorInput()?.nativeElement.focus();
+    if (this.auth.isSignedIn()) this.form.author().focusBoundControl();
     else this.signInForm()?.focusEmail();
   }
 
@@ -170,92 +138,110 @@ export class QuoteCreate {
     if (quote) this.viewQuote.emit(quote.id);
   }
 
+  /**
+   * The submit action. Resolves with the server's field errors (400), or with none. The request is an Observable
+   * unsubscribed when the component is destroyed, which cancels it; completion then resolves the promise with no
+   * errors, so submit() still ends its submitting state.
+   */
+  private send(): Promise<SubmissionErrors> {
+    const token = this.auth.accessToken();
+    if (token === null) {
+      this.signInNotice.set('Sign in to add your quote. What you have typed is kept.');
+      this.focusSignInAfterRender();
+      return Promise.resolve([]);
+    }
+
+    // The payload is a snapshot taken now, normalised exactly as the API will normalise it.
+    const { author, text } = this.form().value();
+    return new Promise((resolve) => {
+      this.api
+        .createQuote({ author: dotnetTrim(author), text: dotnetTrim(text) }, token)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (quote) => {
+            this.onCreated(quote);
+            resolve([]);
+          },
+          error: (e: unknown) => resolve(this.onFailure(e, token)),
+          complete: () => resolve([]),
+        });
+    });
+  }
+
   private onCreated(quote: Quote): void {
-    this.form.reset(); // empty, pristine, untouched: no stale errors on the next quote
-    this.serverErrors.set({});
+    this.form().reset({ ...EMPTY_DRAFT }); // empty, pristine, untouched: no stale errors on the next quote
     this.createdQuote.set(quote);
     this.status.set('success');
     this.created.emit(quote);
-    this.focusAfterRender(() => this.successHeading());
+    afterNextRender(
+      () => {
+        this.successHeading()?.nativeElement.focus();
+        // Moving focus to the message blurs the field the user submitted from (Enter), and a blur marks the field
+        // touched, which would show "Author is required." on the new, empty draft. Reset the interaction state again
+        // once focus has left the field; the values are already empty.
+        this.form().reset();
+      },
+      { injector: this.injector },
+    );
   }
 
-  private onFailure(e: unknown): void {
+  /** `token` is the access token the failed request was sent with. */
+  private onFailure(e: unknown, token: string): SubmissionErrors {
     this.status.set('error');
 
     if (!(e instanceof HttpErrorResponse) || e.status === 0) {
       this.submitError.set('The Quotes API could not be reached. Your quote is kept; try again.');
-      return;
+      return [];
     }
 
     if (e.status === 400) {
       const errors = parseValidationErrors(e.error);
       if (Object.keys(errors).length > 0) {
-        this.applyServerErrors(errors);
         this.submitError.set(
           'The server rejected some entries. Fix the highlighted fields and try again.',
         );
-        this.focusFirstInvalid();
-        return;
+        // Attached by submit() next to the field's own validation errors; Signal Forms drops a field's submission
+        // errors as soon as that field's value changes.
+        return [
+          ...serverErrors(this.form.author, errors.author),
+          ...serverErrors(this.form.text, errors.text),
+        ];
       }
       this.submitError.set('The server could not read the quote (HTTP 400). Your quote is kept.');
-      return;
+      return [];
     }
 
     if (e.status === 401) {
+      if (this.auth.accessToken() !== token) {
+        // The rejected token is no longer the session's: the user signed out (and possibly in again) while the
+        // request was pending. Ending the current session would sign out someone the server never rejected.
+        this.submitError.set(
+          'Your quote was not added because you signed out while it was being sent. Your quote is kept; try again.',
+        );
+        return [];
+      }
       this.auth.signOut();
       this.status.set('idle');
       this.signInNotice.set('Your session has ended. Sign in again; your quote is kept.');
       this.focusSignInAfterRender();
-      return;
+      return [];
     }
 
     if (e.status === 403) {
       this.submitError.set('Your account does not have permission to add quotes.');
-      return;
+      return [];
     }
 
     this.submitError.set(
       `The Quotes API responded with an error (HTTP ${e.status}). Your quote is kept; try again.`,
     );
-  }
-
-  /** Adds the server's messages WITHOUT replacing the client-side errors already on the control. */
-  private applyServerErrors(errors: ServerErrors): void {
-    this.serverErrors.set(errors);
-    for (const name of ['author', 'text'] as const) {
-      if (errors[name]?.length) {
-        const control = this.form.controls[name];
-        control.setErrors({ ...control.errors, server: true });
-        control.markAsTouched();
-      }
-    }
-  }
-
-  private clearServerError(name: FieldName): void {
-    if (this.serverErrors()[name] === undefined) return;
-    this.serverErrors.update((current) => ({ ...current, [name]: undefined }));
-  }
-
-  private fieldView(name: FieldName): FieldView {
-    this.formVersion();
-    const server = this.serverErrors()[name] ?? [];
-    const control = this.form.controls[name];
-    const label = FIELD_LABEL[name];
-    const messages: string[] = [];
-
-    if (control.hasError('required')) messages.push(`${label} is required.`);
-    if (control.hasError('maxlength'))
-      messages.push(`${label} must be at most ${FIELD_MAX[name]} characters.`);
-    for (const message of server) if (!messages.includes(message)) messages.push(message);
-
-    return { showErrors: control.invalid && control.touched && messages.length > 0, messages };
+    return [];
   }
 
   private focusFirstInvalid(): void {
-    const first = (['author', 'text'] as const).find((n) => this.form.controls[n].invalid);
-    this.focusAfterRender(() =>
-      first === 'author' ? this.authorInput() : first === 'text' ? this.textInput() : undefined,
-    );
+    const first = [this.form.author, this.form.text].find((field) => field().invalid());
+    // After the render, so aria-invalid and aria-describedby are already on the field when focus lands.
+    afterNextRender(() => first?.().focusBoundControl(), { injector: this.injector });
   }
 
   private focusSignInAfterRender(): void {
@@ -266,6 +252,17 @@ export class QuoteCreate {
   private focusAfterRender(target: () => ElementRef<HTMLElement> | undefined): void {
     afterNextRender(() => target()?.nativeElement.focus(), { injector: this.injector });
   }
+}
+
+/** The field's messages: its own validation errors first, then the server's, without repeating a message. */
+function fieldView(field: FieldTree<string>): FieldView {
+  const state = field();
+  const messages = [...new Set(state.errors().map((e) => e.message ?? ''))].filter((m) => m !== '');
+  return { showErrors: state.invalid() && state.touched() && messages.length > 0, messages };
+}
+
+function serverErrors(field: FieldTree<string>, messages: string[] = []): SubmissionErrors {
+  return messages.map((message) => ({ kind: 'server', message, fieldTree: field }));
 }
 
 /** Reads `errors` of an ASP.NET validation problem (`{ errors: { author: [..], text: [..] } }`) without trusting its shape. */

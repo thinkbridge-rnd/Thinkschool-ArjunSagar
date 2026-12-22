@@ -1,4 +1,12 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
+import {
+  REQUIRED,
+  maxLengthError,
+  metadata,
+  requiredError,
+  schema,
+  validate,
+} from '@angular/forms/signals';
 
 /** Mirrors Quote.MaxAuthorLength / Quote.MaxTextLength in QuotesApi/Models/Quote.cs. */
 export const AUTHOR_MAX_LENGTH = 200;
@@ -38,10 +46,36 @@ export function dotnetTrim(value: string): string {
 export const requiredTrimmed: ValidatorFn = (control: AbstractControl): ValidationErrors | null =>
   dotnetTrim(String(control.value ?? '')).length === 0 ? { required: true } : null;
 
-/** Fails with { maxlength } when the TRIMMED value is longer than `max` UTF-16 units (string.Length in .NET). */
-export function maxTrimmedLength(max: number): ValidatorFn {
-  return (control: AbstractControl): ValidationErrors | null => {
-    const actualLength = dotnetTrim(String(control.value ?? '')).length;
-    return actualLength > max ? { maxlength: { requiredLength: max, actualLength } } : null;
-  };
+/** The create-quote form's model: exactly the body of POST /api/quotes, before trimming. */
+export interface QuoteDraft {
+  author: string;
+  text: string;
 }
+
+/**
+ * Signal Forms schema for the create-quote form, mirroring the API's rules on the .NET-trimmed value:
+ * required, and at most AUTHOR_MAX_LENGTH / TEXT_MAX_LENGTH UTF-16 units.
+ *
+ * The built-in required() and maxLength() rules are deliberately not used: required() treats "   " as filled, and
+ * maxLength() counts the untrimmed value and makes [formField] write a native maxlength attribute, which would stop
+ * typing at the limit and count surrounding whitespace. One custom rule per field produces at most one error, so
+ * no message is ever duplicated. The REQUIRED metadata only marks the field as required (the native `required`
+ * attribute, announced by screen readers); it adds no validator of its own.
+ */
+export const quoteSchema = schema<QuoteDraft>((quote) => {
+  const fields = [
+    [quote.author, 'Author', AUTHOR_MAX_LENGTH],
+    [quote.text, 'Text', TEXT_MAX_LENGTH],
+  ] as const;
+
+  for (const [path, label, max] of fields) {
+    metadata(path, REQUIRED, () => true);
+    validate(path, ({ value }) => {
+      const length = dotnetTrim(value()).length;
+      if (length === 0) return requiredError({ message: `${label} is required.` });
+      if (length > max)
+        return maxLengthError(max, { message: `${label} must be at most ${max} characters.` });
+      return undefined;
+    });
+  }
+});
