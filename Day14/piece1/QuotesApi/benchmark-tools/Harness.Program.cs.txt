@@ -1,0 +1,96 @@
+// Temporary harness (outside the repository). Same query, same data, same pool; EF vs Dapper, warmed, strictly interleaved.
+// Boundary A = from creating the DbContext / SqlConnection to the fully materialized list of Row objects (open + execute + read + map).
+// Boundary B = A + grouping into the response records (identical code for both). Serialization and HTTP are NOT included.
+using System.Diagnostics;
+using Dapper;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using QuotesApi.Data;
+
+var cs = Environment.GetEnvironmentVariable("HARNESS_CS") ?? throw new InvalidOperationException("HARNESS_CS not set");
+var sqlText = File.ReadAllText(args[0]);   // the Dapper statement, exactly as in the repository
+const int Take = 50, Warm = 300, Blocks = 12, PerBlock = 100;
+var options = new DbContextOptionsBuilder<SqlServerQuotesDbContext>().UseSqlServer(cs).Options;
+
+// Integrity: the EF query used here must generate the same statement the endpoint logs (modulo the parameter name).
+await using (var db = new SqlServerQuotesDbContext(options))
+{
+    var q = EfQuery(db);
+    var efSql = q.ToQueryString();
+    efSql = efSql[(efSql.IndexOf("SELECT", StringComparison.Ordinal))..].Replace("@p", "@take").Replace("\r\n", "\n").Trim();
+    if (efSql != sqlText.Replace("\r\n", "\n").Trim()) throw new Exception("EF harness SQL differs from the Dapper statement");
+    Console.WriteLine("SQL check: harness EF statement == Dapper statement (parameter name aside)");
+}
+
+static IQueryable<Row> EfQuery(SqlServerQuotesDbContext db)
+{
+    var authors = db.Quotes.AsNoTracking().Select(q => q.Author).Distinct().OrderBy(a => a).Take(Take);
+    return from a in authors
+           join q in db.Quotes.AsNoTracking() on a equals q.Author
+           orderby a, q.Id
+           select new Row { Group = a, Id = q.Id, Author = q.Author, Text = q.Text };
+}
+
+async Task<List<Row>> EfRows()
+{
+    await using var db = new SqlServerQuotesDbContext(options);
+    return await EfQuery(db).ToListAsync();
+}
+
+async Task<List<Row>> DapperRows()
+{
+    await using var c = new SqlConnection(cs);
+    await c.OpenAsync();
+    return (await c.QueryAsync<Row>(new CommandDefinition(sqlText, new { take = Take }))).AsList();
+}
+
+static int Group(List<Row> rows)
+{
+    var result = new List<(string Author, int Count, List<(int, string, string)> Quotes)>();
+    foreach (var g in rows.GroupBy(r => r.Group))
+    {
+        var quotes = g.Select(r => (r.Id, r.Author, r.Text)).ToList();
+        result.Add((g.Key, quotes.Count, quotes));
+    }
+    return result.Count;
+}
+
+async Task<(double A, double B, long Bytes)> Once(Func<Task<List<Row>>> f)
+{
+    var b0 = GC.GetTotalAllocatedBytes(false);
+    var t0 = Stopwatch.GetTimestamp();
+    var rows = await f();
+    var t1 = Stopwatch.GetTimestamp();
+    if (Group(rows) != 50 || rows.Count != 2080) throw new Exception("unexpected result");
+    var t2 = Stopwatch.GetTimestamp();
+    return (Stopwatch.GetElapsedTime(t0, t1).TotalMilliseconds, Stopwatch.GetElapsedTime(t0, t2).TotalMilliseconds, GC.GetTotalAllocatedBytes(false) - b0);
+}
+
+for (var i = 0; i < Warm; i++) { await Once(EfRows); await Once(DapperRows); }   // warm both paths and the shared pool
+var samples = new Dictionary<string, List<(double A, double B, long Bytes)>> { ["EF"] = new(), ["Dapper"] = new() };
+var cpu = new Dictionary<string, double> { ["EF"] = 0, ["Dapper"] = 0 };   // client-process CPU ms spent in that implementation's blocks
+var proc = Process.GetCurrentProcess();
+for (var b = 0; b < Blocks; b++)
+{
+    // block order alternates: EF,Dapper / Dapper,EF / ...  so neither implementation always goes first or last
+    var order = b % 2 == 0 ? new[] { "EF", "Dapper" } : new[] { "Dapper", "EF" };
+    foreach (var name in order)
+    {
+        proc.Refresh(); var c0 = proc.TotalProcessorTime;
+        for (var i = 0; i < PerBlock; i++)
+            samples[name].Add(await Once(name == "EF" ? EfRows : DapperRows));
+        proc.Refresh(); cpu[name] += (proc.TotalProcessorTime - c0).TotalMilliseconds;
+    }
+}
+
+static double Pct(IEnumerable<double> xs, double p) { var a = xs.OrderBy(x => x).ToArray(); return a[(int)Math.Min(a.Length - 1, Math.Floor(p * a.Length))]; }
+Console.WriteLine($"iterations per implementation: {samples["EF"].Count} (after {Warm} warm-up each); Server GC={System.Runtime.GCSettings.IsServerGC}");
+Console.WriteLine("impl    | A median | A p95   | A mean  | B median | B p95   | B mean  | alloc KB/iter (process-wide, approximate)");
+foreach (var (name, s) in samples)
+    Console.WriteLine($"{name,-7} | {Pct(s.Select(x => x.A), .5),8:F2} | {Pct(s.Select(x => x.A), .95),7:F2} | {s.Average(x => x.A),7:F2} | {Pct(s.Select(x => x.B), .5),8:F2} | {Pct(s.Select(x => x.B), .95),7:F2} | {s.Average(x => x.B),7:F2} | {s.Average(x => x.Bytes) / 1024.0,10:F0}");
+Console.WriteLine($"client-process CPU per iteration (ms of CPU, all threads): EF {cpu["EF"] / samples["EF"].Count:F2}   Dapper {cpu["Dapper"] / samples["Dapper"].Count:F2}");
+Console.WriteLine("per-block medians of A (ms), EF vs Dapper:");
+for (var b = 0; b < Blocks; b++)
+    Console.WriteLine($"  block {b + 1,2}: EF {Pct(samples["EF"].Skip(b * PerBlock).Take(PerBlock).Select(x => x.A), .5):F2}   Dapper {Pct(samples["Dapper"].Skip(b * PerBlock).Take(PerBlock).Select(x => x.A), .5):F2}");
+
+sealed class Row { public string Group { get; set; } = null!; public int Id { get; set; } public string Author { get; set; } = null!; public string Text { get; set; } = null!; }
