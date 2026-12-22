@@ -1,0 +1,10 @@
+<header class="site-header">
+  <div class="container">
+    <h1>Quotes Explorer</h1>
+    <p>Browse, search and add quotes in the library.</p>
+  </div>
+</header>
+<main class="container">
+  <app-quote-create (created)="explorer().reloadAfterCreate()" (viewQuote)="explorer().openQuote($event)" />
+  <app-quote-explorer />
+</main>

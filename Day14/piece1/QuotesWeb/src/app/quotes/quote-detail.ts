@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, output, viewChild } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Subject, catchError, map, merge, of, startWith, switchMap } from 'rxjs';
+import { initials } from './initials';
 import { Quote } from './quote.model';
 import { QuotesApiService } from './quotes-api.service';
 
@@ -20,6 +21,7 @@ type DetailState =
 })
 export class QuoteDetail {
   private readonly api = inject(QuotesApiService);
+  protected readonly initials = initials;
 
   readonly quoteId = input.required<number>();
   readonly closed = output<void>();

@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, catchError, map, of, switchMap } from 'rxjs';
+import { initials } from './initials';
 import { QuoteDetail } from './quote-detail';
 import { Quote } from './quote.model';
 import { QuotesApiService } from './quotes-api.service';
@@ -43,6 +44,7 @@ export class QuoteExplorer implements OnInit {
   private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
 
   protected readonly pageSize = PAGE_SIZE;
+  protected readonly initials = initials;
 
   // Source signals.
   readonly quotes = signal<Quote[]>([]);
@@ -146,6 +148,20 @@ export class QuoteExplorer implements OnInit {
   protected refresh(): void {
     this.reload();
     this.detail()?.reload();
+  }
+
+  /**
+   * Called by the host after a quote was created: re-requests the page the list is on (or is loading). Search term,
+   * page number and the open detail panel are signals this does not touch, so all three survive. The new quote may
+   * be on a later page, which is why the host also offers "View created quote".
+   */
+  reloadAfterCreate(): void {
+    this.load(this.targetPage());
+  }
+
+  /** Opens a quote's detail panel by id (the panel fetches it itself, so it works for quotes not on this page). */
+  openQuote(id: number): void {
+    this.select(id);
   }
 
   protected select(id: number): void {

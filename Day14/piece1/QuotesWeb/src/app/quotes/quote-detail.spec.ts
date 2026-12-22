@@ -99,6 +99,32 @@ describe('QuoteDetail — content', () => {
   });
 });
 
+describe('QuoteDetail — long values and structure', () => {
+  it('renders the complete 200-character author and 1000-character quote inside the one scrolling body', async () => {
+    const { http, el, settle } = setup(1);
+    await settle();
+    http.expectOne(detailUrl(1)).flush({ id: 1, author: 'a'.repeat(200), text: 'b'.repeat(1000) });
+    await settle();
+
+    const body = el.querySelector('.detail-body')!;
+    expect(body.querySelector('blockquote')!.textContent).toBe('b'.repeat(1000));
+    expect(body.querySelector('.author-name')!.textContent).toBe('a'.repeat(200));
+    expect(body.querySelector('.meta')!.textContent?.trim()).toBe('Quote #1');
+    // The header (with Close) is outside the scrolling body, so it stays reachable however long the quote is.
+    expect(el.querySelector('.detail-head button[aria-label="Close quote details"]')).not.toBeNull();
+    expect(body.contains(el.querySelector('#quote-detail-title'))).toBe(false);
+  });
+
+  it('makes the scrolling body a focusable, named region so a keyboard can scroll a long quote', async () => {
+    const { el, settle } = setup(1);
+    await settle();
+    const body = el.querySelector('.detail-body')!;
+    expect(body.getAttribute('tabindex')).toBe('0');
+    expect(body.getAttribute('role')).toBe('region');
+    expect(body.getAttribute('aria-label')).toBe('Quote content');
+  });
+});
+
 describe('QuoteDetail — request lifecycle', () => {
   it('cancels the request for A when B is selected, and only ever shows B', async () => {
     const { http, text, settle, setId } = setup(7);

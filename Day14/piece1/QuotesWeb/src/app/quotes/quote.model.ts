@@ -7,3 +7,9 @@ export interface Quote {
   author: string;
   text: string;
 }
+
+/** Body of POST /api/quotes. The API trims both values itself; the creator is taken from the token, never from the body. */
+export interface CreateQuoteRequest {
+  author: string;
+  text: string;
+}

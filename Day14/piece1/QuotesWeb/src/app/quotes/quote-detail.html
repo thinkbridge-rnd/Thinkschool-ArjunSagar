@@ -16,19 +16,26 @@
 
   <p class="visually-hidden" role="status" aria-live="polite">{{ announcement() }}</p>
 
-  <div class="detail-body">
+  <!--
+    The only scrolling region: a 1000-character quote scrolls here while the header and Close stay in view. It is a
+    focusable, named region so keyboard users can scroll it with the arrow keys (it may contain no other focusable element).
+  -->
+  <div class="detail-body" tabindex="0" role="region" aria-label="Quote content">
   @switch (view().kind) {
     @case ('loading') {
       <div class="skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
     }
     @case ('success') {
       @if (quote(); as q) {
+        <svg class="quote-mark" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false">
+          <path d="M10 7.5H6.8A1.8 1.8 0 0 0 5 9.3v3.4c0 1 .8 1.8 1.8 1.8H9c0 1.6-1 2.6-2.6 3l.5 1.5c2.8-.6 4.1-2.6 4.1-5.6V8.5a1 1 0 0 0-1-1Zm9 0h-3.2a1.8 1.8 0 0 0-1.8 1.8v3.4c0 1 .8 1.8 1.8 1.8H18c0 1.6-1 2.6-2.6 3l.5 1.5c2.8-.6 4.1-2.6 4.1-5.6V8.5a1 1 0 0 0-1-1Z" fill="currentColor" />
+        </svg>
         <blockquote>{{ q.text }}</blockquote>
         <p class="author">
-          <span class="avatar" aria-hidden="true">{{ q.author.charAt(0).toUpperCase() }}</span>
-          {{ q.author }}
-          <span class="id">#{{ q.id }}</span>
+          <span class="avatar" aria-hidden="true">{{ initials(q.author) }}</span>
+          <span class="author-name">{{ q.author }}</span>
         </p>
+        <p class="meta"><span class="id">Quote #{{ q.id }}</span></p>
       }
     }
     @case ('notFound') {

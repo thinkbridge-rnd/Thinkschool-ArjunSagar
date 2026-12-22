@@ -1,7 +1,7 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Quote } from './quote.model';
+import { CreateQuoteRequest, Quote } from './quote.model';
 
 @Injectable({ providedIn: 'root' })
 export class QuotesApiService {
@@ -22,5 +22,16 @@ export class QuotesApiService {
    */
   getQuote(id: number): Observable<Quote> {
     return this.http.get<Quote>(`/api/quotes/${id}`);
+  }
+
+  /**
+   * POST /api/quotes. Requires a bearer token whose user holds the quotes.write scope (policy can-edit-quotes).
+   * 201 with the created { id, author, text }; 400 (problem+json with errors.author / errors.text), 401 (no or
+   * invalid token) and 403 (no write permission) surface as HttpErrorResponse. The token is passed explicitly for
+   * now; the interceptor task will move it into an HttpInterceptor.
+   */
+  createQuote(body: CreateQuoteRequest, accessToken: string): Observable<Quote> {
+    const headers = new HttpHeaders({ Authorization: `Bearer ${accessToken}` });
+    return this.http.post<Quote>('/api/quotes', body, { headers });
   }
 }

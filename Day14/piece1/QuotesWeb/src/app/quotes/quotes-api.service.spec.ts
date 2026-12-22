@@ -42,4 +42,35 @@ describe('QuotesApiService', () => {
     http.expectOne('/api/quotes/9').flush('', { status: 404, statusText: 'Not Found' });
     expect(status).toBe(404);
   });
+
+  it('createQuote issues POST /api/quotes with the body and a bearer token, and returns the created quote', () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    const http = TestBed.inject(HttpTestingController);
+    let result: unknown;
+
+    TestBed.inject(QuotesApiService)
+      .createQuote({ author: 'Ada', text: 'Hello' }, 'tok-123')
+      .subscribe((q) => (result = q));
+
+    const req = http.expectOne('/api/quotes');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ author: 'Ada', text: 'Hello' });
+    expect(req.request.headers.get('Authorization')).toBe('Bearer tok-123');
+    req.flush({ id: 7, author: 'Ada', text: 'Hello' }, { status: 201, statusText: 'Created' });
+    expect(result).toEqual({ id: 7, author: 'Ada', text: 'Hello' });
+    http.verify();
+  });
+
+  it.each([400, 401, 403])('createQuote surfaces HTTP %i as an HttpErrorResponse', (status) => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    const http = TestBed.inject(HttpTestingController);
+    let got: number | undefined;
+
+    TestBed.inject(QuotesApiService)
+      .createQuote({ author: 'A', text: 'T' }, 't')
+      .subscribe({ error: (e: { status: number }) => (got = e.status) });
+
+    http.expectOne('/api/quotes').flush({}, { status, statusText: 'x' });
+    expect(got).toBe(status);
+  });
 });

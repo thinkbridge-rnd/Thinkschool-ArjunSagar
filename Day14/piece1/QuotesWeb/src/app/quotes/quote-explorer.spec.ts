@@ -541,3 +541,97 @@ describe('QuoteExplorer — list and detail interleaving', () => {
     expect(el.querySelector('#quote-detail')!.textContent).toContain('Fetched detail 2');
   });
 });
+
+describe('QuoteExplorer — after a quote is created elsewhere', () => {
+  const detailUrl = (id: number) => `/api/quotes/${id}`;
+
+  it('reloadAfterCreate re-requests the current page and keeps the page number, search term and open detail', async () => {
+    const { http, fixture, cmp, el, click, type, loadPage1 } = setup();
+    await loadPage1(makeQuotes(10));
+    await click('Next');
+    http.expectOne(url(2)).flush(makeQuotes(10, 11));
+    await fixture.whenStable();
+    await type('Author 15');
+    el.querySelector<HTMLButtonElement>('button[data-quote-id="15"]')!.click();
+    await fixture.whenStable();
+    await fixture.whenStable(); // the panel's request is issued one change-detection pass after it is created
+    http.expectOne(detailUrl(15)).flush({ id: 15, author: 'Author 15', text: 'Text number 15' });
+    await fixture.whenStable();
+    expect(cmp.selectedId()).toBe(15);
+
+    cmp.reloadAfterCreate();
+    await fixture.whenStable();
+    http.expectOne(url(2)).flush([...makeQuotes(10, 11)]);
+    await fixture.whenStable();
+
+    http.expectNone(url(1));
+    expect(cmp.page()).toBe(2);
+    expect(cmp.searchTerm()).toBe('Author 15');
+    expect(cmp.selectedId()).toBe(15);
+    expect(el.querySelector('app-quote-detail')).not.toBeNull();
+    http.expectNone(detailUrl(15)); // the open detail is not re-fetched
+  });
+
+  it('reloadAfterCreate shows the new quote when it lands on the current page', async () => {
+    const { http, fixture, cmp, cards, loadPage1 } = setup();
+    await loadPage1(makeQuotes(2));
+    expect(cards().length).toBe(2);
+
+    cmp.reloadAfterCreate();
+    await fixture.whenStable();
+    http.expectOne(url(1)).flush(makeQuotes(3));
+    await fixture.whenStable();
+
+    expect(cards().length).toBe(3);
+  });
+
+  it('openQuote opens the detail panel for a quote that is not on the current page, fetching it by id', async () => {
+    const { http, fixture, cmp, el, loadPage1 } = setup();
+    await loadPage1(makeQuotes(10));
+
+    cmp.openQuote(99);
+    await fixture.whenStable();
+    http.expectOne(detailUrl(99)).flush({ id: 99, author: 'New Author', text: 'Brand new.' });
+    await fixture.whenStable();
+
+    expect(cmp.selectedId()).toBe(99);
+    expect(el.querySelector('app-quote-detail')?.textContent).toContain('Brand new.');
+  });
+});
+
+describe('QuoteExplorer — presentation of long values', () => {
+  const longAuthor = 'a'.repeat(200);
+  const longText = 'b'.repeat(1000);
+
+  it('keeps the complete 200-character author and 1000-character text in the DOM (CSS clamps; nothing is cut in code)', async () => {
+    const { el, loadPage1 } = setup();
+    await loadPage1([{ id: 1, author: longAuthor, text: longText }]);
+
+    expect(el.querySelector('li.card blockquote')!.textContent).toBe(longText);
+    expect(el.querySelector('li.card .author-name')!.textContent).toBe(longAuthor);
+    expect(el.querySelector('button[data-quote-id="1"]')!.getAttribute('aria-label')).toBe(`View details for quote 1 by ${longAuthor}`);
+  });
+
+  it('shows author initials in the avatar', async () => {
+    const { el, loadPage1 } = setup();
+    await loadPage1([{ id: 1, author: 'Donald Knuth', text: 'T' }, { id: 2, author: longAuthor, text: 'T' }]);
+    const avatars = Array.from(el.querySelectorAll('li.card .avatar')).map((a) => a.textContent?.trim());
+    expect(avatars).toEqual(['DK', 'A']);
+  });
+
+  it('shows the detail placeholder only while no quote is selected', async () => {
+    const { el, fixture, http, loadPage1 } = setup();
+    await loadPage1(makeQuotes(2));
+    expect(el.querySelector('.detail-placeholder')?.textContent).toContain('View details');
+
+    el.querySelector<HTMLButtonElement>('button[data-quote-id="2"]')!.click();
+    await fixture.whenStable();
+    await fixture.whenStable();
+    http.expectOne('/api/quotes/2').flush({ id: 2, author: 'Author 2', text: 'Text number 2' });
+    await fixture.whenStable();
+
+    expect(el.querySelector('.detail-placeholder')).toBeNull();
+    expect(el.querySelector('app-quote-detail')).not.toBeNull();
+  });
+});
+
