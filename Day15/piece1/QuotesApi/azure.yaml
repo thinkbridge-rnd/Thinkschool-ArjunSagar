@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+
+name: quotes-api
+
+# Infrastructure is deployed into the existing resource group thinkschool-rg (set with `azd env set AZURE_RESOURCE_GROUP thinkschool-rg`).
+infra:
+  provider: bicep
+  path: infra
+  module: main
+
+services:
+  # No Dockerfile: azd builds the image with the .NET SDK container publishing (dotnet publish /t:PublishContainer),
+  # using the ContainerRepository / ContainerImageTag / ContainerBaseImage properties in QuotesApi.csproj.
+  api:
+    project: .
+    language: dotnet
+    host: containerapp
