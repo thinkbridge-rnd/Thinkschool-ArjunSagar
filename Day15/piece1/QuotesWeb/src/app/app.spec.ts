@@ -1,12 +1,12 @@
-import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { App } from './app';
 import { installDialogShim } from './shared/dialog-shim';
+import { provideApiHttp } from './http/provide-api-http';
 
 function setup() {
   installDialogShim();
-  TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+  TestBed.configureTestingModule({ providers: [provideApiHttp(), provideHttpClientTesting()] });
   const fixture = TestBed.createComponent(App);
   const http = TestBed.inject(HttpTestingController);
   const el = fixture.nativeElement as HTMLElement;

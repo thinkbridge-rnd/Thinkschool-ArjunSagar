@@ -1,11 +1,12 @@
-import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { QuotesApiService } from './quotes-api.service';
+import { ApiError } from '../http/api-error';
+import { provideApiHttp } from '../http/provide-api-http';
 
 describe('QuotesApiService', () => {
   it('issues GET /api/quotes with page and size params and returns the bare array', () => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({ providers: [provideApiHttp(), provideHttpClientTesting()] });
     const http = TestBed.inject(HttpTestingController);
     let result: unknown;
 
@@ -19,7 +20,7 @@ describe('QuotesApiService', () => {
   });
 
   it('getQuote issues GET /api/quotes/{id} and returns the typed quote', () => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({ providers: [provideApiHttp(), provideHttpClientTesting()] });
     const http = TestBed.inject(HttpTestingController);
     let result: unknown;
 
@@ -33,7 +34,7 @@ describe('QuotesApiService', () => {
   });
 
   it('getQuote surfaces a 404 (missing or deleted quote) as an HTTP error', () => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({ providers: [provideApiHttp(), provideHttpClientTesting()] });
     const http = TestBed.inject(HttpTestingController);
     let status: number | undefined;
 
@@ -43,34 +44,36 @@ describe('QuotesApiService', () => {
     expect(status).toBe(404);
   });
 
-  it('createQuote issues POST /api/quotes with the body and a bearer token, and returns the created quote', () => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+  it('createQuote issues POST /api/quotes with the body (no header of its own) and returns the created quote', () => {
+    TestBed.configureTestingModule({ providers: [provideApiHttp(), provideHttpClientTesting()] });
     const http = TestBed.inject(HttpTestingController);
     let result: unknown;
 
     TestBed.inject(QuotesApiService)
-      .createQuote({ author: 'Ada', text: 'Hello' }, 'tok-123')
+      .createQuote({ author: 'Ada', text: 'Hello' })
       .subscribe((q) => (result = q));
 
     const req = http.expectOne('/api/quotes');
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({ author: 'Ada', text: 'Hello' });
-    expect(req.request.headers.get('Authorization')).toBe('Bearer tok-123');
+    // Signed out here: the token is authInterceptor's job (auth.interceptor.spec.ts), never the service's.
+    expect(req.request.headers.has('Authorization')).toBe(false);
     req.flush({ id: 7, author: 'Ada', text: 'Hello' }, { status: 201, statusText: 'Created' });
     expect(result).toEqual({ id: 7, author: 'Ada', text: 'Hello' });
     http.verify();
   });
 
-  it.each([400, 401, 403])('createQuote surfaces HTTP %i as an HttpErrorResponse', (status) => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+  it.each([400, 401, 403])('createQuote surfaces HTTP %i as an ApiError with that status', (status) => {
+    TestBed.configureTestingModule({ providers: [provideApiHttp(), provideHttpClientTesting()] });
     const http = TestBed.inject(HttpTestingController);
-    let got: number | undefined;
+    let got: unknown;
 
     TestBed.inject(QuotesApiService)
-      .createQuote({ author: 'A', text: 'T' }, 't')
-      .subscribe({ error: (e: { status: number }) => (got = e.status) });
+      .createQuote({ author: 'A', text: 'T' })
+      .subscribe({ error: (e: unknown) => (got = e) });
 
     http.expectOne('/api/quotes').flush({}, { status, statusText: 'x' });
-    expect(got).toBe(status);
+    expect(got).toBeInstanceOf(ApiError);
+    expect((got as ApiError).status).toBe(status);
   });
 });

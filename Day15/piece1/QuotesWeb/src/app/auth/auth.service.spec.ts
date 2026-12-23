@@ -1,10 +1,10 @@
-import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { AuthService } from './auth.service';
+import { provideApiHttp } from '../http/provide-api-http';
 
 function setup() {
-  TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+  TestBed.configureTestingModule({ providers: [provideApiHttp(), provideHttpClientTesting()] });
   return { auth: TestBed.inject(AuthService), http: TestBed.inject(HttpTestingController) };
 }
 

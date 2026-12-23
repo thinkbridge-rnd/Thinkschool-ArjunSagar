@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -15,6 +14,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ApiError } from '../http/api-error';
 import { dotnetTrim, requiredTrimmed } from '../quotes/quote-validation';
 import { watchForm } from '../shared/watch-form';
 import { AuthService } from './auth.service';
@@ -126,10 +126,10 @@ export class SignInForm {
 }
 
 function describeLoginError(e: unknown): string {
-  if (e instanceof HttpErrorResponse) {
+  if (e instanceof ApiError && e.kind !== 'network') {
     if (e.status === 401) return 'Invalid email or password.';
     if (e.status === 400) return 'Enter your email and password.';
-    if (e.status > 0) return `Sign-in failed (HTTP ${e.status}). Try again.`;
+    return `Sign-in failed (HTTP ${e.status}). Try again.`;
   }
   return 'The Quotes API could not be reached. Try again.';
 }

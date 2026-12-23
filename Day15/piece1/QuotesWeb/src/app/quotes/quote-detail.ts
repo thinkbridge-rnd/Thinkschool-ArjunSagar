@@ -1,7 +1,7 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, output, viewChild } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Subject, catchError, map, merge, of, startWith, switchMap } from 'rxjs';
+import { ApiError } from '../http/api-error';
 import { initials } from './initials';
 import { Quote } from './quote.model';
 import { QuotesApiService } from './quotes-api.service';
@@ -42,7 +42,7 @@ export class QuoteDetail {
           map((quote): DetailState => ({ id, kind: 'success', quote })),
           catchError((e: unknown) =>
             of<DetailState>(
-              e instanceof HttpErrorResponse && e.status === 404
+              e instanceof ApiError && e.kind === 'notFound'
                 ? { id, kind: 'notFound' }
                 : { id, kind: 'error', message: describeError(e) },
             ),
@@ -99,8 +99,5 @@ export class QuoteDetail {
 }
 
 function describeError(e: unknown): string {
-  if (e instanceof HttpErrorResponse && e.status > 0) {
-    return `The Quotes API responded with an error (HTTP ${e.status}).`;
-  }
-  return 'The Quotes API could not be reached.';
+  return e instanceof ApiError ? e.message : 'The Quotes API could not be reached.';
 }

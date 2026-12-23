@@ -1,6 +1,9 @@
 // Characterization test: pins the Quotes API contract the Angular client depends on, against the REAL QuotesApi.
-// It must run against an isolated, freshly migrated database (run-contract.sh creates one per run): the first test
-// asserts the list is empty, so a shared or reused database fails loudly instead of producing a flaky result.
+// It must run against an isolated, freshly migrated database (run-contract.sh creates one per run). The suite's
+// `before` hook checks that the quote list is empty BEFORE it signs in or writes anything; on any other database it
+// throws, and node:test then runs none of the tests, so nothing is ever created in a database that is not the test's
+// own. (Safety correction after independent review, finding R2: this check used to be an ordinary first test, which
+// let the writing tests run even when it failed. The original is kept in docs/day15-task1/02-characterization.)
 //
 // Environment: QUOTES_API_URL, QUOTES_WRITER_EMAIL, QUOTES_WRITER_PASSWORD (a writer with quotes.write).
 // Optional: CONTRACT_TRANSCRIPT, a file path that receives the redacted request/response transcript.
@@ -97,6 +100,16 @@ function assertProblem(res, status, title) {
 
 describe('Quotes API contract (characterization, real API, isolated database)', () => {
   before(async () => {
+    // Prerequisite, before any sign-in or write: abort the whole suite unless the database is empty.
+    const list = await call('list, empty database (prerequisite)', 'GET', '/api/quotes?page=1&size=10');
+    if (list.status !== 200 || !Array.isArray(list.json) || list.json.length !== 0) {
+      throw new Error(
+        `Aborted before any write: ${BASE} does not have an empty, isolated database (GET /api/quotes returned ` +
+          `${list.status} with ${Array.isArray(list.json) ? list.json.length + ' quote(s)' : 'a non-array body'}). ` +
+          'Run scripts/contract/run-contract.sh, which creates a fresh database.',
+      );
+    }
+
     const res = await call('login (writer)', 'POST', '/api/auth/login', {
       body: { email: WRITER_EMAIL, password: WRITER_PASSWORD },
     });
@@ -113,11 +126,11 @@ describe('Quotes API contract (characterization, real API, isolated database)', 
 
   let created;
 
-  test('precondition: the isolated database starts with no quotes', async () => {
-    const res = await call('list, empty database', 'GET', '/api/quotes?page=1&size=10');
+  test('GET /api/quotes on the fresh database: 200, JSON, []', () => {
+    const res = transcript.find((t) => t.label === 'list, empty database (prerequisite)').response;
     assert.equal(res.status, 200);
     assert.match(res.contentType, JSON_TYPE);
-    assert.deepEqual(res.json, [], 'run against a fresh database (run-contract.sh) so the created quote is on page 1');
+    assert.deepEqual(res.body, []);
   });
 
   test('POST /api/quotes with a writer token: 201, trimmed { id, author, text } and a Location header', async () => {

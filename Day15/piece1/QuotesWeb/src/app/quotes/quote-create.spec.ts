@@ -1,4 +1,3 @@
-import { provideHttpClient } from '@angular/common/http';
 import {
   HttpTestingController,
   TestRequest,
@@ -8,6 +7,8 @@ import { TestBed } from '@angular/core/testing';
 import axe from 'axe-core';
 import { Quote } from './quote.model';
 import { QuoteCreate } from './quote-create';
+import { AuthService } from '../auth/auth.service';
+import { provideApiHttp } from '../http/provide-api-http';
 
 /*
  * These tests drive the component only through the DOM (input / blur / click / submit events) and wait with
@@ -20,7 +21,7 @@ const loginResponse = { access_token: 'tok-abc', refresh_token: 'refresh-xyz', e
 const noContent = { status: 204, statusText: 'No Content' };
 
 function setup() {
-  TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+  TestBed.configureTestingModule({ providers: [provideApiHttp(), provideHttpClientTesting()] });
   const fixture = TestBed.createComponent(QuoteCreate);
   const http = TestBed.inject(HttpTestingController);
   const el = fixture.nativeElement as HTMLElement;
@@ -614,6 +615,47 @@ describe('QuoteCreate — submission', () => {
 
     await submitQuote(); // the retry uses the current session's token
     expect(post().request.headers.get('Authorization')).toBe('Bearer tok-new');
+  });
+
+  it('a 401 for an earlier sign-in keeps the newer session even when the server re-issued the same token', async () => {
+    const { fixture, el, http, signedIn, signIn, fill, submitQuote, post, button, content } = setup();
+    await signedIn();
+    await fill('Ada', 'Hello');
+    await submitQuote();
+    const req = post();
+
+    button('Sign out').click();
+    await fixture.whenStable();
+    await signIn();
+    http.expectOne('/api/auth/login').flush(loginResponse); // same access token string as the first sign-in
+    http.expectOne('/api/auth/logout').flush(null, noContent);
+    await fixture.whenStable();
+
+    req.flush(null, { status: 401, statusText: 'Unauthorized' });
+    await fixture.whenStable();
+    expect(content()).toContain('Signed in as');
+    expect(el.querySelector('.form-error[role="alert"]')?.textContent).toContain('was not added');
+  });
+
+  it('a 401 for a request that carried no token of ours (session null) keeps the session and does not claim a sign-out', async () => {
+    // Independent review finding R3. Simulates the only way this can happen: the request left without the app's
+    // token (authInterceptor saw no session), although the component is signed in.
+    const { fixture, el, signedIn, fill, submitQuote, post, author, content } = setup();
+    await signedIn();
+    vi.spyOn(TestBed.inject(AuthService), 'session').mockReturnValueOnce(null);
+    await fill('Ada', 'Hello');
+    await submitQuote();
+    const req = post();
+    expect(req.request.headers.has('Authorization')).toBe(false);
+    req.flush(null, { status: 401, statusText: 'Unauthorized' });
+    await fixture.whenStable();
+
+    const alert = el.querySelector('.form-error[role="alert"]')?.textContent ?? '';
+    expect(alert).not.toContain('signed out');
+    expect(alert).toContain('was not authorized');
+    expect(content()).toContain('Signed in as');
+    expect(content()).not.toContain('Your session has ended');
+    expect(author().value).toBe('Ada');
   });
 
   it('401: ends the session, asks to sign in again, focuses the email field and keeps the values', async () => {

@@ -1,4 +1,4 @@
-import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { CreateQuoteRequest, Quote } from './quote.model';
@@ -9,7 +9,8 @@ export class QuotesApiService {
 
   /**
    * GET /api/quotes?page={page}&size={size}. The API is public and returns a bare JSON array
-   * (no envelope, no total count). A page past the end is HTTP 200 with [].
+   * (no envelope, no total count). A page past the end is HTTP 200 with []. Transient failures are retried by
+   * retryInterceptor; a final failure is an ApiError.
    */
   getPage(page: number, size: number): Observable<Quote[]> {
     const params = new HttpParams().set('page', page).set('size', size);
@@ -27,11 +28,10 @@ export class QuotesApiService {
   /**
    * POST /api/quotes. Requires a bearer token whose user holds the quotes.write scope (policy can-edit-quotes).
    * 201 with the created { id, author, text }; 400 (problem+json with errors.author / errors.text), 401 (no or
-   * invalid token) and 403 (no write permission) surface as HttpErrorResponse. The token is passed explicitly for
-   * now; the interceptor task will move it into an HttpInterceptor.
+   * invalid token) and 403 (no write permission) fail with an ApiError. authInterceptor attaches the bearer token;
+   * this call is never retried (POST).
    */
-  createQuote(body: CreateQuoteRequest, accessToken: string): Observable<Quote> {
-    const headers = new HttpHeaders({ Authorization: `Bearer ${accessToken}` });
-    return this.http.post<Quote>('/api/quotes', body, { headers });
+  createQuote(body: CreateQuoteRequest): Observable<Quote> {
+    return this.http.post<Quote>('/api/quotes', body);
   }
 }

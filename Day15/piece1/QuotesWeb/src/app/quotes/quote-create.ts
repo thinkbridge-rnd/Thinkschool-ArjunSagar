@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -16,6 +15,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FieldTree, FormField, ValidationError, form, submit } from '@angular/forms/signals';
 import { AuthService } from '../auth/auth.service';
 import { SignInForm } from '../auth/sign-in-form';
+import { ApiError } from '../http/api-error';
 import { Quote } from './quote.model';
 import { QuotesApiService } from './quotes-api.service';
 import {
@@ -27,8 +27,6 @@ import {
 } from './quote-validation';
 
 type SubmitStatus = 'idle' | 'success' | 'error';
-type FieldName = 'author' | 'text';
-type ServerErrors = Partial<Record<FieldName, string[]>>;
 type SubmissionErrors = ValidationError.WithOptionalFieldTree[];
 
 interface FieldView {
@@ -144,8 +142,7 @@ export class QuoteCreate {
    * errors, so submit() still ends its submitting state.
    */
   private send(): Promise<SubmissionErrors> {
-    const token = this.auth.accessToken();
-    if (token === null) {
+    if (!this.auth.isSignedIn()) {
       this.signInNotice.set('Sign in to add your quote. What you have typed is kept.');
       this.focusSignInAfterRender();
       return Promise.resolve([]);
@@ -155,14 +152,14 @@ export class QuoteCreate {
     const { author, text } = this.form().value();
     return new Promise((resolve) => {
       this.api
-        .createQuote({ author: dotnetTrim(author), text: dotnetTrim(text) }, token)
+        .createQuote({ author: dotnetTrim(author), text: dotnetTrim(text) })
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
           next: (quote) => {
             this.onCreated(quote);
             resolve([]);
           },
-          error: (e: unknown) => resolve(this.onFailure(e, token)),
+          error: (e: unknown) => resolve(this.onFailure(e)),
           complete: () => resolve([]),
         });
     });
@@ -185,26 +182,27 @@ export class QuoteCreate {
     );
   }
 
-  /** `token` is the access token the failed request was sent with. */
-  private onFailure(e: unknown, token: string): SubmissionErrors {
+  /** `e` is the ApiError of the failed request (errorMappingInterceptor); anything else counts as no response. */
+  private onFailure(e: unknown): SubmissionErrors {
     this.status.set('error');
 
-    if (!(e instanceof HttpErrorResponse) || e.status === 0) {
+    if (!(e instanceof ApiError) || e.kind === 'network') {
       this.submitError.set('The Quotes API could not be reached. Your quote is kept; try again.');
       return [];
     }
 
     if (e.status === 400) {
-      const errors = parseValidationErrors(e.error);
-      if (Object.keys(errors).length > 0) {
+      const author = e.messagesFor('author');
+      const text = e.messagesFor('text');
+      if (author.length > 0 || text.length > 0) {
         this.submitError.set(
           'The server rejected some entries. Fix the highlighted fields and try again.',
         );
         // Attached by submit() next to the field's own validation errors; Signal Forms drops a field's submission
         // errors as soon as that field's value changes.
         return [
-          ...serverErrors(this.form.author, errors.author),
-          ...serverErrors(this.form.text, errors.text),
+          ...serverErrors(this.form.author, author),
+          ...serverErrors(this.form.text, text),
         ];
       }
       this.submitError.set('The server could not read the quote (HTTP 400). Your quote is kept.');
@@ -212,9 +210,17 @@ export class QuoteCreate {
     }
 
     if (e.status === 401) {
-      if (this.auth.accessToken() !== token) {
-        // The rejected token is no longer the session's: the user signed out (and possibly in again) while the
-        // request was pending. Ending the current session would sign out someone the server never rejected.
+      if (e.session === null) {
+        // No token of this app was attached, so the server rejected an unauthenticated request, not the user's
+        // sign-in: keep the session, and do not claim the user signed out (independent review finding R3).
+        this.submitError.set(
+          'Your quote was not added because the request was not authorized. Your quote is kept; try again.',
+        );
+        return [];
+      }
+      if (e.session !== this.auth.session()?.id) {
+        // The rejected request was authorized by an earlier sign-in: the user signed out, and possibly in again,
+        // while it was pending. Ending the current session would sign out someone the server never rejected.
         this.submitError.set(
           'Your quote was not added because you signed out while it was being sent. Your quote is kept; try again.',
         );
@@ -261,23 +267,6 @@ function fieldView(field: FieldTree<string>): FieldView {
   return { showErrors: state.invalid() && state.touched() && messages.length > 0, messages };
 }
 
-function serverErrors(field: FieldTree<string>, messages: string[] = []): SubmissionErrors {
+function serverErrors(field: FieldTree<string>, messages: readonly string[]): SubmissionErrors {
   return messages.map((message) => ({ kind: 'server', message, fieldTree: field }));
-}
-
-/** Reads `errors` of an ASP.NET validation problem (`{ errors: { author: [..], text: [..] } }`) without trusting its shape. */
-function parseValidationErrors(body: unknown): ServerErrors {
-  const result: ServerErrors = {};
-  if (typeof body !== 'object' || body === null || !('errors' in body)) return result;
-  const errors = (body as { errors: unknown }).errors;
-  if (typeof errors !== 'object' || errors === null) return result;
-
-  for (const [key, value] of Object.entries(errors)) {
-    const name = key.toLowerCase();
-    if ((name === 'author' || name === 'text') && Array.isArray(value)) {
-      const messages = value.filter((m): m is string => typeof m === 'string');
-      if (messages.length > 0) result[name] = messages;
-    }
-  }
-  return result;
 }

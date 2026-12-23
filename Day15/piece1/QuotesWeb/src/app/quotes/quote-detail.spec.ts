@@ -1,14 +1,14 @@
-import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Quote } from './quote.model';
 import { QuoteDetail } from './quote-detail';
+import { provideApiHttp } from '../http/provide-api-http';
 
 const detailUrl = (id: number) => `/api/quotes/${id}`;
 const quote = (id: number, text = `Detail text ${id}`): Quote => ({ id, author: `Author ${id}`, text });
 
 function setup(id = 7) {
-  TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+  TestBed.configureTestingModule({ providers: [provideApiHttp(), provideHttpClientTesting()] });
   const fixture = TestBed.createComponent(QuoteDetail);
   fixture.componentRef.setInput('quoteId', id);
   const http = TestBed.inject(HttpTestingController);
@@ -26,6 +26,25 @@ function setup(id = 7) {
     await fixture.whenStable();
   };
   return { fixture, http, el, cmp, text, status, settle, setId, retry };
+}
+
+/**
+ * Answers the first attempt and both retries of a GET. Only setInterval is faked: rxjs timers (the retry delays) run
+ * on it, while Angular's zoneless scheduler keeps its real setTimeout.
+ */
+async function failEveryAttempt(fail: () => void, betweenAttempts: () => void = () => undefined) {
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+  try {
+    fail();
+    for (const delay of [500, 1000]) {
+      await vi.advanceTimersByTimeAsync(delay - 1);
+      betweenAttempts(); // still waiting: no new attempt and no error shown yet
+      await vi.advanceTimersByTimeAsync(1);
+      fail();
+    }
+  } finally {
+    vi.useRealTimers();
+  }
 }
 
 describe('QuoteDetail — states', () => {
@@ -78,13 +97,44 @@ describe('QuoteDetail — states', () => {
   it('reports an unreachable API (network error) and recovers through Retry', async () => {
     const { http, text, settle, retry } = setup(7);
     await settle();
-    http.expectOne(detailUrl(7)).error(new ProgressEvent('error'));
+    // GETs are retried twice on a network error (after 500 ms, then 1000 ms) before the error is shown.
+    await failEveryAttempt(() => http.expectOne(detailUrl(7)).error(new ProgressEvent('error')), () => {
+      http.expectNone(detailUrl(7));
+      expect(text()).not.toContain('could not be reached');
+    });
     await settle();
     expect(text()).toContain('could not be reached');
     await retry();
     http.expectOne(detailUrl(7)).flush(quote(7));
     await settle();
     expect(text()).toContain('Detail text 7');
+  });
+});
+
+describe('QuoteDetail — retries and cancellation', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('a new id while a retry is pending cancels the old retry timer; only the new quote is requested', async () => {
+    const { http, text, settle, setId } = setup(7);
+    await settle();
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    http.expectOne(detailUrl(7)).flush('x', { status: 503, statusText: 'Unavailable' });
+    await setId(8);
+    http.expectOne(detailUrl(8)).flush(quote(8));
+    await vi.advanceTimersByTimeAsync(10_000);
+    http.expectNone(detailUrl(7));
+    await settle();
+    expect(text()).toContain('Detail text 8');
+  });
+
+  it('destroying the panel while a retry is pending sends nothing more', async () => {
+    const { fixture, http, settle } = setup(7);
+    await settle();
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    http.expectOne(detailUrl(7)).error(new ProgressEvent('error'));
+    fixture.destroy();
+    await vi.advanceTimersByTimeAsync(10_000);
+    http.expectNone(detailUrl(7));
   });
 });
 

@@ -1,15 +1,34 @@
-import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Quote } from './quote.model';
 import { QuoteExplorer } from './quote-explorer';
+import { provideApiHttp } from '../http/provide-api-http';
 
 const url = (page: number) => `/api/quotes?page=${page}&size=10`;
 const makeQuotes = (count: number, start = 1): Quote[] =>
   Array.from({ length: count }, (_, i) => ({ id: start + i, author: `Author ${start + i}`, text: `Text number ${start + i}` }));
 
+/**
+ * Answers the first attempt and both retries of a GET. Only setInterval is faked: rxjs timers (the retry delays) run
+ * on it, while Angular's zoneless scheduler keeps its real setTimeout.
+ */
+async function failEveryAttempt(fail: () => void, betweenAttempts: () => void = () => undefined) {
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+  try {
+    fail();
+    for (const delay of [500, 1000]) {
+      await vi.advanceTimersByTimeAsync(delay - 1);
+      betweenAttempts(); // still waiting: no new attempt and no error shown yet
+      await vi.advanceTimersByTimeAsync(1);
+      fail();
+    }
+  } finally {
+    vi.useRealTimers();
+  }
+}
+
 function setup() {
-  TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+  TestBed.configureTestingModule({ providers: [provideApiHttp(), provideHttpClientTesting()] });
   const fixture = TestBed.createComponent(QuoteExplorer);
   const http = TestBed.inject(HttpTestingController);
   const el = fixture.nativeElement as HTMLElement;
@@ -128,10 +147,27 @@ describe('QuoteExplorer — requests and states', () => {
     expect(cards().length).toBe(2);
   });
 
+  it('destroying the explorer while a retry is pending cancels the retry timer', async () => {
+    const { http, fixture } = setup();
+    await fixture.whenStable();
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    try {
+      http.expectOne(url(1)).flush('x', { status: 502, statusText: 'Bad Gateway' });
+      fixture.destroy();
+      await vi.advanceTimersByTimeAsync(10_000);
+      http.expectNone(url(1));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('reports an unreachable API (network error) and still recovers', async () => {
     const { http, fixture, text, cards, click } = setup();
     await fixture.whenStable();
-    http.expectOne(url(1)).error(new ProgressEvent('error'));
+    await failEveryAttempt(() => http.expectOne(url(1)).error(new ProgressEvent('error')), () => {
+      http.expectNone(url(1));
+      expect(text()).not.toContain('could not be reached'); // still loading while retries are pending
+    });
     await fixture.whenStable();
     expect(text()).toContain('could not be reached');
     await click('Retry');
@@ -213,7 +249,7 @@ describe('QuoteExplorer — pagination', () => {
     const { http, fixture, cmp, text, click, loadPage1 } = setup();
     await loadPage1(makeQuotes(10));
     await click('Next');
-    http.expectOne(url(2)).flush('x', { status: 503, statusText: 'Unavailable' });
+    await failEveryAttempt(() => http.expectOne(url(2)).flush('x', { status: 503, statusText: 'Unavailable' }));
     await fixture.whenStable();
     expect(cmp.page()).toBe(1); // displayed page not advanced
     expect(cmp.targetPage()).toBe(2); // failed target remembered
@@ -288,7 +324,10 @@ describe('QuoteExplorer — matching count and document title (effect)', () => {
     const { http, fixture, click, loadPage1 } = setup();
     await loadPage1(makeQuotes(10));
     await click('Next');
-    http.expectOne(url(2)).flush('x', { status: 503, statusText: 'Unavailable' });
+    await failEveryAttempt(
+      () => http.expectOne(url(2)).flush('x', { status: 503, statusText: 'Unavailable' }),
+      () => expect(document.title).toBe('Loading quotes · Page 2 · Quotes Explorer'),
+    );
     await fixture.whenStable();
     expect(document.title).toBe('Quotes unavailable · Page 2 · Quotes Explorer');
 

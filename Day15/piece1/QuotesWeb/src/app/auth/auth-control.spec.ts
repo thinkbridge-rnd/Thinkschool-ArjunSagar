@@ -1,15 +1,15 @@
-import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import axe from 'axe-core';
 import { installDialogShim } from '../shared/dialog-shim';
 import { AuthControl } from './auth-control';
+import { provideApiHttp } from '../http/provide-api-http';
 
 const loginResponse = { access_token: 'tok', refresh_token: 'ref', expires_in: 900 };
 
 function setup() {
   installDialogShim();
-  TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+  TestBed.configureTestingModule({ providers: [provideApiHttp(), provideHttpClientTesting()] });
   const fixture = TestBed.createComponent(AuthControl);
   const http = TestBed.inject(HttpTestingController);
   const el = fixture.nativeElement as HTMLElement;

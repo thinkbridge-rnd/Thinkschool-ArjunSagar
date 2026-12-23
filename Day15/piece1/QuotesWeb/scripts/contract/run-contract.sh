@@ -3,6 +3,11 @@
 # database in a private temp folder. Each run gets fresh throwaway credentials (a random JWT signing key and a
 # random writer password) that exist only in this process's environment; the folder, database and API process are
 # removed on exit. Usage: scripts/contract/run-contract.sh [transcript.json]   (CONTRACT_PORT overrides 5193)
+#
+# Everything that decides where data goes is set explicitly, so nothing is inherited from appsettings, the developer's
+# user secrets (which hold Seed and Jwt values for this project) or the shell: SQLite on the temporary file, Azure
+# (Key Vault, Application Insights) off, profiling mode off, OpenTelemetry export off. Environment variables take
+# precedence over user secrets and appsettings in ASP.NET Core. (Safety correction after independent review, R2.)
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -35,6 +40,9 @@ writer_password="$(openssl rand -base64 24 | tr -d '/+=')Aa1!"
   ASPNETCORE_ENVIRONMENT=Development \
   ASPNETCORE_URLS="http://localhost:$port" \
   ConnectionStrings__DefaultConnection="Data Source=$work/contract.db" \
+  Database__Provider=Sqlite \
+  Azure__Enabled=false \
+  Perf__Profiling=false \
   Jwt__SigningKey="$(openssl rand -base64 32)" \
   OpenTelemetry__ExportEnabled=false \
   Seed__Email=contract-writer@example.test \

@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -15,6 +14,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, catchError, map, of, switchMap } from 'rxjs';
+import { ApiError } from '../http/api-error';
 import { initials } from './initials';
 import { QuoteDetail } from './quote-detail';
 import { Quote } from './quote.model';
@@ -200,8 +200,5 @@ export class QuoteExplorer implements OnInit {
 }
 
 function describeError(e: unknown): string {
-  if (e instanceof HttpErrorResponse && e.status > 0) {
-    return `The Quotes API responded with an error (HTTP ${e.status}).`;
-  }
-  return 'The Quotes API could not be reached.';
+  return e instanceof ApiError ? e.message : 'The Quotes API could not be reached.';
 }
