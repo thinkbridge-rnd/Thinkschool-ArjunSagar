@@ -1,0 +1,19 @@
+❯ Building...
+✔ Building...
+Initial chunk files | Names         |  Raw size | Estimated transfer size
+chunk-LOU5A2PV.js   | -             | 173.66 kB |                50.27 kB
+chunk-TBCRZGSY.js   | -             | 163.44 kB |                39.68 kB
+main-A3Y5XQTV.js    | main          |  41.63 kB |                10.58 kB
+styles-N6VUCMW2.css | styles        |   7.33 kB |                 1.92 kB
+chunk-34YDOBXV.js   | -             | 751 bytes |               751 bytes
+
+                    | Initial total | 386.81 kB |               103.21 kB
+
+Lazy chunk files    | Names         |  Raw size | Estimated transfer size
+chunk-RMDJR3NP.js   | quote-detail  |   6.96 kB |                 2.47 kB
+chunk-5BN56BQB.js   | sign-in-page  |   1.72 kB |               827 bytes
+
+Application bundle generation complete. [1.516 seconds] - 2026-12-24T04:25:19.367Z
+
+Output location: /Users/arjun/Thinkschool-ArjunSagar/Day16/piece1/QuotesWeb/dist/QuotesWeb
+

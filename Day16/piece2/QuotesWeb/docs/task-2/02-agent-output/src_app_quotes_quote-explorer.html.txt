@@ -1,0 +1,118 @@
+<div class="layout" [class.with-detail]="selectedId() !== null">
+  @let selected = selectedId();
+  @if (selected !== null) {
+    <aside class="detail-col">
+      <app-quote-detail [quoteId]="selected" (closed)="close()" />
+    </aside>
+  }
+<section aria-label="Quotes" class="list-col">
+  <div class="search">
+    <label class="visually-hidden" for="quote-search">Search quotes by author or text</label>
+    <svg class="search-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
+      <circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="1.6" />
+      <path d="m14 14 3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+    </svg>
+    <input
+      id="quote-search"
+      #searchInput
+      type="search"
+      autocomplete="off"
+      placeholder="Search by author or quote text"
+      [value]="searchTerm()"
+      (input)="onSearch($event)"
+    />
+    @if (hasSearch()) {
+      <button type="button" class="icon-button" aria-label="Clear search" (click)="clearSearch()">
+        <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
+          <path d="m5 5 10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+      </button>
+    }
+  </div>
+  <p class="hint">Search filters only the quotes loaded on this page.</p>
+
+  <div class="toolbar">
+    <p class="summary" role="status" aria-live="polite">
+      @if (view() === 'loading') {
+        Loading quotes…
+      } @else if (view() === 'error') {
+        Quotes unavailable
+      } @else if (hasSearch()) {
+        <strong>{{ matchCount() }}</strong> of {{ quotes().length }} on this page match
+      } @else {
+        <strong>{{ quotes().length }}</strong> {{ quotes().length === 1 ? 'quote' : 'quotes' }} on this page
+      }
+      <span class="page-label">· Page {{ view() === 'error' || view() === 'loading' ? targetPage() : page() }}</span>
+    </p>
+    <button type="button" class="button" (click)="refresh()">
+      <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
+        <path d="M16 10a6 6 0 1 1-1.8-4.3M16 3.5v3.2h-3.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      Refresh
+    </button>
+  </div>
+
+  @switch (view()) {
+    @case ('loading') {
+      <div class="list" role="status" aria-busy="true">
+        <span class="visually-hidden">Loading quotes</span>
+        @for (n of [1, 2, 3]; track n) {
+          <div class="card skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
+        }
+      </div>
+    }
+    @case ('error') {
+      <div class="message error" role="alert">
+        <h2>Couldn’t load quotes</h2>
+        <p>{{ errorMessage() }}</p>
+        <button type="button" class="button primary" (click)="reload()">Retry</button>
+      </div>
+    }
+    @case ('empty') {
+      <div class="message">
+        @if (page() === 1) {
+          <h2>No quotes yet</h2>
+          <p>The library is empty. Quotes added through the API will appear here.</p>
+        } @else {
+          <h2>No quotes on page {{ page() }}</h2>
+          <p>No quotes are available on this page. Return to an earlier page.</p>
+          <button type="button" class="button" (click)="previous()">Back to page {{ page() - 1 }}</button>
+        }
+      </div>
+    }
+    @case ('noMatches') {
+      <div class="message">
+        <h2>No matches on this page</h2>
+        <p>None of the {{ quotes().length }} quotes loaded here match “{{ searchTerm().trim() }}”.</p>
+        <button type="button" class="button" (click)="clearSearch()">Clear search</button>
+      </div>
+    }
+    @case ('list') {
+      <ul class="list">
+        @for (quote of filteredQuotes(); track quote.id) {
+          <li class="card" [class.selected]="selectedId() === quote.id">
+            <blockquote>{{ quote.text }}</blockquote>
+            <div class="card-foot">
+              <p class="author"><span class="avatar" aria-hidden="true">{{ quote.author.charAt(0).toUpperCase() }}</span>{{ quote.author }}<span class="id">#{{ quote.id }}</span></p>
+              <button
+                type="button"
+                class="button"
+                [attr.data-quote-id]="quote.id"
+                [attr.aria-label]="'View details for quote ' + quote.id + ' by ' + quote.author"
+                aria-controls="quote-detail"
+                [attr.aria-expanded]="selectedId() === quote.id"
+                (click)="select(quote.id)"
+              >View details</button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  }
+
+  <nav class="pagination" aria-label="Pagination">
+    <button type="button" class="button" [disabled]="!canGoPrevious()" (click)="previous()">Previous</button>
+    <button type="button" class="button" [disabled]="!canGoNext()" (click)="next()">Next</button>
+  </nav>
+</section>
+</div>

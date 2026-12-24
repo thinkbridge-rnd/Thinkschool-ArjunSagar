@@ -1,0 +1,2 @@
+PASS  API down: proxy status and attempts  [attempts=1 statuses=500 shown after 87 ms, message="The Quotes API responded with an error (HTTP 500)."]
+1/1 passed
