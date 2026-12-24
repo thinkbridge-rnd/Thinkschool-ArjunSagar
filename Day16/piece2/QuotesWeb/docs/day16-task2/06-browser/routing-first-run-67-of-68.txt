@@ -1,0 +1,71 @@
+PASS [lazy-and-guard] initial list: detail chunk not requested
+PASS [lazy-and-guard] initial list: no <link> preloads the detail chunk
+PASS [lazy-and-guard] signed out, View details → /sign-in with the destination
+PASS [lazy-and-guard] blocked navigation: detail chunk not requested
+PASS [lazy-and-guard] blocked navigation: GET /api/quotes/3 not sent
+PASS [lazy-and-guard] sign-in chunk loaded lazily
+PASS [lazy-and-guard] axe: no violations on /sign-in (includes colour contrast)
+PASS [lazy-and-guard] signed out, direct URL → /sign-in; still no detail chunk or call
+PASS [lazy-and-guard] after signing in: back at /quotes/3
+PASS [lazy-and-guard] detail chunk requested exactly once, now
+PASS [lazy-and-guard] one GET /api/quotes/3, 200, sent without a token (public endpoint)
+PASS [lazy-and-guard] focus is on the panel heading
+FAIL [lazy-and-guard] axe: no violations on /quotes/3 (includes colour contrast)
+     saw: ["color-contrast: li:nth-child(1) > blockquote"]
+PASS [lazy-and-guard] another quote: chunk not requested again
+PASS [lazy-and-guard] no console error, warning or unhandled exception
+PASS [parameters] /quotes/abc typed in the address bar: explained after signing in
+PASS [parameters] axe: no violations on an invalid link (includes colour contrast)
+PASS [parameters] /quotes/0: "not a valid quote link", no request
+PASS [parameters] /quotes/-1: "not a valid quote link", no request
+PASS [parameters] /quotes/1.5: "not a valid quote link", no request
+PASS [parameters] /quotes/1e0: "not a valid quote link", no request
+PASS [parameters] /quotes/01: "not a valid quote link", no request
+PASS [parameters] /quotes/+1: "not a valid quote link", no request
+PASS [parameters] /quotes/%201: "not a valid quote link", no request
+PASS [parameters] /quotes/2147483648: "not a valid quote link", no request
+PASS [parameters] /quotes/99999999999: "not a valid quote link", no request
+PASS [parameters] /quotes/%2F: "not a valid quote link", no request
+PASS [parameters] /quotes: the list, no detail request
+PASS [parameters] /quotes/: the list, no detail request
+PASS [parameters] /quotes//: the list, no detail request
+PASS [parameters] nonexistent (999): one real 404, "no longer available"
+PASS [parameters] soft-deleted (4): one real 404, "no longer available"
+PASS [parameters] largest valid id, nonexistent (2147483647): one real 404, "no longer available"
+PASS [parameters] page load of /quotes/: the list, and GET /api/quotes/ is never sent
+PASS [parameters] unknown URL: Page not found
+PASS [parameters] axe: no violations on Page not found (includes colour contrast)
+PASS [parameters] no console error, warning or unhandled exception
+PASS [cancellation] chunk pending: still at the list
+PASS [cancellation] sign-out while the chunk loads: the late chunk opens nothing, no request
+PASS [cancellation] rapid 1 → 2 → 3: requests 1 and 2 cancelled by the browser, 3 alive
+PASS [cancellation] three clicks in the same task: ends on the last quote
+PASS [cancellation] valid → invalid during a retry delay: no second attempt
+PASS [cancellation] sign-out during a retry delay: no second attempt, panel gone, URL /quotes
+PASS [cancellation] sign-out during the request: cancelled
+PASS [cancellation] no console error, warning or unhandled exception
+PASS [history] page 2 and the search survive the sign-in detour
+PASS [history] Back: the previous quote
+PASS [history] Back again: the list (not /sign-in), focus on the card
+PASS [history] Forward: quote 12
+PASS [history] Close: the list, focus on the card
+PASS [history] browser reload: the in-memory session is gone; sign-in remembers the quote
+PASS [history] creating a quote still works (201, with the token)
+PASS [history] View created quote: /quotes/26, dialog closed
+PASS [history] no console error, warning or unhandled exception
+PASS [chunk-failure] chunk download fails: reported, still at the list
+PASS [chunk-failure] Try again opens the quote without a page reload
+PASS [transitions] no transition for the initial navigation
+PASS [transitions] list → detail: a real transition ran; the panel slides in (detail-in, 200 ms)
+PASS [transitions] detail → detail: old and new panel cross-fade
+PASS [transitions] detail → list (Back): the panel slides out (detail-out)
+PASS [transitions] reduced motion: list/detail change with no ::view-transition animation at all
+PASS [transitions] reduced motion: closing has none either
+PASS [transitions] unsupported browser: API really absent
+PASS [transitions] unsupported browser: guard return, switching and Back all work
+PASS [transitions] no console error, warning or unhandled exception
+PASS [contract-change] control: list, card and direct URL all show the quote
+PASS [contract-change] observations recorded in notes (asserted in contract-change.spec.ts)
+PASS [contract-change] no console error, warning or unhandled exception
+
+67 of 68 checks passed

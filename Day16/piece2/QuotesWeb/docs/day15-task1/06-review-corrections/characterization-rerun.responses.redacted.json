@@ -1,0 +1,316 @@
+[
+  {
+    "label": "list, empty database (prerequisite)",
+    "request": {
+      "method": "GET",
+      "path": "/api/quotes?page=1&size=10",
+      "authorization": null,
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "wwwAuthenticate": null,
+      "location": null,
+      "body": []
+    }
+  },
+  {
+    "label": "login (writer)",
+    "request": {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "authorization": null,
+      "body": {
+        "email": "contract-writer@example.test",
+        "password": "<redacted>"
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "wwwAuthenticate": null,
+      "location": null,
+      "body": {
+        "access_token": "<redacted>",
+        "refresh_token": "<redacted>",
+        "expires_in": 900
+      }
+    }
+  },
+  {
+    "label": "create a quote",
+    "request": {
+      "method": "POST",
+      "path": "/api/quotes",
+      "authorization": "Bearer <writer access token>",
+      "body": {
+        "author": "  Contract Author  ",
+        "text": " Contract text. "
+      }
+    },
+    "response": {
+      "status": 201,
+      "contentType": "application/json; charset=utf-8",
+      "wwwAuthenticate": null,
+      "location": "/api/quotes/1",
+      "body": {
+        "id": 1,
+        "author": "Contract Author",
+        "text": "Contract text."
+      }
+    }
+  },
+  {
+    "label": "list page 1, size 10",
+    "request": {
+      "method": "GET",
+      "path": "/api/quotes?page=1&size=10",
+      "authorization": null,
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "wwwAuthenticate": null,
+      "location": null,
+      "body": [
+        {
+          "id": 1,
+          "author": "Contract Author",
+          "text": "Contract text."
+        }
+      ]
+    }
+  },
+  {
+    "label": "get one quote",
+    "request": {
+      "method": "GET",
+      "path": "/api/quotes/1",
+      "authorization": null,
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "wwwAuthenticate": null,
+      "location": null,
+      "body": {
+        "id": 1,
+        "author": "Contract Author",
+        "text": "Contract text."
+      }
+    }
+  },
+  {
+    "label": "create, invalid author and text",
+    "request": {
+      "method": "POST",
+      "path": "/api/quotes",
+      "authorization": "Bearer <writer access token>",
+      "body": {
+        "author": "   ",
+        "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/problem+json",
+      "wwwAuthenticate": null,
+      "location": null,
+      "body": {
+        "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+        "title": "One or more validation errors occurred.",
+        "status": 400,
+        "errors": {
+          "author": [
+            "Author is required."
+          ],
+          "text": [
+            "Text must be at most 1000 characters."
+          ]
+        },
+        "traceId": "<traceId>"
+      }
+    }
+  },
+  {
+    "label": "list, size 0",
+    "request": {
+      "method": "GET",
+      "path": "/api/quotes?page=1&size=0",
+      "authorization": null,
+      "body": null
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/problem+json",
+      "wwwAuthenticate": null,
+      "location": null,
+      "body": {
+        "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+        "title": "One or more validation errors occurred.",
+        "status": 400,
+        "errors": {
+          "size": [
+            "Size must be between 1 and 100."
+          ]
+        },
+        "traceId": "<traceId>"
+      }
+    }
+  },
+  {
+    "label": "create, malformed JSON body",
+    "request": {
+      "method": "POST",
+      "path": "/api/quotes",
+      "authorization": "Bearer <writer access token>",
+      "body": "{\"author\":"
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/problem+json",
+      "wwwAuthenticate": null,
+      "location": null,
+      "body": {
+        "type": "https://tools.ietf.org/html/rfc9110#section-15.6.1",
+        "title": "Bad Request",
+        "status": 400,
+        "traceId": "<traceId>"
+      }
+    }
+  },
+  {
+    "label": "get a missing quote",
+    "request": {
+      "method": "GET",
+      "path": "/api/quotes/1001",
+      "authorization": null,
+      "body": null
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/problem+json",
+      "wwwAuthenticate": null,
+      "location": null,
+      "body": {
+        "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+        "title": "Not Found",
+        "status": 404,
+        "traceId": "<traceId>"
+      }
+    }
+  },
+  {
+    "label": "create, no token",
+    "request": {
+      "method": "POST",
+      "path": "/api/quotes",
+      "authorization": null,
+      "body": {
+        "author": "A",
+        "text": "T"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/problem+json",
+      "wwwAuthenticate": "Bearer",
+      "location": null,
+      "body": {
+        "type": "https://tools.ietf.org/html/rfc9110#section-15.5.2",
+        "title": "Unauthorized",
+        "status": 401,
+        "traceId": "<traceId>"
+      }
+    }
+  },
+  {
+    "label": "create, invalid token",
+    "request": {
+      "method": "POST",
+      "path": "/api/quotes",
+      "authorization": "Bearer not-a-jwt",
+      "body": {
+        "author": "A",
+        "text": "T"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/problem+json",
+      "wwwAuthenticate": "Bearer error=\"invalid_token\"",
+      "location": null,
+      "body": {
+        "type": "https://tools.ietf.org/html/rfc9110#section-15.5.2",
+        "title": "Unauthorized",
+        "status": 401,
+        "traceId": "<traceId>"
+      }
+    }
+  },
+  {
+    "label": "login, wrong password",
+    "request": {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "authorization": null,
+      "body": {
+        "email": "contract-writer@example.test",
+        "password": "<redacted>"
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/problem+json",
+      "wwwAuthenticate": null,
+      "location": null,
+      "body": {
+        "type": "https://tools.ietf.org/html/rfc9110#section-15.5.2",
+        "title": "Invalid email or password.",
+        "status": 401,
+        "traceId": "<traceId>"
+      }
+    }
+  },
+  {
+    "label": "list, invalid token on a public GET",
+    "request": {
+      "method": "GET",
+      "path": "/api/quotes?page=1&size=10",
+      "authorization": "Bearer not-a-jwt",
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "wwwAuthenticate": null,
+      "location": null,
+      "body": [
+        {
+          "id": 1,
+          "author": "Contract Author",
+          "text": "Contract text."
+        }
+      ]
+    }
+  },
+  {
+    "label": "list page 2, size 10",
+    "request": {
+      "method": "GET",
+      "path": "/api/quotes?page=2&size=10",
+      "authorization": null,
+      "body": null
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "wwwAuthenticate": null,
+      "location": null,
+      "body": []
+    }
+  }
+]

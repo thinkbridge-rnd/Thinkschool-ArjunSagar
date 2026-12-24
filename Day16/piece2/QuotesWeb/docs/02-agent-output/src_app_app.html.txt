@@ -1,0 +1,9 @@
+<header class="site-header">
+  <div class="container">
+    <h1>Quotes Explorer</h1>
+    <p>Browse and search the quotes in the library, ten at a time.</p>
+  </div>
+</header>
+<main class="container">
+  <app-quote-explorer />
+</main>
