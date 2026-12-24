@@ -1,0 +1,113 @@
+▶ Quotes API contract (characterization, real API, isolated database)
+  ✖ precondition: the isolated database starts with no quotes (4.257166ms)
+  ✔ POST /api/quotes with a writer token: 201, trimmed { id, author, text } and a Location header (3.446958ms)
+  ✖ GET /api/quotes?page=1&size=10: 200 with a bare array of { id, author, text } containing the created quote (1.768875ms)
+  ✔ GET /api/quotes/{id}: 200 with the same three fields (5.971375ms)
+  ✔ POST /api/quotes with invalid author/text and a writer token: 400 ValidationProblemDetails (9.523334ms)
+  ✔ GET /api/quotes?page=1&size=0 (public): 400 ValidationProblemDetails for size (1.036291ms)
+  ✔ POST /api/quotes with a malformed JSON body: 400 ProblemDetails with no errors object (7.295584ms)
+  ✔ GET /api/quotes/{missing id}: 404 ProblemDetails (1.948875ms)
+  ✔ POST /api/quotes without a token: 401 ProblemDetails, WWW-Authenticate: Bearer (2.329958ms)
+  ✔ POST /api/quotes with an invalid token: 401 ProblemDetails, WWW-Authenticate: Bearer error="invalid_token" (1.626292ms)
+  ✔ POST /api/auth/login with a wrong password: 401 ProblemDetails (129.703875ms)
+  ✖ GET /api/quotes is public: no token needed, and an invalid token does not change the 200 (1.672459ms)
+  ✔ a page past the end is 200 with [] (4.299667ms)
+✖ Quotes API contract (characterization, real API, isolated database) (333.536333ms)
+ℹ tests 13
+ℹ suites 1
+ℹ pass 10
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 375.659875
+
+✖ failing tests:
+
+test at ../../../../../../private/tmp/claude-501/s/930431585206/scratchpad/d15-r2/original.test.mjs:116:3
+✖ precondition: the isolated database starts with no quotes (4.257166ms)
+  AssertionError [ERR_ASSERTION]: run against a fresh database (run-contract.sh) so the created quote is on page 1
+  + actual - expected
+  
+  + [
+  +   {
+  +     author: 'Pre-existing',
+  +     id: 1,
+  +     text: 'Already here.'
+  +   }
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/s/930431585206/scratchpad/d15-r2/original.test.mjs:120:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1935:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ { id: 1, author: 'Pre-existing', text: 'Already here.' } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../../../../private/tmp/claude-501/s/930431585206/scratchpad/d15-r2/original.test.mjs:138:3
+✖ GET /api/quotes?page=1&size=10: 200 with a bare array of { id, author, text } containing the created quote (1.768875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      {
+  +     author: 'Pre-existing',
+  +     id: 1,
+  +     text: 'Already here.'
+  +   },
+  +   {
+        author: 'Contract Author',
+        id: 2,
+        text: 'Contract text.'
+      }
+    ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/s/930431585206/scratchpad/d15-r2/original.test.mjs:149:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { id: 1, author: 'Pre-existing', text: 'Already here.' }, { id: 2, author: 'Contract Author', text: 'Contract text.' } ],
+    expected: [ { id: 2, author: 'Contract Author', text: 'Contract text.' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at ../../../../../../private/tmp/claude-501/s/930431585206/scratchpad/d15-r2/original.test.mjs:218:3
+✖ GET /api/quotes is public: no token needed, and an invalid token does not change the 200 (1.672459ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      {
+  +     author: 'Pre-existing',
+  +     id: 1,
+  +     text: 'Already here.'
+  +   },
+  +   {
+        author: 'Contract Author',
+        id: 2,
+        text: 'Contract text.'
+      }
+    ]
+  
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/s/930431585206/scratchpad/d15-r2/original.test.mjs:223:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { id: 1, author: 'Pre-existing', text: 'Already here.' }, { id: 2, author: 'Contract Author', text: 'Contract text.' } ],
+    expected: [ { id: 2, author: 'Contract Author', text: 'Contract text.' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

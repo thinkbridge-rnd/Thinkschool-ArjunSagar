@@ -1,0 +1,74 @@
+.auth {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.auth:has(.signin) {
+  display: block;
+  padding: 16px;
+}
+.signed-in {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 200px;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-2);
+}
+.signed-in strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.avatar.small {
+  width: 26px;
+  height: 26px;
+  font-size: 0.6875rem;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 4px;
+}
+.actions .button {
+  min-width: 132px;
+}
+
+.success {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 10px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  color: #166534;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 12px;
+  animation: fade-in 200ms ease both;
+}
+.success p {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: #14532d;
+}
+.success .button {
+  grid-column: 2;
+  justify-self: start;
+}
+
+@media (max-width: 560px) {
+  .actions .button {
+    width: 100%;
+  }
+}

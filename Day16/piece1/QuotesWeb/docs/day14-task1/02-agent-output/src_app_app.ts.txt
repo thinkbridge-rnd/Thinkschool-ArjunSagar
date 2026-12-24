@@ -1,0 +1,14 @@
+import { ChangeDetectionStrategy, Component, viewChild } from '@angular/core';
+import { QuoteCreate } from './quotes/quote-create';
+import { QuoteExplorer } from './quotes/quote-explorer';
+
+@Component({
+  selector: 'app-root',
+  imports: [QuoteCreate, QuoteExplorer],
+  templateUrl: './app.html',
+  styleUrl: './app.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class App {
+  protected readonly explorer = viewChild.required(QuoteExplorer);
+}

@@ -1,0 +1,39 @@
+listener pid 68464 is my launched process
+run 1 impl=ef idle=92.41% load={ 2.73 2.21 2.01 }
+  mid-run cpu% 152.3 rss_kb 304304 dotnet
+  mid-run cpu% 94.8 rss_kb 63840 k6
+mid-run sql container cpu 100.28% mem 1.253GiB / 7.748GiB
+  k6 exit=0
+  pageouts +397 swapouts +0
+run 2 impl=dapper idle=94.12% load={ 5.17 3.90 2.74 }
+  mid-run cpu% 107.2 rss_kb 306336 dotnet
+  mid-run cpu% 96.3 rss_kb 62000 k6
+mid-run sql container cpu 120.58% mem 1.253GiB / 7.748GiB
+  k6 exit=0
+  pageouts +501 swapouts +0
+run 3 impl=dapper idle=93.18% load={ 6.73 5.24 3.41 }
+  mid-run cpu% 96.5 rss_kb 308832 dotnet
+  mid-run cpu% 90.8 rss_kb 63952 k6
+mid-run sql container cpu 112.63% mem 1.357GiB / 7.748GiB
+  k6 exit=0
+  pageouts +500 swapouts +0
+run 4 impl=ef idle=94.46% load={ 7.93 6.58 4.17 }
+  mid-run cpu% 159.4 rss_kb 298080 dotnet
+  mid-run cpu% 87.0 rss_kb 64016 k6
+mid-run sql container cpu 96.73% mem 1.371GiB / 7.748GiB
+  k6 exit=0
+  pageouts +750 swapouts +5956
+run 5 impl=ef idle=94.42% load={ 7.68 7.41 4.80 }
+  mid-run cpu% 140.0 rss_kb 236800 dotnet
+  mid-run cpu% 76.4 rss_kb 61296 k6
+mid-run sql container cpu 129.36% mem 1.431GiB / 7.748GiB
+  k6 exit=0
+  pageouts +443 swapouts +0
+run 6 impl=dapper idle=92.60% load={ 8.56 8.18 5.41 }
+  mid-run cpu% 86.9 rss_kb 272368 dotnet
+  mid-run cpu% 88.6 rss_kb 62064 k6
+mid-run sql container cpu 124.43% mem 1.488GiB / 7.748GiB
+  k6 exit=0
+  pageouts +494 swapouts +12972
+commands logged (should be 0): 0
+done

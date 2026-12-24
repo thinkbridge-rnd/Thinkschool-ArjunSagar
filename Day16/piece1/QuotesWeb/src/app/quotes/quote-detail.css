@@ -1,0 +1,31 @@
+/*
+ * The panel is a column flexbox bounded to the viewport: the header stays fixed and only .detail-body scrolls, so the
+ * full quote is always readable (vertically) and nothing in it can scroll or overflow horizontally.
+ */
+.detail {
+  display: flex; flex-direction: column; min-width: 0; max-height: 70vh; max-height: 70dvh; overflow: hidden;
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-md);
+  animation: fade-in 200ms ease both;
+}
+@media (min-width: 1024px) { .detail { max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); } }
+.detail-head {
+  display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 16px 12px 22px; border-bottom: 1px solid var(--border);
+}
+h2 { margin: 0; font-size: 0.9375rem; font-weight: 600; color: var(--text); }
+.detail-body:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 0 0 var(--radius) var(--radius); }
+.detail-body { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 20px 22px 22px; }
+
+.quote-mark { color: var(--accent); margin-bottom: 12px; }
+blockquote { margin: 0; font-size: 1.25rem; line-height: 1.55; font-weight: 500; letter-spacing: -0.005em; color: var(--text); overflow-wrap: anywhere; }
+.author { display: flex; align-items: center; gap: 10px; min-width: 0; margin: 20px 0 0; font-size: 0.9375rem; }
+.author-name { min-width: 0; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.meta { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--border); font-size: 0.8125rem; color: var(--text-2); }
+
+.skeleton { display: grid; gap: 10px; }
+.skeleton span:nth-child(2) { width: 80%; }
+.skeleton span:nth-child(3) { width: 40%; margin-top: 8px; }
+
+.message { justify-items: start; padding: 4px 0 0; text-align: left; border: 0; background: none; animation: none; }
+.message p { margin: 0 0 12px; }
+.message .message-title { margin-bottom: 4px; }
