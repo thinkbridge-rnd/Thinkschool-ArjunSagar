@@ -539,6 +539,186 @@ describe('Changing page while a navigation away from the list is pending (review
   });
 });
 
+describe('Page changes the store ignores leave the open or opening quote alone', () => {
+  /** Refresh makes the list pending; Next, clicked before the button is rendered disabled, reaches the store and is ignored. */
+  const refreshThenNext = (button: (label: string) => HTMLButtonElement) => {
+    button('Refresh').click();
+    expect(button('Next').disabled).toBe(false); // so this really is the store's decision, not the browser's
+    button('Next').click();
+  };
+
+  it('a quote that is still being opened opens after an ignored Next', async () => {
+    let arrive!: () => void;
+    const chunk = new Promise<Type<unknown>>((resolve) => (arrive = () => void realDetail().then(resolve)));
+    const { answerList, card, button, settle, router, detailRequests, http } = await start('/quotes', {
+      signedIn: true,
+      routes: withDetailLoader(() => chunk),
+    });
+    await answerList();
+    card(3).click();
+    await settle();
+    expect(router.currentNavigation()?.extractedUrl.toString()).toBe('/quotes/3');
+
+    refreshThenNext(button);
+    await settle();
+    http.expectNone('/api/quotes?page=2&size=10');
+    expect(router.currentNavigation()).not.toBeNull();
+    await answerList();
+    arrive();
+    await settle();
+    expect(router.url).toBe('/quotes/3');
+    expect(detailRequests().map((r) => r.request.url)).toEqual(['/api/quotes/3']);
+  });
+
+  it('an open quote stays open after an ignored Next, and closes on an accepted one', async () => {
+    const { answerList, button, settle, router, panel, http } = await start('/quotes/3', { signedIn: true });
+    await answerList();
+    refreshThenNext(button);
+    await settle();
+    expect(router.url).toBe('/quotes/3');
+    expect(panel()).not.toBeNull();
+    http.expectNone('/api/quotes?page=2&size=10');
+    await answerList();
+
+    button('Next').click();
+    http.expectOne('/api/quotes?page=2&size=10').flush(makeQuotes(1, 11));
+    await settle();
+    expect(router.url).toBe('/quotes');
+    expect(panel()).toBeNull();
+  });
+
+  it('Previous: the same, for a quote being opened and for an open one', async () => {
+    let arrive!: () => void;
+    const chunk = new Promise<Type<unknown>>((resolve) => (arrive = () => void realDetail().then(resolve)));
+    const { answerList, card, button, settle, router, panel, http } = await start('/quotes', {
+      signedIn: true,
+      routes: withDetailLoader(() => chunk),
+    });
+    const answerPage2 = async () => {
+      http.expectOne('/api/quotes?page=2&size=10').flush(makeQuotes(10, 11));
+      await settle();
+    };
+    const refreshThenPrevious = async () => {
+      button('Refresh').click();
+      expect(button('Previous').disabled).toBe(false);
+      button('Previous').click();
+      await settle();
+      http.expectNone(LIST);
+    };
+    await answerList();
+    button('Next').click();
+    await answerPage2();
+    card(12).click();
+    await settle();
+
+    await refreshThenPrevious();
+    expect(router.currentNavigation()?.extractedUrl.toString()).toBe('/quotes/12'); // still being opened
+    await answerPage2();
+    arrive();
+    await settle();
+    expect(router.url).toBe('/quotes/12');
+
+    await refreshThenPrevious();
+    expect(router.url).toBe('/quotes/12');
+    expect(panel()).not.toBeNull();
+
+    await answerPage2();
+    button('Previous').click(); // accepted
+    await answerList();
+    expect(router.url).toBe('/quotes');
+    expect(panel()).toBeNull();
+  });
+});
+
+describe('Creating quotes while the list is loading', () => {
+  async function startSignedIn() {
+    const ctx = await start('/quotes', { signedIn: true });
+    const submit = async (n: number) => {
+      await ctx.type('#quote-author', `New ${n}`);
+      await ctx.type('#quote-text', `Created ${n}`);
+      ctx.el.querySelector('.quote-form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+      await ctx.settle();
+      return ctx.http.expectOne((r) => r.method === 'POST' && r.url === '/api/quotes');
+    };
+    const created = async (post: TestRequest, id: number) => {
+      post.flush({ id, author: 'New', text: 'Created' }, { status: 201, statusText: 'Created' });
+      await ctx.settle();
+    };
+    const listed = () => Array.from(ctx.el.querySelectorAll<HTMLElement>('li.card a')).map((a) => Number(a.dataset['quoteId']));
+    return { ...ctx, submit, created, listed };
+  }
+
+  it('a creation supersedes the pending list request; the list shows what the newer request returns', async () => {
+    const { http, button, submit, created, listed, settle } = await startSignedIn();
+    const beforeCreation = http.expectOne(LIST);
+    button('Add quote').click();
+    await created(await submit(1), 3);
+    expect(beforeCreation.cancelled).toBe(true);
+    expect(listed()).toEqual([]); // the created quote is not inserted; the list waits for the server
+
+    http.expectOne(LIST).flush(makeQuotes(3));
+    await settle();
+    expect(listed()).toEqual([1, 2, 3]);
+  });
+
+  it('two creations close together: the first reload is superseded by the second, which shows both', async () => {
+    const { http, answerList, button, submit, created, listed, settle, el } = await startSignedIn();
+    await answerList(makeQuotes(2));
+    button('Add quote').click();
+    await created(await submit(1), 3);
+    const firstReload = http.expectOne(LIST);
+    await created(await submit(2), 4);
+    expect(firstReload.cancelled).toBe(true);
+    expect(el.querySelector('.list-col [aria-busy="true"]')).not.toBeNull();
+
+    http.expectOne(LIST).flush(makeQuotes(4));
+    await settle();
+    expect(listed()).toEqual([1, 2, 3, 4]);
+    expect(el.querySelector('.list-col [aria-busy="true"]')).toBeNull();
+  });
+
+  it('a creation while the list waits to retry: one new request, and the old retry never fires', async () => {
+    const { http, button, submit, created, listed, settle } = await startSignedIn();
+    button('Add quote').click();
+    const post = await submit(1);
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    http.expectOne(LIST).flush('x', { status: 503, statusText: 'Unavailable' });
+    await created(post, 3);
+    http.expectOne(LIST).flush(makeQuotes(3));
+    await vi.advanceTimersByTimeAsync(10_000);
+    http.expectNone(LIST);
+    await settle();
+    expect(listed()).toEqual([1, 2, 3]);
+  });
+
+  it('a creation from a full page 1 does not put the quote there: the API orders by id, so it is on page 2', async () => {
+    const { http, answerList, button, submit, created, listed, settle, el } = await startSignedIn();
+    await answerList(makeQuotes(10));
+    button('Add quote').click();
+    await created(await submit(1), 11);
+    await answerList(makeQuotes(10));
+    expect(listed()).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    el.querySelector<HTMLButtonElement>('button[aria-label="Close add quote panel"]')!.click();
+    button('Next').click();
+    http.expectOne('/api/quotes?page=2&size=10').flush(makeQuotes(1, 11));
+    await settle();
+    expect(listed()).toEqual([11]);
+  });
+
+  it('a quote whose creation finishes on another page requests no list there', async () => {
+    const { http, answerList, button, submit, created, go, router } = await startSignedIn();
+    await answerList(makeQuotes(2));
+    button('Add quote').click();
+    const post = await submit(1);
+    await go('/nope');
+    expect(router.url).toBe('/nope');
+    await created(post, 3);
+    http.expectNone(LIST);
+    await go('/quotes');
+    http.expectOne(LIST); // coming back loads fresh data
+  });
+});
+
 describe('A lazy chunk that cannot be downloaded', () => {
   it('is reported, and Try again opens the quote once it can be', async () => {
     const load = vi.fn(realDetail).mockRejectedValueOnce(new TypeError('Failed to fetch dynamically imported module'));

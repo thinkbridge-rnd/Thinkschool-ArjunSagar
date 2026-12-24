@@ -1,0 +1,30 @@
+PASS [store] loading: skeleton, summary and title say so
+PASS [store] the real API answers an empty library with []
+PASS [store] empty library: "No quotes yet", also while searching
+PASS [store] axe: no violations on the empty library (includes colour contrast)
+PASS [store] creation during a list request: the older real answer lacks the quote, the newer has it
+PASS [store] until the newer answer arrives: still loading, created quote not inserted
+PASS [store] result: quote 1, not overwritten by the older answer
+PASS [store] two creations close together: the first reload was cancelled, the list is still loading
+PASS [store] 11 quotes: quote 11 ("AAA…") is not on page 1, because the API orders by id
+PASS [store] Next: quote 11 is on page 2
+PASS [store] three Refresh clicks: the first two requests cancelled, the last alive
+PASS [store] search while loading: sends nothing, still loading
+PASS [store] the filter applies to what then loads
+PASS [store] no matches is not "empty": it offers Clear search
+PASS [store] page 2 fails: error for page 2, no old quotes shown
+PASS [store] axe: no violations on the error state (includes colour contrast)
+PASS [store] Retry repeats page 2
+PASS [store] Refresh while a retry waits: 503, one new 200, the old retry never sent
+PASS [store] creation while a retry waits: 503, one new 200, the old retry never sent
+PASS [store] left alone, a 503 is still retried automatically
+PASS [store] leaving during a request cancels it
+PASS [store] nothing is requested while away
+PASS [store] back: loading, not the old quotes
+PASS [store] back: one fresh request for the same page; search kept
+PASS [store] leaving while a retry waits: it is never sent
+PASS [store] Next ignored during a Refresh: page 2 not requested, quote 3 stays open
+PASS [store] Next accepted: page 2, the quote is closed
+PASS [store] no console error, warning or unhandled exception
+
+28 of 28 checks passed

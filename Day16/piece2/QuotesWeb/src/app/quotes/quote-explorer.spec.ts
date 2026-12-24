@@ -5,6 +5,7 @@ import { QuoteExplorer } from './quote-explorer';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../app.routes';
+import { QuotesStore } from './quotes.store';
 import { provideApiHttp } from '../http/provide-api-http';
 import { signInForTest } from '../shared/sign-in-for-test';
 
@@ -42,6 +43,7 @@ async function setup() {
   const cmp = await harness.navigateByUrl('/quotes', QuoteExplorer);
   const fixture = harness.fixture;
   const el = harness.routeNativeElement!;
+  const store = harness.routeDebugElement!.injector.get(QuotesStore); // the explorer's own instance
   const text = () => el.textContent ?? '';
   const cards = () => el.querySelectorAll('li.card');
   const button = (label: string) =>
@@ -62,7 +64,7 @@ async function setup() {
     http.expectOne(url(1)).flush(quotes);
     await fixture.whenStable();
   };
-  return { fixture, http, el, cmp, text, cards, button, click, type, loadPage1 };
+  return { fixture, http, el, cmp, store, text, cards, button, click, type, loadPage1 };
 }
 
 describe('QuoteExplorer — filteredQuotes computed', () => {
@@ -70,35 +72,43 @@ describe('QuoteExplorer — filteredQuotes computed', () => {
   const alan: Quote = { id: 2, author: 'Alan Turing', text: 'We can only see a short distance ahead.' };
   const grace: Quote = { id: 3, author: 'Grace Hopper', text: 'A ship in port is safe — as Ada knew.' };
 
+  /** The list only changes through a response, so each new list is loaded. */
+  async function setupLoaded(first: Quote[]) {
+    const { store, http } = await setup();
+    http.expectOne(url(1)).flush(first);
+    const reloadWith = (quotes: Quote[]) => {
+      store.load();
+      http.expectOne(url(1)).flush(quotes);
+    };
+    return { store, reloadWith };
+  }
+
   it('recomputes when only the quotes signal changes', async () => {
-    const { cmp } = await setup();
-    cmp.searchTerm.set('ada');
-    cmp.quotes.set([ada, alan]);
-    expect(cmp.filteredQuotes()).toEqual([ada]);
-    cmp.quotes.set([ada, alan, grace]); // search term untouched
-    expect(cmp.filteredQuotes()).toEqual([ada, grace]);
+    const { store, reloadWith } = await setupLoaded([ada, alan]);
+    store.search('ada');
+    expect(store.filteredQuotes()).toEqual([ada]);
+    reloadWith([ada, alan, grace]); // search term untouched
+    expect(store.filteredQuotes()).toEqual([ada, grace]);
   });
 
   it('recomputes when only the search-term signal changes', async () => {
-    const { cmp } = await setup();
-    cmp.quotes.set([ada, alan, grace]); // quotes untouched from here on
-    cmp.searchTerm.set('turing');
-    expect(cmp.filteredQuotes()).toEqual([alan]);
-    cmp.searchTerm.set('hopper');
-    expect(cmp.filteredQuotes()).toEqual([grace]);
-    cmp.searchTerm.set('');
-    expect(cmp.filteredQuotes()).toEqual([ada, alan, grace]);
+    const { store } = await setupLoaded([ada, alan, grace]); // quotes untouched from here on
+    store.search('turing');
+    expect(store.filteredQuotes()).toEqual([alan]);
+    store.search('hopper');
+    expect(store.filteredQuotes()).toEqual([grace]);
+    store.search('');
+    expect(store.filteredQuotes()).toEqual([ada, alan, grace]);
   });
 
   it('matches author and text case-insensitively and trims the term', async () => {
-    const { cmp } = await setup();
-    cmp.quotes.set([ada, alan, grace]);
-    cmp.searchTerm.set('  ALAN TURING  ');
-    expect(cmp.filteredQuotes()).toEqual([alan]); // by author
-    cmp.searchTerm.set('  analytical ENGINE ');
-    expect(cmp.filteredQuotes()).toEqual([ada]); // by text
-    cmp.searchTerm.set('   ');
-    expect(cmp.filteredQuotes()).toEqual([ada, alan, grace]); // whitespace only = no filter
+    const { store } = await setupLoaded([ada, alan, grace]);
+    store.search('  ALAN TURING  ');
+    expect(store.filteredQuotes()).toEqual([alan]); // by author
+    store.search('  analytical ENGINE ');
+    expect(store.filteredQuotes()).toEqual([ada]); // by text
+    store.search('   ');
+    expect(store.filteredQuotes()).toEqual([ada, alan, grace]); // whitespace only = no filter
   });
 });
 
@@ -255,19 +265,19 @@ describe('QuoteExplorer — pagination', () => {
   });
 
   it('keeps the committed page when a navigation fails, and Retry repeats the failed page', async () => {
-    const { http, fixture, cmp, text, click, loadPage1 } = await setup();
+    const { http, fixture, text, click, loadPage1, store } = await setup();
     await loadPage1(makeQuotes(10));
     await click('Next');
     await failEveryAttempt(() => http.expectOne(url(2)).flush('x', { status: 503, statusText: 'Unavailable' }));
     await fixture.whenStable();
-    expect(cmp.page()).toBe(1); // displayed page not advanced
-    expect(cmp.targetPage()).toBe(2); // failed target remembered
+    expect(store.page()).toBe(1); // displayed page not advanced
+    expect(store.targetPage()).toBe(2); // failed target remembered
     expect(text()).toContain('Page 2'); // the toolbar names the page that failed
 
     await click('Retry');
     http.expectOne(url(2)).flush(makeQuotes(3, 11)); // repeats page 2, not page 1
     await fixture.whenStable();
-    expect(cmp.page()).toBe(2);
+    expect(store.page()).toBe(2);
   });
 });
 
@@ -350,12 +360,12 @@ describe('QuoteExplorer — matching count and document title (effect)', () => {
 
 describe('QuoteExplorer — zoneless rendering', () => {
   it('runs without zone.js and renders signal updates through the normal scheduler', async () => {
-    const { fixture, cmp, cards, loadPage1 } = await setup();
+    const { fixture, cards, loadPage1, store } = await setup();
     expect((globalThis as { Zone?: unknown }).Zone).toBeUndefined();
     await loadPage1(makeQuotes(5));
     expect(cards().length).toBe(5);
 
-    cmp.searchTerm.set('author 2'); // no fixture.detectChanges()
+    store.search('author 2'); // no fixture.detectChanges()
     expect(cards().length).toBe(5); // not rendered synchronously...
     await fixture.whenStable(); // ...Angular scheduled the render itself
     expect(cards().length).toBe(1);
@@ -594,7 +604,7 @@ describe('QuoteExplorer — after a quote is created elsewhere', () => {
   const detailUrl = (id: number) => `/api/quotes/${id}`;
 
   it('reloadAfterCreate re-requests the current page and keeps the page number, search term and open detail', async () => {
-    const { http, fixture, cmp, el, click, type, loadPage1 } = await setup();
+    const { http, fixture, cmp, el, click, type, loadPage1, store } = await setup();
     await loadPage1(makeQuotes(10));
     await click('Next');
     http.expectOne(url(2)).flush(makeQuotes(10, 11));
@@ -613,8 +623,8 @@ describe('QuoteExplorer — after a quote is created elsewhere', () => {
     await fixture.whenStable();
 
     http.expectNone(url(1));
-    expect(cmp.page()).toBe(2);
-    expect(cmp.searchTerm()).toBe('Author 15');
+    expect(store.page()).toBe(2);
+    expect(store.searchTerm()).toBe('Author 15');
     expect(cmp.selectedId()).toBe(15);
     expect(el.querySelector('app-quote-detail')).not.toBeNull();
     http.expectNone(detailUrl(15)); // the open detail is not re-fetched

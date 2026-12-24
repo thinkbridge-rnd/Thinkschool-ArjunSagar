@@ -3,9 +3,9 @@
  * GET /api/quotes/{id} returns a single one.
  */
 export interface Quote {
-  id: number;
-  author: string;
-  text: string;
+  readonly id: number;
+  readonly author: string;
+  readonly text: string;
 }
 
 /** Body of POST /api/quotes. The API trims both values itself; the creator is taken from the token, never from the body. */

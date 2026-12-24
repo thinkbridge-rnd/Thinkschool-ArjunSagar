@@ -1,4 +1,5 @@
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ErrorHandler } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
 import { App } from './app';
@@ -9,7 +10,7 @@ import { signInForTest } from './shared/sign-in-for-test';
 
 /**
  * What this UI does if the API contract changed. The API itself is untouched; only the test's responses differ. These
- * tests document the coupling to GET /api/quotes/{id} and to the `id` field. They do not say the behaviour is desirable.
+ * tests document the coupling to GET /api/quotes, GET /api/quotes/{id} and the fields of a quote. They do not say the behaviour is desirable.
  */
 async function openApp(url: string, list: unknown[]) {
   installDialogShim();
@@ -65,5 +66,68 @@ describe('If the API contract changed', () => {
     await fixture.whenStable();
     expect(panel()).toContain('not a valid quote link');
     http.expectNone((r) => r.url.startsWith('/api/quotes/'));
+  });
+});
+
+describe('If the list contract, GET /api/quotes, changed', () => {
+  /** Opens the list with a changed answer and reports what the user gets, plus the errors Angular would log. */
+  async function openList(body: object | null, status = 200) {
+    installDialogShim();
+    const errors: string[] = [];
+    TestBed.configureTestingModule({
+      rethrowApplicationErrors: false, // as in production: a rendering error is reported, not thrown at the test
+      providers: [
+        provideApiHttp(),
+        provideHttpClientTesting(),
+        provideRouter(routes, withComponentInputBinding()),
+        { provide: ErrorHandler, useValue: { handleError: (e: Error) => errors.push(e.message) } },
+      ],
+    });
+    const fixture = TestBed.createComponent(App);
+    await TestBed.inject(Router).navigateByUrl('/quotes');
+    await fixture.whenStable();
+    TestBed.inject(HttpTestingController)
+      .expectOne('/api/quotes?page=1&size=10')
+      .flush(body, { status, statusText: status === 200 ? 'OK' : 'Not Found' });
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    const summary = () => el.querySelector('.list-col .summary')!.textContent!.replace(/\s+/g, ' ').trim();
+    const search = async (term: string) => {
+      const input = el.querySelector<HTMLInputElement>('#quote-search')!;
+      input.value = term;
+      input.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+    };
+    return { el, errors, summary, search, cards: () => el.querySelectorAll('li.card').length };
+  }
+
+  it('array wrapped as { items, total }: no quotes, no error message, a rendering error and a broken title', async () => {
+    const { el, errors, summary, cards } = await openList({ items: [{ id: 1, author: 'A', text: 'T' }], total: 1 });
+    expect(cards()).toBe(0);
+    expect(summary()).toBe('quotes on this page · Page 1'); // the count is missing
+    expect(document.title).toBe('undefined quotes · Page 1 · Quotes Explorer');
+    expect(el.querySelector('.list-col [role="alert"]')).toBeNull(); // the user is not told
+    expect(errors.length).toBeGreaterThan(0);
+  });
+
+  it('null instead of an array: the loading skeleton never goes away', async () => {
+    const { el, errors, summary } = await openList(null);
+    expect(summary()).toBe('Loading quotes… · Page 1');
+    expect(el.querySelector('.list-col [aria-busy="true"]')).not.toBeNull();
+    expect(errors.length).toBeGreaterThan(0);
+  });
+
+  it('list endpoint moved (404): reported as an error with Retry', async () => {
+    const { el, errors } = await openList(null, 404);
+    expect(el.querySelector('.list-col [role="alert"]')!.textContent).toContain('responded with an error (HTTP 404)');
+    expect(errors).toEqual([]);
+  });
+
+  it('`author` renamed: rendering the card fails, and so does the first search', async () => {
+    const { errors, search } = await openList([{ id: 1, writer: 'A', text: 'T' }]);
+    expect(errors[0]).toContain("reading 'trim'"); // initials()
+    errors.length = 0;
+    await search('a');
+    expect(errors[0]).toContain("reading 'toLowerCase'"); // filteredQuotes
   });
 });

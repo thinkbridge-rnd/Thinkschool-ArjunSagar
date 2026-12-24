@@ -9,62 +9,42 @@ import {
   computed,
   effect,
   inject,
-  signal,
   untracked,
   viewChild,
 } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
-import { Subject, catchError, filter, map, of, switchMap } from 'rxjs';
+import { filter, map } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
-import { ApiError } from '../http/api-error';
 import { initials } from './initials';
 import type { QuoteDetail } from './quote-detail'; // type only: a value import would end its lazy loading
 import { parseQuoteId } from './quote-id';
-import { QuoteListState } from './quote-list-state';
-import { Quote } from './quote.model';
-import { QuotesApiService } from './quotes-api.service';
+import { QuotesStore } from './quotes.store';
 
-export const PAGE_SIZE = 10;
-
-type Status = 'loading' | 'success' | 'error';
-type ViewState = 'loading' | 'error' | 'empty' | 'noMatches' | 'list';
-type LoadResult =
-  | { ok: true; page: number; quotes: Quote[] }
-  | { ok: false; page: number; message: string };
-
+/** The /quotes page: shows the list held by QuotesStore and coordinates it with the quote opened by the child route. */
 @Component({
   selector: 'app-quote-explorer',
   imports: [RouterLink, RouterOutlet],
+  providers: [QuotesStore], // one store per page visit: it ends, with its requests, when the page is left
   templateUrl: './quote-explorer.html',
   styleUrl: './quote-explorer.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class QuoteExplorer implements OnInit {
-  private readonly api = inject(QuotesApiService);
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
-  private readonly listState = inject(QuoteListState);
   protected readonly auth = inject(AuthService);
+  /** Owns everything about the list. This component keeps only what concerns the open quote, focus and the tab title. */
+  protected readonly store = inject(QuotesStore);
   /** The routed detail component, while one is active. */
   private detail: QuoteDetail | null = null;
   private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
 
-  protected readonly pageSize = PAGE_SIZE;
   protected readonly initials = initials;
 
-  // Source signals.
-  readonly quotes = signal<Quote[]>([]);
-  readonly searchTerm = this.listState.searchTerm;
-  /** The page whose quotes are currently held in `quotes`; committed only when a response succeeds. */
-  readonly page = signal(1);
-  /** The page most recently requested. After a failure this is the page Retry repeats. */
-  readonly targetPage = this.listState.targetPage;
-  readonly status = signal<Status>('loading');
-  readonly errorMessage = signal('');
   /** The `:id` of the open child route exactly as in the URL (it may be invalid), or null when none is open. */
   private readonly openParam = toSignal(
     this.router.events.pipe(
@@ -80,53 +60,7 @@ export class QuoteExplorer implements OnInit {
   /** Set by the panel's Close button and Escape: the next time the panel is gone, focus returns to its card. */
   private closeRequested = false;
 
-  // Derived state.
-  readonly filteredQuotes = computed(() => {
-    const term = this.searchTerm().trim().toLowerCase();
-    const all = this.quotes();
-    return term
-      ? all.filter((q) => q.author.toLowerCase().includes(term) || q.text.toLowerCase().includes(term))
-      : all;
-  });
-  readonly matchCount = computed(() => this.filteredQuotes().length);
-  readonly hasSearch = computed(() => this.searchTerm().trim().length > 0);
-  readonly canGoPrevious = computed(() => this.status() === 'success' && this.page() > 1);
-  /** No total count exists, so a full page is the only hint that another page may follow. */
-  readonly canGoNext = computed(() => this.status() === 'success' && this.quotes().length === PAGE_SIZE);
-  readonly view = computed<ViewState>(() => {
-    if (this.status() === 'loading') return 'loading';
-    if (this.status() === 'error') return 'error';
-    if (this.quotes().length === 0) return 'empty';
-    return this.matchCount() === 0 ? 'noMatches' : 'list';
-  });
-
-  private readonly requests = new Subject<number>();
-
   constructor() {
-    this.requests
-      .pipe(
-        // switchMap cancels the in-flight HTTP call when a newer request arrives; the catchError
-        // inside keeps this stream alive after a failure so Retry/Refresh keep working.
-        switchMap((page) =>
-          this.api.getPage(page, PAGE_SIZE).pipe(
-            map((quotes): LoadResult => ({ ok: true, page, quotes })),
-            catchError((e: unknown) => of<LoadResult>({ ok: false, page, message: describeError(e) })),
-          ),
-        ),
-        takeUntilDestroyed(),
-      )
-      .subscribe((result) => {
-        if (result.ok) {
-          this.quotes.set(result.quotes);
-          this.page.set(result.page);
-          this.errorMessage.set('');
-          this.status.set('success');
-        } else {
-          this.errorMessage.set(result.message);
-          this.status.set('error');
-        }
-      });
-
     let previousParam: string | null = null;
     effect(() => {
       const param = this.openParam();
@@ -140,20 +74,20 @@ export class QuoteExplorer implements OnInit {
     // pending or has failed, the screen shows the requested page, so the title uses targetPage(); a successful
     // result shows the committed page() and the matching count.
     effect(() => {
-      const status = this.status();
+      const status = this.store.status();
       if (status === 'loading') {
-        this.document.title = `Loading quotes · Page ${this.targetPage()} · Quotes Explorer`;
+        this.document.title = `Loading quotes · Page ${this.store.targetPage()} · Quotes Explorer`;
       } else if (status === 'error') {
-        this.document.title = `Quotes unavailable · Page ${this.targetPage()} · Quotes Explorer`;
+        this.document.title = `Quotes unavailable · Page ${this.store.targetPage()} · Quotes Explorer`;
       } else {
-        const count = this.matchCount();
-        this.document.title = `${count} ${count === 1 ? 'quote' : 'quotes'} · Page ${this.page()} · Quotes Explorer`;
+        const count = this.store.matchCount();
+        this.document.title = `${count} ${count === 1 ? 'quote' : 'quotes'} · Page ${this.store.page()} · Quotes Explorer`;
       }
     });
   }
 
   ngOnInit(): void {
-    this.load(this.targetPage()); // page 1, or the page the user left to sign in
+    this.store.load(); // page 1, or the page the user left to sign in
   }
 
   protected onDetailActivate(detail: unknown): void {
@@ -161,36 +95,30 @@ export class QuoteExplorer implements OnInit {
     this.detail.closed.subscribe(() => this.close()); // ends with the component
   }
 
+  /**
+   * When the page really changes, the panel closes (its request is cancelled) and a quote that is still being opened is
+   * abandoned. When the store ignores the action, nothing on screen changes, so neither happens.
+   */
   protected previous(): void {
-    if (!this.canGoPrevious()) return;
-    this.leaveDetail(); // the quotes on screen change, so the panel closes (its request is cancelled)
-    this.load(this.page() - 1);
+    if (this.store.previousPage()) this.leaveDetail();
   }
 
   protected next(): void {
-    if (!this.canGoNext()) return;
-    this.leaveDetail();
-    this.load(this.page() + 1);
-  }
-
-  /** Repeats the last requested page, keeping the search term. Used by the list's Retry. */
-  protected reload(): void {
-    this.load(this.targetPage());
+    if (this.store.nextPage()) this.leaveDetail();
   }
 
   /** The toolbar's Refresh: reloads the list and, if a quote is open, re-fetches that quote too. */
   protected refresh(): void {
-    this.reload();
+    this.store.load();
     if (this.detailOpen()) this.detail?.reload();
   }
 
   /**
-   * Called by the host after a quote was created: re-requests the page the list is on (or is loading). Search term,
-   * page number and the open detail panel are state this does not touch, so all three survive. The new quote may
-   * be on a later page, which is why the host also offers "View created quote".
+   * Called by the host after a quote was created. Search term, page number and the open detail panel all survive. The new
+   * quote may be on a later page, which is why the host also offers "View created quote".
    */
   reloadAfterCreate(): void {
-    this.load(this.targetPage());
+    this.store.load();
   }
 
   /** Opens a quote's detail panel by id (the panel fetches it itself, so it works for quotes not on this page). */
@@ -261,20 +189,6 @@ export class QuoteExplorer implements OnInit {
   }
 
   protected onSearch(event: Event): void {
-    this.searchTerm.set((event.target as HTMLInputElement).value);
+    this.store.search((event.target as HTMLInputElement).value);
   }
-
-  protected clearSearch(): void {
-    this.searchTerm.set('');
-  }
-
-  private load(page: number): void {
-    this.targetPage.set(page);
-    this.status.set('loading');
-    this.requests.next(page);
-  }
-}
-
-function describeError(e: unknown): string {
-  return e instanceof ApiError ? e.message : 'The Quotes API could not be reached.';
 }

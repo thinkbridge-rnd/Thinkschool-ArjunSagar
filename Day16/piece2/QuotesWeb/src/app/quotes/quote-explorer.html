@@ -31,11 +31,11 @@
         autocomplete="off"
         placeholder="Search by author or quote text"
         aria-describedby="quote-search-hint"
-        [value]="searchTerm()"
+        [value]="store.searchTerm()"
         (input)="onSearch($event)"
       />
-      @if (hasSearch()) {
-        <button type="button" class="icon-button clear" aria-label="Clear search" (click)="clearSearch()">
+      @if (store.hasSearch()) {
+        <button type="button" class="icon-button clear" aria-label="Clear search" (click)="store.clearSearch()">
           <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
             <path d="m5 5 10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
           </svg>
@@ -46,16 +46,16 @@
 
     <div class="toolbar">
       <p class="summary" role="status" aria-live="polite">
-        @if (view() === 'loading') {
+        @if (store.view() === 'loading') {
           Loading quotes…
-        } @else if (view() === 'error') {
+        } @else if (store.view() === 'error') {
           Quotes unavailable
-        } @else if (hasSearch()) {
-          <strong>{{ matchCount() }}</strong> of {{ quotes().length }} on this page match
+        } @else if (store.hasSearch()) {
+          <strong>{{ store.matchCount() }}</strong> of {{ store.quotes().length }} on this page match
         } @else {
-          <strong>{{ quotes().length }}</strong> {{ quotes().length === 1 ? 'quote' : 'quotes' }} on this page
+          <strong>{{ store.quotes().length }}</strong> {{ store.quotes().length === 1 ? 'quote' : 'quotes' }} on this page
         }
-        <span class="page-label">· Page {{ view() === 'error' || view() === 'loading' ? targetPage() : page() }}</span>
+        <span class="page-label">· Page {{ store.view() === 'error' || store.view() === 'loading' ? store.targetPage() : store.page() }}</span>
       </p>
       <button type="button" class="button" (click)="refresh()">
         <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
@@ -65,7 +65,7 @@
       </button>
     </div>
 
-    @switch (view()) {
+    @switch (store.view()) {
       @case ('loading') {
         <div class="list" role="status" aria-busy="true">
           <span class="visually-hidden">Loading quotes</span>
@@ -83,8 +83,8 @@
             <svg viewBox="0 0 20 20" width="20" height="20" focusable="false"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="M10 6.2v4.6M10 13.6v.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
           </span>
           <h2>Couldn’t load quotes</h2>
-          <p>{{ errorMessage() }}</p>
-          <button type="button" class="button primary" (click)="reload()">Retry</button>
+          <p>{{ store.errorMessage() }}</p>
+          <button type="button" class="button primary" (click)="store.load()">Retry</button>
         </div>
       }
       @case ('empty') {
@@ -92,13 +92,13 @@
           <span class="message-icon" aria-hidden="true">
             <svg viewBox="0 0 20 20" width="20" height="20" focusable="false"><path d="M4 5.5h12M4 10h12M4 14.5h7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
           </span>
-          @if (page() === 1) {
+          @if (store.page() === 1) {
             <h2>No quotes yet</h2>
             <p>The library is empty. Quotes added through the API will appear here.</p>
           } @else {
-            <h2>No quotes on page {{ page() }}</h2>
+            <h2>No quotes on page {{ store.page() }}</h2>
             <p>No quotes are available on this page. Return to an earlier page.</p>
-            <button type="button" class="button" (click)="previous()">Back to page {{ page() - 1 }}</button>
+            <button type="button" class="button" (click)="previous()">Back to page {{ store.page() - 1 }}</button>
           }
         </div>
       }
@@ -108,13 +108,13 @@
             <svg viewBox="0 0 20 20" width="20" height="20" focusable="false"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="m13.2 13.2 3.3 3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
           </span>
           <h2>No matches on this page</h2>
-          <p>None of the {{ quotes().length }} quotes loaded here match “{{ searchTerm().trim() }}”.</p>
-          <button type="button" class="button" (click)="clearSearch()">Clear search</button>
+          <p>None of the {{ store.quotes().length }} quotes loaded here match “{{ store.searchTerm().trim() }}”.</p>
+          <button type="button" class="button" (click)="store.clearSearch()">Clear search</button>
         </div>
       }
       @case ('list') {
         <ul class="list">
-          @for (quote of filteredQuotes(); track quote.id) {
+          @for (quote of store.filteredQuotes(); track quote.id) {
             <li class="card" [class.selected]="selectedId() === quote.id">
               <svg class="quote-mark" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
                 <path d="M10 7.5H6.8A1.8 1.8 0 0 0 5 9.3v3.4c0 1 .8 1.8 1.8 1.8H9c0 1.6-1 2.6-2.6 3l.5 1.5c2.8-.6 4.1-2.6 4.1-5.6V8.5a1 1 0 0 0-1-1Zm9 0h-3.2a1.8 1.8 0 0 0-1.8 1.8v3.4c0 1 .8 1.8 1.8 1.8H18c0 1.6-1 2.6-2.6 3l.5 1.5c2.8-.6 4.1-2.6 4.1-5.6V8.5a1 1 0 0 0-1-1Z" fill="currentColor" />
@@ -145,14 +145,14 @@
     }
 
     <nav class="pagination" aria-label="Pagination">
-      <button type="button" class="button" [disabled]="!canGoPrevious()" (click)="previous()">
+      <button type="button" class="button" [disabled]="!store.canGoPrevious()" (click)="previous()">
         <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true" focusable="false">
           <path d="M12.5 5l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
         Previous
       </button>
-      <span class="page-pill" aria-hidden="true">{{ view() === 'error' || view() === 'loading' ? targetPage() : page() }}</span>
-      <button type="button" class="button" [disabled]="!canGoNext()" (click)="next()">
+      <span class="page-pill" aria-hidden="true">{{ store.view() === 'error' || store.view() === 'loading' ? store.targetPage() : store.page() }}</span>
+      <button type="button" class="button" [disabled]="!store.canGoNext()" (click)="next()">
         Next
         <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true" focusable="false">
           <path d="M7.5 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />

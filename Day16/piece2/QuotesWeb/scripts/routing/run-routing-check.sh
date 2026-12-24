@@ -3,6 +3,7 @@
 # temp folder with throwaway credentials. Everything it starts is stopped and removed on exit; other processes are untouched.
 # Usage: npx ng build && scripts/routing/run-routing-check.sh [output-dir]    (API_PORT 5293, WEB_PORT 4300 by default)
 #        KEEP=1 scripts/routing/run-routing-check.sh   → no checks: seeds, prints a login and serves until Ctrl+C (manual use)
+#        CHECK=state scripts/routing/run-routing-check.sh [output-dir]   → scripts/state/state-check.mjs, starting from an EMPTY library
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"; api_dir="$(cd "$here/../../../QuotesApi" && pwd)"
 api_port="${API_PORT:-5293}"; web_port="${WEB_PORT:-4300}"
@@ -24,10 +25,10 @@ API_URL="http://localhost:$api_port" node "$here/serve-dist.mjs" "$web_port" >"$
 for _ in $(seq 60); do curl -sf -o /dev/null "http://localhost:$api_port/health" && break
   kill -0 "$api_pid" 2>/dev/null || { tail -20 "$work/api.log" >&2; exit 1; }; sleep 0.5; done
 export BASE_URL="http://localhost:$web_port"
-node "$here/seed.mjs"
+[[ "${CHECK:-routing}" == state ]] || node "$here/seed.mjs"
 if [[ "${KEEP:-}" == 1 ]]; then
   echo "Open $BASE_URL/quotes   email: $QUOTES_EMAIL   password: $QUOTES_PASSWORD   (temporary; Ctrl+C removes everything)"
   wait "$web_pid"
 else
-  node "$here/routing-check.mjs" "${1:-$work/out}"
+  node "$here/../${CHECK:-routing}/${CHECK:-routing}-check.mjs" "${1:-$work/out}"
 fi
