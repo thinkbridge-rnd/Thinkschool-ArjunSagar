@@ -10,7 +10,7 @@ const quote = (id: number, text = `Detail text ${id}`): Quote => ({ id, author: 
 function setup(id = 7) {
   TestBed.configureTestingModule({ providers: [provideApiHttp(), provideHttpClientTesting()] });
   const fixture = TestBed.createComponent(QuoteDetail);
-  fixture.componentRef.setInput('quoteId', id);
+  fixture.componentRef.setInput('id', String(id));
   const http = TestBed.inject(HttpTestingController);
   const el = fixture.nativeElement as HTMLElement;
   const cmp = fixture.componentInstance;
@@ -18,7 +18,7 @@ function setup(id = 7) {
   const status = () => el.querySelector('[role="status"]')?.textContent?.trim();
   const settle = () => fixture.whenStable();
   const setId = async (next: number) => {
-    fixture.componentRef.setInput('quoteId', next);
+    fixture.componentRef.setInput('id', String(next));
     await fixture.whenStable();
   };
   const retry = async () => {
@@ -196,7 +196,7 @@ describe('QuoteDetail — request lifecycle', () => {
     await settle();
     expect(text()).toContain('Detail text 7');
 
-    fixture.componentRef.setInput('quoteId', 8); // the stream has not seen 8 yet
+    fixture.componentRef.setInput('id', '8'); // the stream has not seen 8 yet
     expect(cmp.view()).toEqual({ id: 8, kind: 'loading' });
     await settle();
     expect(text()).not.toContain('Detail text 7');

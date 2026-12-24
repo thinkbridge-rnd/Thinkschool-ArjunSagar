@@ -39,6 +39,21 @@ body {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
+/*
+ * View Transitions between the list and a quote (started by the router, see app.config.ts). The panel is its own group
+ * (view-transition-name in quote-detail.css): it slides in when opened, out when closed, and cross-fades between quotes.
+ * These pseudo-elements are not matched by the `*` rule above, so reduced motion is handled here explicitly.
+ */
+@keyframes detail-in { from { opacity: 0; transform: translateX(24px); } }
+@keyframes detail-out { to { opacity: 0; transform: translateX(24px); } }
+::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 200ms; }
+::view-transition-new(quote-detail):only-child { animation: detail-in 200ms ease both; }
+::view-transition-old(quote-detail):only-child { animation: detail-out 200ms ease both; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*),
+  ::view-transition-old(quote-detail):only-child, ::view-transition-new(quote-detail):only-child { animation: none !important; }
+}
+
 /* Buttons. */
 .button {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 38px; padding: 0 14px; flex-shrink: 0;
@@ -47,6 +62,7 @@ body {
   box-shadow: var(--shadow-sm); transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
 }
 .button:hover:not(:disabled) { background: var(--surface); border-color: var(--border-strong); }
+a.button { text-decoration: none; }
 .button:active:not(:disabled) { transform: scale(0.97); }
 .button:disabled { color: #94a3b8; background: var(--surface); box-shadow: none; cursor: not-allowed; }
 .button.primary { color: #fff; background: var(--accent); border-color: var(--accent); }

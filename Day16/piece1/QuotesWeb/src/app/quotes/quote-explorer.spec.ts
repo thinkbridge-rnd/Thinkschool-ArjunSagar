@@ -2,7 +2,11 @@ import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@a
 import { TestBed } from '@angular/core/testing';
 import { Quote } from './quote.model';
 import { QuoteExplorer } from './quote-explorer';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { routes } from '../app.routes';
 import { provideApiHttp } from '../http/provide-api-http';
+import { signInForTest } from '../shared/sign-in-for-test';
 
 const url = (page: number) => `/api/quotes?page=${page}&size=10`;
 const makeQuotes = (count: number, start = 1): Quote[] =>
@@ -27,12 +31,17 @@ async function failEveryAttempt(fail: () => void, betweenAttempts: () => void = 
   }
 }
 
-function setup() {
-  TestBed.configureTestingModule({ providers: [provideApiHttp(), provideHttpClientTesting()] });
-  const fixture = TestBed.createComponent(QuoteExplorer);
+/** The explorer as the app shows it: routed at /quotes with the real routes, signed in (opening a quote needs that). */
+async function setup() {
+  TestBed.configureTestingModule({
+    providers: [provideApiHttp(), provideHttpClientTesting(), provideRouter(routes, withComponentInputBinding())],
+  });
   const http = TestBed.inject(HttpTestingController);
-  const el = fixture.nativeElement as HTMLElement;
-  const cmp = fixture.componentInstance;
+  signInForTest();
+  const harness = await RouterTestingHarness.create();
+  const cmp = await harness.navigateByUrl('/quotes', QuoteExplorer);
+  const fixture = harness.fixture;
+  const el = harness.routeNativeElement!;
   const text = () => el.textContent ?? '';
   const cards = () => el.querySelectorAll('li.card');
   const button = (label: string) =>
@@ -61,8 +70,8 @@ describe('QuoteExplorer — filteredQuotes computed', () => {
   const alan: Quote = { id: 2, author: 'Alan Turing', text: 'We can only see a short distance ahead.' };
   const grace: Quote = { id: 3, author: 'Grace Hopper', text: 'A ship in port is safe — as Ada knew.' };
 
-  it('recomputes when only the quotes signal changes', () => {
-    const { cmp } = setup();
+  it('recomputes when only the quotes signal changes', async () => {
+    const { cmp } = await setup();
     cmp.searchTerm.set('ada');
     cmp.quotes.set([ada, alan]);
     expect(cmp.filteredQuotes()).toEqual([ada]);
@@ -70,8 +79,8 @@ describe('QuoteExplorer — filteredQuotes computed', () => {
     expect(cmp.filteredQuotes()).toEqual([ada, grace]);
   });
 
-  it('recomputes when only the search-term signal changes', () => {
-    const { cmp } = setup();
+  it('recomputes when only the search-term signal changes', async () => {
+    const { cmp } = await setup();
     cmp.quotes.set([ada, alan, grace]); // quotes untouched from here on
     cmp.searchTerm.set('turing');
     expect(cmp.filteredQuotes()).toEqual([alan]);
@@ -81,8 +90,8 @@ describe('QuoteExplorer — filteredQuotes computed', () => {
     expect(cmp.filteredQuotes()).toEqual([ada, alan, grace]);
   });
 
-  it('matches author and text case-insensitively and trims the term', () => {
-    const { cmp } = setup();
+  it('matches author and text case-insensitively and trims the term', async () => {
+    const { cmp } = await setup();
     cmp.quotes.set([ada, alan, grace]);
     cmp.searchTerm.set('  ALAN TURING  ');
     expect(cmp.filteredQuotes()).toEqual([alan]); // by author
@@ -95,7 +104,7 @@ describe('QuoteExplorer — filteredQuotes computed', () => {
 
 describe('QuoteExplorer — requests and states', () => {
   it('requests GET /api/quotes?page=1&size=10 and shows loading, then the quotes', async () => {
-    const { http, fixture, el, cards, text } = setup();
+    const { http, fixture, el, cards, text } = await setup();
     await fixture.whenStable();
     const req = http.expectOne(url(1));
     expect(req.request.method).toBe('GET');
@@ -114,7 +123,7 @@ describe('QuoteExplorer — requests and states', () => {
   });
 
   it('shows the empty state for an empty API response, not the no-matches state', async () => {
-    const { http, text, cards, loadPage1 } = setup();
+    const { http, text, cards, loadPage1 } = await setup();
     await loadPage1([]);
     expect(text()).toContain('No quotes yet');
     expect(text()).not.toContain('No matches');
@@ -123,7 +132,7 @@ describe('QuoteExplorer — requests and states', () => {
   });
 
   it('shows a distinct no-matches state with a working clear-search action', async () => {
-    const { text, cards, click, type, loadPage1 } = setup();
+    const { text, cards, click, type, loadPage1 } = await setup();
     await loadPage1(makeQuotes(3));
     await type('zzz');
     expect(text()).toContain('No matches on this page');
@@ -133,7 +142,7 @@ describe('QuoteExplorer — requests and states', () => {
   });
 
   it('shows an error, then Retry repeats the failed request and recovers', async () => {
-    const { http, fixture, el, text, cards, click } = setup();
+    const { http, fixture, el, text, cards, click } = await setup();
     await fixture.whenStable();
     http.expectOne(url(1)).flush('boom', { status: 500, statusText: 'Server Error' });
     await fixture.whenStable();
@@ -148,7 +157,7 @@ describe('QuoteExplorer — requests and states', () => {
   });
 
   it('destroying the explorer while a retry is pending cancels the retry timer', async () => {
-    const { http, fixture } = setup();
+    const { http, fixture } = await setup();
     await fixture.whenStable();
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
     try {
@@ -162,7 +171,7 @@ describe('QuoteExplorer — requests and states', () => {
   });
 
   it('reports an unreachable API (network error) and still recovers', async () => {
-    const { http, fixture, text, cards, click } = setup();
+    const { http, fixture, text, cards, click } = await setup();
     await fixture.whenStable();
     await failEveryAttempt(() => http.expectOne(url(1)).error(new ProgressEvent('error')), () => {
       http.expectNone(url(1));
@@ -179,7 +188,7 @@ describe('QuoteExplorer — requests and states', () => {
 
 describe('QuoteExplorer — pagination', () => {
   it('moves Next and Previous with the right page params', async () => {
-    const { http, fixture, text, button, click, loadPage1 } = setup();
+    const { http, fixture, text, button, click, loadPage1 } = await setup();
     await loadPage1(makeQuotes(10));
     expect(button('Previous').disabled).toBe(true);
     expect(button('Next').disabled).toBe(false);
@@ -198,13 +207,13 @@ describe('QuoteExplorer — pagination', () => {
   });
 
   it('disables Next on a short page', async () => {
-    const { button, loadPage1 } = setup();
+    const { button, loadPage1 } = await setup();
     await loadPage1(makeQuotes(4));
     expect(button('Next').disabled).toBe(true);
   });
 
   it('handles an empty page after an exactly full last page, and can go back', async () => {
-    const { http, fixture, text, button, click, loadPage1 } = setup();
+    const { http, fixture, text, button, click, loadPage1 } = await setup();
     await loadPage1(makeQuotes(10));
     await click('Next');
     http.expectOne(url(2)).flush([]);
@@ -219,7 +228,7 @@ describe('QuoteExplorer — pagination', () => {
   });
 
   it('does not claim a last page: an empty page can be followed by another empty page, and Back keeps working', async () => {
-    const { http, fixture, text, button, click, loadPage1 } = setup();
+    const { http, fixture, text, button, click, loadPage1 } = await setup();
     await loadPage1(makeQuotes(10));
     await click('Next');
     http.expectOne(url(2)).flush(makeQuotes(10, 11));
@@ -246,7 +255,7 @@ describe('QuoteExplorer — pagination', () => {
   });
 
   it('keeps the committed page when a navigation fails, and Retry repeats the failed page', async () => {
-    const { http, fixture, cmp, text, click, loadPage1 } = setup();
+    const { http, fixture, cmp, text, click, loadPage1 } = await setup();
     await loadPage1(makeQuotes(10));
     await click('Next');
     await failEveryAttempt(() => http.expectOne(url(2)).flush('x', { status: 503, statusText: 'Unavailable' }));
@@ -264,7 +273,7 @@ describe('QuoteExplorer — pagination', () => {
 
 describe('QuoteExplorer — search, refresh, cancellation', () => {
   it('Refresh reloads the current page and keeps the search term', async () => {
-    const { http, fixture, el, cards, text, click, type, loadPage1 } = setup();
+    const { http, fixture, el, cards, text, click, type, loadPage1 } = await setup();
     await loadPage1(makeQuotes(10));
     await type('author 3');
     expect(cards().length).toBe(1);
@@ -278,7 +287,7 @@ describe('QuoteExplorer — search, refresh, cancellation', () => {
   });
 
   it('cancels a superseded request and shows only the latest response', async () => {
-    const { http, fixture, cards, text, click } = setup();
+    const { http, fixture, cards, text, click } = await setup();
     await fixture.whenStable();
     const first = http.expectOne(url(1));
 
@@ -294,7 +303,7 @@ describe('QuoteExplorer — search, refresh, cancellation', () => {
 
 describe('QuoteExplorer — matching count and document title (effect)', () => {
   it('keeps document.title in step with the matching count and page', async () => {
-    const { http, fixture, click, type, loadPage1 } = setup();
+    const { http, fixture, click, type, loadPage1 } = await setup();
     await loadPage1(makeQuotes(10));
     expect(document.title).toBe('10 quotes · Page 1 · Quotes Explorer');
 
@@ -308,7 +317,7 @@ describe('QuoteExplorer — matching count and document title (effect)', () => {
   });
 
   it('reports loading for the requested page while a navigation is pending', async () => {
-    const { http, fixture, click, loadPage1 } = setup();
+    const { http, fixture, click, loadPage1 } = await setup();
     await loadPage1(makeQuotes(10));
     expect(document.title).toBe('10 quotes · Page 1 · Quotes Explorer');
 
@@ -321,7 +330,7 @@ describe('QuoteExplorer — matching count and document title (effect)', () => {
   });
 
   it('reports unavailable for the failed target page, then recovers through Retry', async () => {
-    const { http, fixture, click, loadPage1 } = setup();
+    const { http, fixture, click, loadPage1 } = await setup();
     await loadPage1(makeQuotes(10));
     await click('Next');
     await failEveryAttempt(
@@ -341,7 +350,7 @@ describe('QuoteExplorer — matching count and document title (effect)', () => {
 
 describe('QuoteExplorer — zoneless rendering', () => {
   it('runs without zone.js and renders signal updates through the normal scheduler', async () => {
-    const { fixture, cmp, cards, loadPage1 } = setup();
+    const { fixture, cmp, cards, loadPage1 } = await setup();
     expect((globalThis as { Zone?: unknown }).Zone).toBeUndefined();
     await loadPage1(makeQuotes(5));
     expect(cards().length).toBe(5);
@@ -357,10 +366,10 @@ describe('QuoteExplorer — quote detail panel', () => {
   const detailUrl = (id: number) => `/api/quotes/${id}`;
   const fetched = (id: number, text = `Fetched detail ${id}`): Quote => ({ id, author: `Author ${id}`, text });
 
-  function setupDetail() {
-    const base = setup();
+  async function setupDetail() {
+    const base = await setup();
     const { fixture, el } = base;
-    const viewButton = (id: number) => el.querySelector<HTMLButtonElement>(`button[data-quote-id="${id}"]`)!;
+    const viewButton = (id: number) => el.querySelector<HTMLAnchorElement>(`a[data-quote-id="${id}"]`)!;
     const panel = () => el.querySelector('#quote-detail');
     const closeButton = () => el.querySelector<HTMLButtonElement>('button[aria-label="Close quote details"]')!;
     const heading = () => el.querySelector<HTMLElement>('#quote-detail-title');
@@ -375,7 +384,7 @@ describe('QuoteExplorer — quote detail panel', () => {
   }
 
   it('selecting a card fetches GET /api/quotes/{id} and shows that response (not the list object) in a named region', async () => {
-    const { http, fixture, el, cards, panel, viewButton, open, loadPage1 } = setupDetail();
+    const { http, fixture, el, cards, panel, viewButton, open, loadPage1 } = await setupDetail();
     await loadPage1(makeQuotes(10));
     await open(3);
     const req = http.expectOne(detailUrl(3));
@@ -396,7 +405,7 @@ describe('QuoteExplorer — quote detail panel', () => {
   });
 
   it('moves focus to the panel heading when a quote is selected, and does not refetch when it is selected again', async () => {
-    const { http, fixture, heading, viewButton, open, loadPage1 } = setupDetail();
+    const { http, fixture, heading, viewButton, open, loadPage1 } = await setupDetail();
     await loadPage1(makeQuotes(10));
     await open(3);
     http.expectOne(detailUrl(3)).flush(fetched(3));
@@ -410,7 +419,7 @@ describe('QuoteExplorer — quote detail panel', () => {
   });
 
   it('rapid A then B: the request for A is cancelled and only B is ever shown', async () => {
-    const { http, fixture, panel, open, loadPage1 } = setupDetail();
+    const { http, fixture, panel, open, loadPage1 } = await setupDetail();
     await loadPage1(makeQuotes(10));
     await open(1);
     const a = http.expectOne(detailUrl(1));
@@ -423,7 +432,7 @@ describe('QuoteExplorer — quote detail panel', () => {
   });
 
   it('Close cancels the pending request and returns focus to the card that opened the panel', async () => {
-    const { http, fixture, panel, viewButton, closeButton, open, loadPage1 } = setupDetail();
+    const { http, fixture, panel, viewButton, closeButton, open, loadPage1 } = await setupDetail();
     await loadPage1(makeQuotes(10));
     await open(2);
     const req = http.expectOne(detailUrl(2));
@@ -436,7 +445,7 @@ describe('QuoteExplorer — quote detail panel', () => {
   });
 
   it('search keeps the open panel; if the opening card is filtered out, closing falls back to the search box', async () => {
-    const { http, fixture, cards, panel, heading, search, open, pressEscape, type, loadPage1 } = setupDetail();
+    const { http, fixture, cards, panel, heading, search, open, pressEscape, type, loadPage1 } = await setupDetail();
     await loadPage1(makeQuotes(10));
     await open(2);
     http.expectOne(detailUrl(2)).flush(fetched(2));
@@ -453,7 +462,7 @@ describe('QuoteExplorer — quote detail panel', () => {
   });
 
   it('Escape only closes the panel when pressed inside it', async () => {
-    const { http, fixture, panel, search, open, pressEscape, loadPage1 } = setupDetail();
+    const { http, fixture, panel, search, open, pressEscape, loadPage1 } = await setupDetail();
     await loadPage1(makeQuotes(10));
     await open(2);
     http.expectOne(detailUrl(2)).flush(fetched(2));
@@ -465,7 +474,7 @@ describe('QuoteExplorer — quote detail panel', () => {
   });
 
   it('changing page closes the panel and cancels its pending request', async () => {
-    const { http, fixture, panel, open, click, loadPage1 } = setupDetail();
+    const { http, fixture, panel, open, click, loadPage1 } = await setupDetail();
     await loadPage1(makeQuotes(10));
     await open(2);
     const req = http.expectOne(detailUrl(2));
@@ -479,7 +488,7 @@ describe('QuoteExplorer — quote detail panel', () => {
   });
 
   it('Refresh reloads the list and re-fetches the open quote', async () => {
-    const { http, fixture, panel, open, click, loadPage1 } = setupDetail();
+    const { http, fixture, panel, open, click, loadPage1 } = await setupDetail();
     await loadPage1(makeQuotes(10));
     await open(2);
     http.expectOne(detailUrl(2)).flush(fetched(2, 'old text'));
@@ -496,7 +505,7 @@ describe('QuoteExplorer — quote detail panel', () => {
   });
 
   it('a quote deleted before Refresh shows "no longer available"; closing falls back to the search box', async () => {
-    const { http, fixture, el, cards, panel, search, open, click, closeButton, loadPage1 } = setupDetail();
+    const { http, fixture, el, cards, panel, search, open, click, closeButton, loadPage1 } = await setupDetail();
     await loadPage1(makeQuotes(10));
     await open(2);
     http.expectOne(detailUrl(2)).flush(fetched(2));
@@ -508,7 +517,7 @@ describe('QuoteExplorer — quote detail panel', () => {
     await fixture.whenStable();
     expect(panel()!.textContent).toContain('This quote is no longer available');
     expect(cards().length).toBe(9);
-    expect(el.querySelector('button[data-quote-id="2"]')).toBeNull();
+    expect(el.querySelector('a[data-quote-id="2"]')).toBeNull();
 
     closeButton().click();
     await fixture.whenStable();
@@ -523,9 +532,9 @@ describe('QuoteExplorer — list and detail interleaving', () => {
   const fetched = (id: number): Quote => ({ id, author: `Author ${id}`, text: `Fetched detail ${id}` });
 
   async function openOnPage1() {
-    const ctx = setup();
+    const ctx = await setup();
     await ctx.loadPage1(makeQuotes(10));
-    ctx.el.querySelector<HTMLButtonElement>('button[data-quote-id="2"]')!.click();
+    ctx.el.querySelector<HTMLAnchorElement>('a[data-quote-id="2"]')!.click();
     await ctx.fixture.whenStable();
     await ctx.fixture.whenStable();
     return ctx;
@@ -585,13 +594,13 @@ describe('QuoteExplorer — after a quote is created elsewhere', () => {
   const detailUrl = (id: number) => `/api/quotes/${id}`;
 
   it('reloadAfterCreate re-requests the current page and keeps the page number, search term and open detail', async () => {
-    const { http, fixture, cmp, el, click, type, loadPage1 } = setup();
+    const { http, fixture, cmp, el, click, type, loadPage1 } = await setup();
     await loadPage1(makeQuotes(10));
     await click('Next');
     http.expectOne(url(2)).flush(makeQuotes(10, 11));
     await fixture.whenStable();
     await type('Author 15');
-    el.querySelector<HTMLButtonElement>('button[data-quote-id="15"]')!.click();
+    el.querySelector<HTMLAnchorElement>('a[data-quote-id="15"]')!.click();
     await fixture.whenStable();
     await fixture.whenStable(); // the panel's request is issued one change-detection pass after it is created
     http.expectOne(detailUrl(15)).flush({ id: 15, author: 'Author 15', text: 'Text number 15' });
@@ -612,7 +621,7 @@ describe('QuoteExplorer — after a quote is created elsewhere', () => {
   });
 
   it('reloadAfterCreate shows the new quote when it lands on the current page', async () => {
-    const { http, fixture, cmp, cards, loadPage1 } = setup();
+    const { http, fixture, cmp, cards, loadPage1 } = await setup();
     await loadPage1(makeQuotes(2));
     expect(cards().length).toBe(2);
 
@@ -625,7 +634,7 @@ describe('QuoteExplorer — after a quote is created elsewhere', () => {
   });
 
   it('openQuote opens the detail panel for a quote that is not on the current page, fetching it by id', async () => {
-    const { http, fixture, cmp, el, loadPage1 } = setup();
+    const { http, fixture, cmp, el, loadPage1 } = await setup();
     await loadPage1(makeQuotes(10));
 
     cmp.openQuote(99);
@@ -643,27 +652,27 @@ describe('QuoteExplorer — presentation of long values', () => {
   const longText = 'b'.repeat(1000);
 
   it('keeps the complete 200-character author and 1000-character text in the DOM (CSS clamps; nothing is cut in code)', async () => {
-    const { el, loadPage1 } = setup();
+    const { el, loadPage1 } = await setup();
     await loadPage1([{ id: 1, author: longAuthor, text: longText }]);
 
     expect(el.querySelector('li.card blockquote')!.textContent).toBe(longText);
     expect(el.querySelector('li.card .author-name')!.textContent).toBe(longAuthor);
-    expect(el.querySelector('button[data-quote-id="1"]')!.getAttribute('aria-label')).toBe(`View details for quote 1 by ${longAuthor}`);
+    expect(el.querySelector('a[data-quote-id="1"]')!.getAttribute('aria-label')).toBe(`View details for quote 1 by ${longAuthor}`);
   });
 
   it('shows author initials in the avatar', async () => {
-    const { el, loadPage1 } = setup();
+    const { el, loadPage1 } = await setup();
     await loadPage1([{ id: 1, author: 'Donald Knuth', text: 'T' }, { id: 2, author: longAuthor, text: 'T' }]);
     const avatars = Array.from(el.querySelectorAll('li.card .avatar')).map((a) => a.textContent?.trim());
     expect(avatars).toEqual(['DK', 'A']);
   });
 
   it('shows the detail placeholder only while no quote is selected', async () => {
-    const { el, fixture, http, loadPage1 } = setup();
+    const { el, fixture, http, loadPage1 } = await setup();
     await loadPage1(makeQuotes(2));
     expect(el.querySelector('.detail-placeholder')?.textContent).toContain('View details');
 
-    el.querySelector<HTMLButtonElement>('button[data-quote-id="2"]')!.click();
+    el.querySelector<HTMLAnchorElement>('a[data-quote-id="2"]')!.click();
     await fixture.whenStable();
     await fixture.whenStable();
     http.expectOne('/api/quotes/2').flush({ id: 2, author: 'Author 2', text: 'Text number 2' });

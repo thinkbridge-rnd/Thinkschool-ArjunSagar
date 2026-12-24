@@ -38,6 +38,12 @@
         <p class="meta"><span class="id">Quote #{{ q.id }}</span></p>
       }
     }
+    @case ('invalid') {
+      <div class="message">
+        <p class="message-title">This is not a valid quote link</p>
+        <p>The address should end in a quote number, for example /quotes/12. Close this panel and choose a quote from the list.</p>
+      </div>
+    }
     @case ('notFound') {
       <div class="message">
         <p class="message-title">This quote is no longer available</p>

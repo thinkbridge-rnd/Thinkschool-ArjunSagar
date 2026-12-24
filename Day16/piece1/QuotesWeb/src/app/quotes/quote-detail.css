@@ -7,6 +7,9 @@
   background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-md);
   animation: fade-in 200ms ease both;
 }
+/* The router's View Transition (styles.css) animates this element; without support, .detail keeps its own fade-in. */
+:host { display: block; view-transition-name: quote-detail; }
+@supports (view-transition-name: none) { .detail { animation: none; } }
 @media (min-width: 1024px) { .detail { max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); } }
 .detail-head {
   display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 12px;

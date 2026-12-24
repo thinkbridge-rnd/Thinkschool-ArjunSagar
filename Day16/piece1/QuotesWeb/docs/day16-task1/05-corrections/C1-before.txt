@@ -1,0 +1,299 @@
+❯ Building...
+✔ Building...
+Initial chunk files    | Names               |  Raw size
+spec-app-app.routes.js | spec-app-app.routes | 140.30 kB | 
+chunk-R7YCCYDQ.js      | -                   |  19.02 kB | 
+styles.css             | styles              |   9.00 kB | 
+chunk-RSTWSNOR.js      | -                   |   4.75 kB | 
+chunk-NI2KKZ3C.js      | -                   |   2.82 kB | 
+chunk-XBYE3WUL.js      | -                   |   2.62 kB | 
+init-testbed.js        | init-testbed        |   1.21 kB | 
+vitest-mock-patch.js   | vitest-mock-patch   | 974 bytes | 
+
+                       | Initial total       | 180.70 kB
+
+Lazy chunk files       | Names               |  Raw size
+chunk-YOD4F5JL.js      | quote-detail        |  19.76 kB | 
+chunk-DPVIVXXH.js      | sign-in-page        |   4.90 kB | 
+
+Application bundle generation complete. [1.298 seconds] - 2026-12-24T03:46:40.437Z
+
+
+ RUN  v4.1.12 /Users/arjun/Thinkschool-ArjunSagar/Day16/piece1/QuotesWeb
+
+ ❯ |QuotesWeb| src/app/app.routes.spec.ts (48 tests | 5 failed) 2118ms
+     × navigating inside the app to /quotes/ is the list too 51ms
+     × signed out: a direct URL redirects too; signing in then opens that quote 35ms
+     × signing in through the header dialog while on /sign-in continues to the quote as well 19ms
+     × Back after signing in returns to the list, not to /sign-in; page and search survive the detour 58ms
+     × after a sign-in whose chunk is still loading: stays on /sign-in, which can be used again 159ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |QuotesWeb| src/app/app.routes.spec.ts > Routes > navigating inside the app to /quotes/ is the list too
+AssertionError: expected <app-quote-detail _nghost-a-c3387034158>…(1)</app-quote-detail> to be null
+
+- Expected:
+null
+
++ Received:
+<app-quote-detail
+  _nghost-a-c3387034158=""
+>
+  <section
+    _ngcontent-a-c3387034158=""
+    aria-busy="false"
+    aria-labelledby="quote-detail-title"
+    class="detail"
+    id="quote-detail"
+  >
+    <header
+      _ngcontent-a-c3387034158=""
+      class="detail-head"
+    >
+      <h2
+        _ngcontent-a-c3387034158=""
+        id="quote-detail-title"
+        tabindex="-1"
+      >
+        Quote details
+      </h2>
+      <button
+        _ngcontent-a-c3387034158=""
+        aria-label="Close quote details"
+        class="icon-button"
+        type="button"
+      >
+        <svg
+          _ngcontent-a-c3387034158=""
+          aria-hidden="true"
+          focusable="false"
+          height="16"
+          viewBox="0 0 20 20"
+          width="16"
+        >
+          <path
+            _ngcontent-a-c3387034158=""
+            d="m5 5 10 10M15 5 5 15"
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-width="1.6"
+          />
+        </svg>
+      </button>
+    </header>
+    <p
+      _ngcontent-a-c3387034158=""
+      aria-live="polite"
+      class="visually-hidden"
+      role="status"
+    >
+      This is not a valid quote link
+    </p>
+    <div
+      _ngcontent-a-c3387034158=""
+      aria-label="Quote content"
+      class="detail-body"
+      role="region"
+      tabindex="0"
+    >
+      <!--container-->
+      <!--container-->
+      <div
+        _ngcontent-a-c3387034158=""
+        class="message"
+      >
+        <p
+          _ngcontent-a-c3387034158=""
+          class="message-title"
+        >
+          This is not a valid quote link
+        </p>
+        <p
+          _ngcontent-a-c3387034158=""
+        >
+          The address should end in a quote number, for example /quotes/12. Close this panel and choose a quote from the list.
+        </p>
+      </div>
+      <!--container-->
+      <!--container-->
+      <!--container-->
+    </div>
+  </section>
+</app-quote-detail>
+
+ ❯ src/app/app.routes.spec.ts:105:21
+    103|     await answerList();
+    104|     await go('/quotes/');
+    105|     expect(panel()).toBeNull();
+       |                     ^
+    106|     expect(detailRequests()).toEqual([]);
+    107|     http.verify();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  |QuotesWeb| src/app/app.routes.spec.ts > authGuard > signed out: a direct URL redirects too; signing in then opens that quote
+AssertionError: expected '/sign-in?returnUrl=%2Fquotes%2F7' to be '/quotes/7' // Object.is equality
+
+Expected: "/quotes/7"
+Received: "/sign-in?returnUrl=%2Fquotes%2F7"
+
+ ❯ src/app/app.routes.spec.ts:141:24
+    139|
+    140|     await signInOnPage();
+    141|     expect(router.url).toBe('/quotes/7');
+       |                        ^
+    142|     http.expectOne(LIST).flush(makeQuotes(10));
+    143|     const [req, ...others] = detailRequests();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  |QuotesWeb| src/app/app.routes.spec.ts > authGuard > signing in through the header dialog while on /sign-in continues to the quote as well
+AssertionError: expected '/sign-in?returnUrl=%2Fquotes%2F7' to be '/quotes/7' // Object.is equality
+
+Expected: "/quotes/7"
+Received: "/sign-in?returnUrl=%2Fquotes%2F7"
+
+ ❯ src/app/app.routes.spec.ts:167:24
+    165|     signInForTest();
+    166|     await settle();
+    167|     expect(router.url).toBe('/quotes/7');
+       |                        ^
+    168|   });
+    169|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  |QuotesWeb| src/app/app.routes.spec.ts > authGuard > Back after signing in returns to the list, not to /sign-in; page and search survive the detour
+Error: Expected one matching request for criteria "Match URL: /api/quotes?page=2&size=10", found none.
+ ❯ HttpClientTestingBackend.expectOne ../k8-fastbuild-ST-fdfa778d11ba/bin/packages/common/http/testing/src/backend.ts:112:12
+ ❯ src/app/app.routes.spec.ts:181:10
+    179|     await signInOnPage();
+    180|
+    181|     http.expectOne('/api/quotes?page=2&size=10').flush(makeQuotes(10, …
+       |          ^
+    182|     await settle();
+    183|     expect(router.url).toBe('/quotes/15');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  |QuotesWeb| src/app/app.routes.spec.ts > The session ends > after a sign-in whose chunk is still loading: stays on /sign-in, which can be used again
+AssertionError: expected '/sign-in?returnUrl=%2Fquotes%2F7' to be '/quotes/7' // Object.is equality
+
+Expected: "/quotes/7"
+Received: "/sign-in?returnUrl=%2Fquotes%2F7"
+
+ ❯ src/app/app.routes.spec.ts:390:24
+    388|     expect(router.url).toBe('/sign-in?returnUrl=%2Fquotes%2F7');
+    389|     await signInOnPage();
+    390|     expect(router.url).toBe('/quotes/7');
+       |                        ^
+    391|   });
+    392|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 5 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+TypeError: Cannot read properties of undefined (reading 'paramMap')
+ ❯ _QuoteExplorer.readOpenParam src/app/quotes/quote-explorer.ts:218:35
+ ❯ _QuoteExplorer.<instance_members_initializer> src/app/quotes/quote-explorer.ts:74:26
+ ❯ new _QuoteExplorer src/app/quotes/quote-explorer.ts:105:3
+ ❯ NodeInjectorFactory.QuoteExplorer_Factory [as factory] src/app/app.routes.spec.ts:1461:12
+ ❯ getNodeInjectable node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:1044:38
+ ❯ instantiateAllDirectives node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:5255:23
+ ❯ createDirectivesInstances node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:5112:3
+ ❯ ComponentFactory.createComponentRef node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:8779:7
+ ❯ ComponentFactory.create node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:8758:21
+ ❯ R3ViewContainerRef.createComponent node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:9029:43
+
+This error originated in "src/app/app.routes.spec.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "signed out: a direct URL redirects too; signing in then opens that quote". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+TypeError: Cannot read properties of undefined (reading 'paramMap')
+ ❯ _QuoteExplorer.readOpenParam src/app/quotes/quote-explorer.ts:218:35
+ ❯ _QuoteExplorer.<instance_members_initializer> src/app/quotes/quote-explorer.ts:74:26
+ ❯ new _QuoteExplorer src/app/quotes/quote-explorer.ts:105:3
+ ❯ NodeInjectorFactory.QuoteExplorer_Factory [as factory] src/app/app.routes.spec.ts:1461:12
+ ❯ getNodeInjectable node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:1044:38
+ ❯ instantiateAllDirectives node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:5255:23
+ ❯ createDirectivesInstances node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:5112:3
+ ❯ ComponentFactory.createComponentRef node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:8779:7
+ ❯ ComponentFactory.create node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:8758:21
+ ❯ R3ViewContainerRef.createComponent node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:9029:43
+
+This error originated in "src/app/app.routes.spec.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "signing in through the header dialog while on /sign-in continues to the quote as well". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+TypeError: Cannot read properties of undefined (reading 'paramMap')
+ ❯ _QuoteExplorer.readOpenParam src/app/quotes/quote-explorer.ts:218:35
+ ❯ _QuoteExplorer.<instance_members_initializer> src/app/quotes/quote-explorer.ts:74:26
+ ❯ new _QuoteExplorer src/app/quotes/quote-explorer.ts:105:3
+ ❯ NodeInjectorFactory.QuoteExplorer_Factory [as factory] src/app/app.routes.spec.ts:1461:12
+ ❯ getNodeInjectable node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:1044:38
+ ❯ instantiateAllDirectives node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:5255:23
+ ❯ createDirectivesInstances node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:5112:3
+ ❯ ComponentFactory.createComponentRef node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:8779:7
+ ❯ ComponentFactory.create node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:8758:21
+ ❯ R3ViewContainerRef.createComponent node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:9029:43
+
+This error originated in "src/app/app.routes.spec.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "Back after signing in returns to the list, not to /sign-in; page and search survive the detour". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+TypeError: Cannot read properties of undefined (reading 'paramMap')
+ ❯ _QuoteExplorer.readOpenParam src/app/quotes/quote-explorer.ts:218:35
+ ❯ _QuoteExplorer.<instance_members_initializer> src/app/quotes/quote-explorer.ts:74:26
+ ❯ new _QuoteExplorer src/app/quotes/quote-explorer.ts:105:3
+ ❯ NodeInjectorFactory.QuoteExplorer_Factory [as factory] src/app/app.routes.spec.ts:1461:12
+ ❯ getNodeInjectable node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:1044:38
+ ❯ instantiateAllDirectives node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:5255:23
+ ❯ createDirectivesInstances node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:5112:3
+ ❯ ComponentFactory.createComponentRef node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:8779:7
+ ❯ ComponentFactory.create node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:8758:21
+ ❯ R3ViewContainerRef.createComponent node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:9029:43
+
+This error originated in "src/app/app.routes.spec.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "after a sign-in whose chunk is still loading: stays on /sign-in, which can be used again". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+TypeError: Cannot read properties of undefined (reading 'paramMap')
+ ❯ _QuoteExplorer.readOpenParam src/app/quotes/quote-explorer.ts:218:35
+ ❯ _QuoteExplorer.<instance_members_initializer> src/app/quotes/quote-explorer.ts:74:26
+ ❯ new _QuoteExplorer src/app/quotes/quote-explorer.ts:105:3
+ ❯ NodeInjectorFactory.QuoteExplorer_Factory [as factory] src/app/app.routes.spec.ts:1461:12
+ ❯ getNodeInjectable node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:1044:38
+ ❯ instantiateAllDirectives node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:5255:23
+ ❯ createDirectivesInstances node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:5112:3
+ ❯ ComponentFactory.createComponentRef node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:8779:7
+ ❯ ComponentFactory.create node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:8758:21
+ ❯ R3ViewContainerRef.createComponent node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:9029:43
+
+This error originated in "src/app/app.routes.spec.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "an unsaved draft survives being sent to /sign-in and back". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 43 passed (48)
+     Errors  5 errors
+   Start at  09:16:40
+   Duration  2.67s (transform 92ms, setup 107ms, import 170ms, tests 2.12s, environment 212ms)
+

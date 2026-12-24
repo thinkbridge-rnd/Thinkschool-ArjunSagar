@@ -1,14 +1,18 @@
-<div class="layout" [class.with-detail]="selectedId() !== null">
-  @let selected = selectedId();
-  <div class="detail-col" [class.is-empty]="selected === null">
-    @if (selected !== null) {
-      <app-quote-detail [quoteId]="selected" (closed)="close()" />
-    } @else {
+<div class="layout" [class.with-detail]="detailOpen()">
+  <div class="detail-col" [class.is-empty]="!detailOpen()">
+    <!--
+      Signing out removes the outlet, and with it the open quote, its request and its retry timer, in the same render as
+      the header. A navigation that finishes later has no outlet to open a quote in.
+    -->
+    @if (auth.isSignedIn()) {
+      <router-outlet (activate)="onDetailActivate($event)" />
+    }
+    @if (!detailOpen()) {
       <div class="detail-placeholder">
         <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">
           <path d="M10 7.5H6.8A1.8 1.8 0 0 0 5 9.3v3.4c0 1 .8 1.8 1.8 1.8H9c0 1.6-1 2.6-2.6 3l.5 1.5c2.8-.6 4.1-2.6 4.1-5.6V8.5a1 1 0 0 0-1-1Zm9 0h-3.2a1.8 1.8 0 0 0-1.8 1.8v3.4c0 1 .8 1.8 1.8 1.8H18c0 1.6-1 2.6-2.6 3l.5 1.5c2.8-.6 4.1-2.6 4.1-5.6V8.5a1 1 0 0 0-1-1Z" fill="currentColor" />
         </svg>
-        <p>Choose <strong>View details</strong> on any quote to read it in full here.</p>
+        <p>Choose <strong>View details</strong> on any quote to read it in full here.@if (!auth.isSignedIn()) { You’ll be asked to sign in first.}</p>
       </div>
     }
   </div>
@@ -119,20 +123,20 @@
               <div class="card-foot">
                 <span class="avatar" aria-hidden="true">{{ initials(quote.author) }}</span>
                 <p class="author"><span class="author-name">{{ quote.author }}</span><span class="id">#{{ quote.id }}</span></p>
-                <button
-                  type="button"
+                <a
                   class="button ghost view"
+                  [routerLink]="['/quotes', quote.id]"
                   [attr.data-quote-id]="quote.id"
                   [attr.aria-label]="'View details for quote ' + quote.id + ' by ' + quote.author"
                   [attr.aria-controls]="selectedId() === quote.id ? 'quote-detail' : null"
                   [attr.aria-expanded]="selectedId() === quote.id"
-                  (click)="select(quote.id)"
+                  (click)="focusIfOpen(quote.id)"
                 >
                   View details
                   <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true" focusable="false">
                     <path d="M7 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
                   </svg>
-                </button>
+                </a>
               </div>
             </li>
           }

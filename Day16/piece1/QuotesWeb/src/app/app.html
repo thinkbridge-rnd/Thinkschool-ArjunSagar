@@ -16,9 +16,16 @@
 </header>
 
 <main class="container">
+  @if (navigationFailed(); as url) {
+    <div class="form-error" role="alert">
+      This page could not be opened. Check your connection and try again.
+      <button type="button" class="button" (click)="retryNavigation(url)">Try again</button>
+    </div>
+  }
+  @if (explorer()) {
   <div class="page-head">
     <div class="page-title">
-      <h2>Explore quotes</h2>
+      <h2 #pageTitle tabindex="-1">Explore quotes</h2>
       <p>Browse the library ten at a time and open any quote to read it in full.</p>
     </div>
     <button type="button" class="button primary add-button" #addButton aria-haspopup="dialog" (click)="openCreate()">
@@ -28,13 +35,14 @@
       Add quote
     </button>
   </div>
+  }
 
-  <app-quote-explorer />
+  <router-outlet (activate)="onPageActivate($event)" (deactivate)="onPageDeactivate()" />
 </main>
 
 <dialog #createDialog class="modal" aria-labelledby="create-heading" (close)="onCreateClosed()">
   <app-quote-create
-    (created)="explorer().reloadAfterCreate()"
+    (created)="explorer()?.reloadAfterCreate()"
     (viewQuote)="onViewCreated($event)"
     (closeRequested)="closeCreate()"
   />

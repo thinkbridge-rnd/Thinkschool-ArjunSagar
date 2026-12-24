@@ -1,13 +1,18 @@
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
 import { App } from './app';
+import { routes } from './app.routes';
 import { installDialogShim } from './shared/dialog-shim';
 import { provideApiHttp } from './http/provide-api-http';
 
 function setup() {
   installDialogShim();
-  TestBed.configureTestingModule({ providers: [provideApiHttp(), provideHttpClientTesting()] });
+  TestBed.configureTestingModule({
+    providers: [provideApiHttp(), provideHttpClientTesting(), provideRouter(routes, withComponentInputBinding())],
+  });
   const fixture = TestBed.createComponent(App);
+  TestBed.inject(Router).initialNavigation(); // what bootstrapping does
   const http = TestBed.inject(HttpTestingController);
   const el = fixture.nativeElement as HTMLElement;
   const button = (label: string) =>

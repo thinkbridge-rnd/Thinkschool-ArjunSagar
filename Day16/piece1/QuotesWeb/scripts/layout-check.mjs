@@ -7,6 +7,9 @@
  * dependencies), measures the rendered page and fails (exit 1) on any violation. It also sends real key events to
  * check focus movement for the dialogs and the detail panel.
  *
+ * Opening a quote needs a session (Day 16): each width is first redirected to /sign-in, measured there, and signs in.
+ * Without --fixtures, set QUOTES_EMAIL and QUOTES_PASSWORD to an account of the running API.
+ *
  * Usage (with `ng serve` running; in default mode also the API behind its proxy):
  *   node scripts/layout-check.mjs                 # real data from the running API (expects a quote with a 200-char unbroken author)
  *   node scripts/layout-check.mjs --fixtures      # deterministic: /api is answered by the script with extreme fixtures
@@ -120,6 +123,16 @@ const press = async (key, shift = false) => {
   });
   await send('Input.dispatchKeyEvent', { type: 'keyUp', ...base });
   await sleep(150);
+};
+const EMAIL = FIXTURES ? 'reader@example.test' : process.env.QUOTES_EMAIL;
+const PASSWORD = FIXTURES ? 'x' : process.env.QUOTES_PASSWORD;
+if (!EMAIL || !PASSWORD) throw new Error('Set QUOTES_EMAIL and QUOTES_PASSWORD, or use --fixtures.');
+/** Fills in the sign-in form whose ids start with `prefix` and submits it with Enter from the email field. */
+const signIn = async (prefix, email, password) => {
+  await evaluate(
+    `(() => { const set = (id, v) => { const i = document.getElementById(id); i.value = v; i.dispatchEvent(new Event('input')); }; set('${prefix}-email', ${JSON.stringify(email)}); set('${prefix}-password', ${JSON.stringify(password)}); document.getElementById('${prefix}-email').focus(); })()`,
+  );
+  await press('Enter');
 };
 const shot = async (name) => {
   const { data } = await send('Page.captureScreenshot', {
@@ -277,8 +290,18 @@ try {
       await axeScan(`${w}px list`);
 
       // 2. Extreme quote opened with the keyboard (focus its button, Enter); focus must land on the panel heading.
-      await evaluate(`document.querySelector('button[data-quote-id="${extreme.id}"]').focus()`);
+      await evaluate(`document.querySelector('a[data-quote-id="${extreme.id}"]').focus()`);
       await press('Enter');
+      await waitFor(`document.activeElement?.id === 'page-signin-email'`);
+      await sleep(300);
+      r.signInPage = await evaluate(PROBE);
+      check(
+        r.signInPage.docScrollWidth <= r.signInPage.vw && r.signInPage.offenders.length === 0,
+        `${w}px sign-in page: overflows (${r.signInPage.offenders.join(', ')})`,
+      );
+      await shot(`${w}-2-signin-page`);
+      await axeScan(`${w}px sign-in page`);
+      await signIn('page-signin', EMAIL, PASSWORD);
       await waitFor(
         `(document.querySelector('.detail-body blockquote')?.textContent.length ?? 0) >= 1000`,
       );
@@ -329,7 +352,7 @@ try {
       const normal =
         r.list.cards.find((c) => c.id !== extreme.id && c.textChars > 80) ??
         r.list.cards.find((c) => c.id !== extreme.id);
-      await evaluate(`document.querySelector('button[data-quote-id="${normal.id}"]').click()`);
+      await evaluate(`document.querySelector('a[data-quote-id="${normal.id}"]').click()`);
       await waitFor(`!!document.querySelector('.detail-body blockquote')`);
       await sleep(300);
       r.detailNormal = await evaluate(PROBE);
@@ -337,6 +360,12 @@ try {
       await shot(`${w}-3-detail-normal`);
       await evaluate(`document.querySelector('button[aria-label="Close quote details"]').click()`);
       await sleep(200);
+
+      // Sections 5 and 6 are about the signed-out dialogs.
+      await evaluate(
+        `[...document.querySelectorAll('app-auth-control button')].find((b) => b.textContent.trim() === 'Sign out').click()`,
+      );
+      await sleep(100);
 
       // 5. Add quote dialog via keyboard: Enter opens it modally with focus inside; Tab never leaves it; Escape closes and restores focus.
       await evaluate(`document.querySelector('.add-button').focus()`);
@@ -395,10 +424,7 @@ try {
       await shot(`${w}-5-signin-dialog`);
       await axeScan(`${w}px sign-in dialog`);
       if (FIXTURES) {
-        await evaluate(
-          `(() => { const set = (id, v) => { const i = document.getElementById(id); i.value = v; i.dispatchEvent(new Event('input')); }; set('header-signin-email', ${JSON.stringify(LONG_EMAIL)}); set('header-signin-password', 'x'); })()`,
-        );
-        await press('Enter'); // submits the form from the password field
+        await signIn('header-signin', LONG_EMAIL, 'x');
         await waitFor(
           `!document.querySelector('dialog[open]') && !!document.querySelector('.account')`,
         );
