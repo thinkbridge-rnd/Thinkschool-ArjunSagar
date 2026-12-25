@@ -1,0 +1,11 @@
+ok   list loads through the gateway under the CSP 10
+ok   deep link: guarded detail asks for sign-in /sign-in?returnUrl=%2Fquotes%2F3
+ok   sign-in works and returns to the detail /quotes/3
+ok   sign-in never leaves in the URL or storage 
+ok   Add quote opens 
+ok   quote is created [["GW/api/quotes",204],["GW/api/quotes",201],["GW/api/quotes?page=1&size=10",200]]
+ok   user token is sent only with POST /api/quotes 
+ok   gateway failure (502) shows the error state with Retry Couldn’t load quotesThe Quotes API responded with an error (HTTP 502).Retry
+ok   Retry recovers 
+ok   no CSP, CORS or script errors 
+ALL PASSED

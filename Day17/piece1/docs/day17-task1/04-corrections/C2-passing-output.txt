@@ -1,0 +1,9 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  QuotesApi -> /Users/arjun/Thinkschool-ArjunSagar/Day17/piece1/QuotesApi/bin/Debug/net10.0/QuotesApi.dll
+  QuotesGateway -> /Users/arjun/Thinkschool-ArjunSagar/Day17/piece1/QuotesGateway/bin/Debug/net10.0/QuotesGateway.dll
+  QuotesGateway.Tests -> /Users/arjun/Thinkschool-ArjunSagar/Day17/piece1/QuotesGateway/QuotesGateway.Tests/bin/Debug/net10.0/QuotesGateway.Tests.dll
+Test run for /Users/arjun/Thinkschool-ArjunSagar/Day17/piece1/QuotesGateway/QuotesGateway.Tests/bin/Debug/net10.0/QuotesGateway.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    24, Skipped:     0, Total:    24, Duration: 2 s - QuotesGateway.Tests.dll (net10.0)

@@ -1,0 +1,100 @@
+name: Day 17 Static Web App
+
+# Separate from ci.yml, whose jobs are the required checks. Job names here must not repeat theirs.
+on:
+  push:
+    branches: [main]
+    paths: ['Day17/piece1/**', '.github/workflows/day17-swa.yml']
+  pull_request:
+    branches: [main]
+    paths: ['Day17/piece1/**', '.github/workflows/day17-swa.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  day17-web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Day17/piece1/QuotesWeb
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: Day17/piece1/QuotesWeb/package-lock.json
+      - run: npm ci
+      - run: npx ng test --watch=false
+      - run: npx ng build
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: quotesweb
+          path: Day17/piece1/QuotesWeb/dist/QuotesWeb/browser
+          if-no-files-found: error
+
+  day17-services:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Day17/piece1
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet test QuotesGateway/QuotesGateway.Tests/QuotesGateway.Tests.csproj -c Release
+      - run: dotnet test QuotesApi/Quotes.Tests.Unit/Quotes.Tests.Unit.csproj -c Release
+      - run: dotnet test QuotesApi/Quotes.Tests.Integration/Quotes.Tests.Integration.csproj -c Release
+
+  # Publishes the files built and tested above. The API and the gateway are deployed by hand (infra/DEPLOY.md).
+  day17-deploy:
+    needs: [day17-web, day17-services]
+    # Off until infra/DEPLOY.md is complete: its last step sets this variable. Unset means this job is skipped.
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DAY17_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    concurrency: day17-swa
+    permissions:
+      contents: read
+      id-token: write # OIDC sign-in to Azure; no credential is stored in GitHub
+    steps:
+      # Public identifiers, kept as repository variables (not secrets).
+      - uses: azure/login@514eba5804f0f7e4d1ff10eb33856fe14bc5f3f2 # v2
+        with:
+          client-id: ${{ vars.DAY17_AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.DAY17_AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.DAY17_AZURE_SUBSCRIPTION_ID }}
+
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: quotesweb
+          path: site
+
+      # Checks the gateway this very build calls: reachable, reads the API, and allows this site's origin.
+      - name: Check that the gateway is ready
+        run: |
+          set -euo pipefail
+          gateway="$(grep -oE 'https://quotes-gateway[^ ;\"]+' site/staticwebapp.config.json)"
+          origin="https://$(az staticwebapp show --name swa-quotesweb --resource-group thinkschool-rg --query defaultHostname --output tsv)"
+          curl --fail --silent --show-error --max-time 120 --retry 2 --header "Origin: $origin" --dump-header headers.txt --output /dev/null "$gateway/api/quotes?page=1&size=1"
+          tr -d '\r' < headers.txt | grep -ixF "access-control-allow-origin: $origin"
+
+      # The deploy action only accepts the site's deployment token. It is read for this run, masked, and never stored.
+      - name: Read the deployment token
+        id: swa
+        run: |
+          set -euo pipefail
+          token="$(az staticwebapp secrets list --name swa-quotesweb --resource-group thinkschool-rg --query properties.apiKey --output tsv)"
+          test -n "$token"
+          echo "::add-mask::$token"
+          echo "token=$token" >> "$GITHUB_OUTPUT"
+
+      - uses: Azure/static-web-apps-deploy@4d27395796ac319302594769cfe812bd207490b1 # v1
+        with:
+          action: upload
+          azure_static_web_apps_api_token: ${{ steps.swa.outputs.token }}
+          app_location: site
+          skip_app_build: true
+          skip_api_build: true

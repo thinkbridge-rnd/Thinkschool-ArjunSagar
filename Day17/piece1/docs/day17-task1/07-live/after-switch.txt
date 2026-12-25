@@ -1,0 +1,32 @@
+--- direct, without a valid credential
+ok   200 GET /health                                  health stays open
+ok   401 GET /api/quotes                              no token
+ok   401 GET /api/collections/1                       no token
+ok   401 GET /api/quotes                              invalid user token
+ok   401 GET /api/quotes                              forged gateway token
+ok   401 POST /api/auth/login                         wrong password
+--- direct, signed in
+ok   200 POST /api/auth/login                         sign in
+ok   401 GET /api/quotes                              valid user token cannot rescue a forged gateway token
+ok   200 GET /api/quotes?page=1&size=10               list
+ok   400 GET /api/quotes?size=101                     invalid page size
+ok   201 POST /api/quotes                             create
+ok   200 GET /api/quotes/13                           read
+ok   201 POST /api/collections                        create collection
+ok   200 POST /api/collections/1/items                add item
+ok   200 GET /api/collections/1/details               collection details
+ok   204 DELETE /api/collections/1/items/13           remove item
+ok   204 DELETE /api/quotes/13                        delete own quote
+ok   404 GET /api/quotes/13                           deleted quote is gone
+ok   200 POST /api/auth/refresh                       refresh
+ok   204 POST /api/auth/logout                        sign out
+ok   401 POST /api/auth/refresh                       refresh after sign-out
+--- through the gateway (Managed Identity)
+ok   200 GET /api/quotes?page=2&size=10               public list, page 2
+ok   200 GET /api/quotes/3                            detail
+ok   401 POST /api/quotes                             create without a user
+ok   200 POST /api/auth/login                         sign in
+ok   400 POST /api/quotes                             validation errors
+ok   405 DELETE /api/quotes/1                         not forwarded: delete
+ok   404 GET /api/collections/1                       not forwarded: collections
+ALL PASSED

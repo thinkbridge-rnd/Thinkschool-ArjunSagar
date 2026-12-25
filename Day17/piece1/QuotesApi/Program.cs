@@ -19,6 +19,7 @@ builder.Host.UseSerilog((context, services, logger) => logger
     .ForwardToOpenTelemetry(services), preserveStaticLogger: true);
 
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddGatewayAuth(builder.Configuration);
 builder.Services.AddHealthChecks();
 builder.Services.AddQuotesTracing(builder.Configuration);
 // After tracing, so the SQL-stripping processor runs before the Azure exporter. Off unless Azure:Enabled (Key Vault + Application Insights).
@@ -55,6 +56,7 @@ app.UseSerilogRequestLogging(options => options.Logger = app.Services.GetRequire
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.UseGatewayAuth(); // which workload is calling; before, and independent of, which user is signed in
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -69,6 +71,7 @@ else
 {
     await app.ApplyMigrationsAsync();
     await app.SeedDevUserAsync();
+    await app.SeedDemoDataAsync();
 
     app.MapHealthChecks("/health");
     app.MapAuthEndpoints();

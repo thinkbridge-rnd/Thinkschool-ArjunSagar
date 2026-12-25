@@ -1,0 +1,32 @@
+using System.Security.Claims; using System.Security.Cryptography; using System.Security.Cryptography.X509Certificates; using System.Text.Json;
+using Microsoft.AspNetCore.Authentication.JwtBearer; using Microsoft.AspNetCore.Builder; using Microsoft.AspNetCore.Hosting; using Microsoft.AspNetCore.Http; using Microsoft.AspNetCore.Mvc.Testing; using Microsoft.AspNetCore.TestHost; using Microsoft.Extensions.DependencyInjection;
+using Microsoft.IdentityModel.JsonWebTokens; using Microsoft.IdentityModel.Protocols.OpenIdConnect; using Microsoft.IdentityModel.Tokens;
+using QuotesApi.Data; using QuotesApi.Extensions; using QuotesGateway.Tests;
+static class Harness {
+  static async Task Main(string[] a) {
+    var dist = a[0]; const string tenant = "11111111-2222-3333-4444-555555555555", oid = "bbbbbbbb-0000-0000-0000-000000000002";
+    var rsa = RSA.Create(2048);
+    var db = Path.Combine(Path.GetTempPath(), $"h-{Guid.NewGuid():N}.db");
+    var api = new WebApplicationFactory<QuotesDbContext>().WithWebHostBuilder(b => { b.UseEnvironment("Production");
+      b.UseSetting("ConnectionStrings:DefaultConnection", $"Data Source={db}"); b.UseSetting("Jwt:SigningKey", Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)));
+      b.UseSetting("Gateway:TenantId", tenant); b.UseSetting("Gateway:Audience", GatewayFactory.Audience); b.UseSetting("Gateway:PrincipalId", oid);
+      b.UseSetting("Demo:Email", "demo@example.com"); b.UseSetting("Demo:PasswordHash", BCrypt.Net.BCrypt.HashPassword(a[1], 11));
+      b.ConfigureTestServices(s => s.Configure<JwtBearerOptions>(GatewayAuthExtensions.Scheme, o => { o.Configuration = new OpenIdConnectConfiguration(); o.Configuration.SigningKeys.Add(new RsaSecurityKey(rsa)); })); });
+    string Token() => new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor { Issuer = $"https://login.microsoftonline.com/{tenant}/v2.0", Audience = GatewayFactory.Audience, Expires = DateTime.UtcNow.AddMinutes(30), Subject = new ClaimsIdentity([new Claim("oid", oid)]), SigningCredentials = new SigningCredentials(new RsaSecurityKey(rsa), SecurityAlgorithms.RsaSha256) });
+    using var key = RSA.Create(2048); var req = new CertificateRequest("CN=harness", key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+    var cert = X509CertificateLoader.LoadPkcs12(req.CreateSelfSigned(DateTimeOffset.Now.AddDays(-1), DateTimeOffset.Now.AddDays(1)).Export(X509ContentType.Pfx), null);
+    var gw = new GatewayFactory(api.Server.CreateHandler(), new FakeCredential(Token));
+    gw.UseKestrel(k => k.ListenLocalhost(7443, o => o.UseHttps(cert))); gw.StartServer();
+    // the site: same rules as staticwebapp.config.json (headers read from the built file)
+    var cfg = JsonDocument.Parse(File.ReadAllText(Path.Combine(dist, "staticwebapp.config.json"))).RootElement;
+    var wb = WebApplication.CreateSlimBuilder(); wb.WebHost.UseKestrelHttpsConfiguration().ConfigureKestrel(k => k.ListenLocalhost(7444, o => o.UseHttps(cert))); wb.Services.AddResponseCompression(o => o.EnableForHttps = true);
+    var web = wb.Build(); web.UseResponseCompression();
+    web.Run(async c => { var p = c.Request.Path.Value!; var f = Path.GetFullPath(Path.Combine(dist, p.TrimStart('/'))); var ok = f.StartsWith(dist) && File.Exists(f);
+      foreach (var h in cfg.GetProperty("globalHeaders").EnumerateObject()) c.Response.Headers[h.Name] = h.Value.GetString();
+      if (!ok && Path.HasExtension(p)) { c.Response.StatusCode = 404; return; }
+      if (!ok) f = Path.Combine(dist, "index.html"); var e = Path.GetExtension(f);
+      if (e is ".js" or ".css") c.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
+      c.Response.ContentType = e switch { ".js" => "text/javascript", ".css" => "text/css", ".html" => "text/html", ".txt" => "text/plain", _ => "image/x-icon" };
+      await c.Response.SendFileAsync(f); });
+    Console.WriteLine("ready"); await web.RunAsync();
+  } }
