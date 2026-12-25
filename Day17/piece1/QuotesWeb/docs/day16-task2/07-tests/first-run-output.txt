@@ -1,0 +1,99 @@
+❯ Building...
+✔ Building...
+Initial chunk files                   | Names                              |  Raw size
+chunk-BVHKHP5N.js                     | -                                  |  52.06 kB | 
+spec-app-quotes-quote-create.js       | spec-app-quotes-quote-create       |  32.14 kB | 
+chunk-4SDHEPIE.js                     | -                                  |  30.07 kB | 
+spec-app-app.routes.js                | spec-app-app.routes                |  29.38 kB | 
+spec-app-quotes-quote-explorer.js     | spec-app-quotes-quote-explorer     |  28.14 kB | 
+chunk-ANJOYDFM.js                     | -                                  |  19.84 kB | 
+chunk-Y65REO6P.js                     | -                                  |  17.05 kB | 
+chunk-2OASEU56.js                     | -                                  |  14.36 kB | 
+chunk-UPTQQ5J3.js                     | -                                  |  13.70 kB | 
+spec-app-quotes-quotes.store.js       | spec-app-quotes-quotes.store       |  11.07 kB | 
+spec-app-quotes-quote-detail.js       | spec-app-quotes-quote-detail       |  10.45 kB | 
+styles.css                            | styles                             |   9.00 kB | 
+spec-app-app.js                       | spec-app-app                       |   7.90 kB | 
+spec-app-http-auth.interceptor.js     | spec-app-http-auth.interceptor     |   7.47 kB | 
+chunk-UCESHFQ2.js                     | -                                  |   7.22 kB | 
+spec-app-http-retry.interceptor.js    | spec-app-http-retry.interceptor    |   6.33 kB | 
+spec-app-http-api-error.js            | spec-app-http-api-error            |   5.95 kB | 
+spec-app-auth-auth-control.js         | spec-app-auth-auth-control         |   5.89 kB | 
+spec-app-quotes-quote-validation.js   | spec-app-quotes-quote-validation   |   5.44 kB | 
+chunk-RSTWSNOR.js                     | -                                  |   4.75 kB | 
+spec-app-contract-change.js           | spec-app-contract-change           |   3.83 kB | 
+spec-app-auth-auth.service.js         | spec-app-auth-auth.service         |   3.81 kB | 
+chunk-KAO4TYEA.js                     | -                                  |   3.60 kB | 
+spec-app-quotes-quotes-api.service.js | spec-app-quotes-quotes-api.service |   3.53 kB | 
+chunk-NI2KKZ3C.js                     | -                                  |   2.82 kB | 
+spec-app-auth-return-url.js           | spec-app-auth-return-url           |   2.66 kB | 
+chunk-VRXKMZNF.js                     | -                                  |   2.14 kB | 
+chunk-6BFFJY5M.js                     | -                                  |   2.02 kB | 
+chunk-6JDXSCBK.js                     | -                                  |   1.59 kB | 
+init-testbed.js                       | init-testbed                       |   1.21 kB | 
+chunk-EH65M7CK.js                     | -                                  |   1.13 kB | 
+vitest-mock-patch.js                  | vitest-mock-patch                  | 974 bytes | 
+spec-app-quotes-quote-id.js           | spec-app-quotes-quote-id           | 898 bytes | 
+chunk-7HSZDOWB.js                     | -                                  | 653 bytes | 
+spec-app-quotes-initials.js           | spec-app-quotes-initials           | 487 bytes | 
+chunk-FLIHPV6P.js                     | -                                  | 396 bytes | 
+chunk-BPTEJKBB.js                     | -                                  | 325 bytes | 
+
+                                      | Initial total                      | 350.27 kB
+
+Lazy chunk files                      | Names                              |  Raw size
+chunk-AKIYWMOL.js                     | sign-in-page                       |   5.00 kB | 
+chunk-MILP7NL6.js                     | quote-detail                       | 272 bytes | 
+
+Application bundle generation complete. [1.559 seconds] - 2026-12-24T05:43:19.002Z
+
+
+ RUN  v4.1.12 Day16/piece2/QuotesWeb
+
+ ❯ |QuotesWeb| src/app/quotes/quotes.store.spec.ts (19 tests | 1 failed) 62ms
+     × does not compile when a consumer changes quotes in place (compile-time only: readonly types are not frozen objects) 7ms
+ ❯ |QuotesWeb| src/app/http/retry.interceptor.spec.ts (38 tests | 1 failed) 122ms
+     × retries a transient GET failure after 500 ms, then 1000 ms, and delivers the eventual success 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |QuotesWeb| src/app/http/retry.interceptor.spec.ts > retryInterceptor > retries a transient GET failure after 500 ms, then 1000 ms, and delivers the eventual success
+Error: Cannot configure the test module when the test module has already been instantiated. Make sure you are not using `inject` before `TestBed.configureTestingModule`.
+ ❯ TestBedImpl.assertNotInstantiated ../k8-fastbuild-ST-fdfa778d11ba/bin/packages/core/testing/src/test_bed.ts:736:12
+ ❯ assertNotInstantiated ../k8-fastbuild-ST-fdfa778d11ba/bin/packages/core/testing/src/test_bed.ts:562:9
+ ❯ configureTestingModule ../k8-fastbuild-ST-fdfa778d11ba/bin/packages/core/testing/src/test_bed.ts:319:32
+ ❯ setup src/app/http/retry.interceptor.spec.ts:12:11
+     10|
+     11| function setup() {
+     12|   TestBed.configureTestingModule({ providers: [provideApiHttp(), provi…
+       |           ^
+     13|   const http = TestBed.inject(HttpTestingController);
+     14|   const client = TestBed.inject(HttpClient);
+ ❯ src/app/http/retry.interceptor.spec.ts:36:54
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |QuotesWeb| src/app/quotes/quotes.store.spec.ts > QuotesStore — encapsulation > does not compile when a consumer changes quotes in place (compile-time only: readonly types are not frozen objects)
+ɵNotFound: NG0201: No provider found for `HttpTestingController`. Find more at https://v21.angular.dev/errors/NG0201
+ ❯ createRuntimeError ../k8-fastbuild-ST-fdfa778d11ba/bin/packages/core/src/render3/errors_di.ts:130:16
+ ❯ createRuntimeError ../k8-fastbuild-ST-fdfa778d11ba/bin/packages/core/src/di/null_injector.ts:20:20
+ ❯ get ../k8-fastbuild-ST-fdfa778d11ba/bin/packages/core/src/di/r3_injector.ts:383:26
+ ❯ get ../k8-fastbuild-ST-fdfa778d11ba/bin/packages/core/src/di/r3_injector.ts:383:26
+ ❯ get ../k8-fastbuild-ST-fdfa778d11ba/bin/packages/core/testing/src/test_bed.ts:608:32
+ ❯ inject ../k8-fastbuild-ST-fdfa778d11ba/bin/packages/core/testing/src/test_bed.ts:398:32
+ ❯ src/app/quotes/quotes.store.spec.ts:39:11
+     37| afterEach(() => {
+     38|   vi.useRealTimers();
+     39|   TestBed.inject(HttpTestingController).verify(); // no test may leave…
+       |           ^
+     40| });
+     41|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 15 passed (17)
+      Tests  2 failed | 429 passed (431)
+   Start at  11:13:19
+   Duration  4.82s (transform 663ms, setup 1.88s, import 1.92s, tests 7.79s, environment 10.65s)
+
