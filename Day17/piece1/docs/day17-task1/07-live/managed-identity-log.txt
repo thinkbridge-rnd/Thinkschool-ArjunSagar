@@ -1,0 +1,8 @@
+QuotesApi's own log on the public revision quotesapi--day17: tokens validated by the API. The token itself is never logged.
+
+2026-12-25T11:36:23 afcc1a21 Gateway token accepted: issuer "https://login.microsoftonline.com/21ed6700-2365-485e-a3a7-db8145b9aee3/v2.0", audience "8f1b2fe3-6d48-4f18-b031-c00c73ef894b", caller "d561303f-52d4-44bb-967e-1c42c8fcd6f0", expires 2026-12-26 11:34:13Z
+2026-12-25T11:36:23 afcc1a21 HTTP "GET" "/api/quotes" responded 200 in 2.3780 ms
+2026-12-25T11:36:23 5f9275aa Gateway token accepted: issuer "https://login.microsoftonline.com/21ed6700-2365-485e-a3a7-db8145b9aee3/v2.0", audience "8f1b2fe3-6d48-4f18-b031-c00c73ef894b", caller "d561303f-52d4-44bb-967e-1c42c8fcd6f0", expires 2026-12-26 11:34:13Z
+2026-12-25T11:36:23 5f9275aa HTTP "GET" "/api/quotes" responded 200 in 1.7805 ms
+2026-12-25T11:36:30 f6c7fcb8 Gateway token accepted: issuer "https://login.microsoftonline.com/21ed6700-2365-485e-a3a7-db8145b9aee3/v2.0", audience "8f1b2fe3-6d48-4f18-b031-c00c73ef894b", caller "d561303f-52d4-44bb-967e-1c42c8fcd6f0", expires 2026-12-26 11:34:13Z
+2026-12-25T11:36:30 f6c7fcb8 HTTP "GET" "/api/quotes" responded 200 in 1.5565 ms

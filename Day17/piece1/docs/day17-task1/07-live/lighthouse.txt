@@ -1,0 +1,6 @@
+2026-12-25T11:35:58 https://blue-sky-01c2fbf00.5.azurestaticapps.net/quotes {'performance': 100, 'accessibility': 100, 'best-practices': 100, 'seo': 100, 'agentic-browsing': 100} {'FCP': '1.2 s', 'LCP': '1.8 s', 'TBT': '0 ms', 'CLS': '0'} mobile 
+2026-12-25T11:36:06 https://blue-sky-01c2fbf00.5.azurestaticapps.net/quotes {'performance': 99, 'accessibility': 100, 'best-practices': 100, 'seo': 100, 'agentic-browsing': 100} {'FCP': '1.3 s', 'LCP': '1.8 s', 'TBT': '20 ms', 'CLS': '0'} mobile 
+2026-12-25T11:36:14 https://blue-sky-01c2fbf00.5.azurestaticapps.net/quotes {'performance': 99, 'accessibility': 100, 'best-practices': 100, 'seo': 100, 'agentic-browsing': 100} {'FCP': '1.3 s', 'LCP': '1.9 s', 'TBT': '20 ms', 'CLS': '0'} mobile 
+2026-12-25T11:36:22 https://blue-sky-01c2fbf00.5.azurestaticapps.net/quotes {'performance': 100, 'accessibility': 100, 'best-practices': 100, 'seo': 100, 'agentic-browsing': 100} {'FCP': '1.3 s', 'LCP': '1.8 s', 'TBT': '10 ms', 'CLS': '0'} mobile 
+2026-12-25T11:36:29 https://blue-sky-01c2fbf00.5.azurestaticapps.net/quotes {'performance': 99, 'accessibility': 100, 'best-practices': 100, 'seo': 100, 'agentic-browsing': 100} {'FCP': '1.3 s', 'LCP': '1.8 s', 'TBT': '10 ms', 'CLS': '0'} mobile 
+median performance 99 Lighthouse 13.9.1
