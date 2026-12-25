@@ -1,0 +1,87 @@
+▶ Quotes API contract (characterization, real API, isolated database)
+  ✖ GET /api/quotes on the fresh database: 200, JSON, []
+  ✖ POST /api/quotes with a writer token: 201, trimmed { id, author, text } and a Location header
+  ✖ GET /api/quotes?page=1&size=10: 200 with a bare array of { id, author, text } containing the created quote
+  ✖ GET /api/quotes/{id}: 200 with the same three fields
+  ✖ POST /api/quotes with invalid author/text and a writer token: 400 ValidationProblemDetails
+  ✖ GET /api/quotes?page=1&size=0 (public): 400 ValidationProblemDetails for size
+  ✖ POST /api/quotes with a malformed JSON body: 400 ProblemDetails with no errors object
+  ✖ GET /api/quotes/{missing id}: 404 ProblemDetails
+  ✖ POST /api/quotes without a token: 401 ProblemDetails, WWW-Authenticate: Bearer
+  ✖ POST /api/quotes with an invalid token: 401 ProblemDetails, WWW-Authenticate: Bearer error="invalid_token"
+  ✖ POST /api/auth/login with a wrong password: 401 ProblemDetails
+  ✖ GET /api/quotes is public: no token needed, and an invalid token does not change the 200
+  ✖ a page past the end is 200 with []
+✖ Quotes API contract (characterization, real API, isolated database) (24.299167ms)
+ℹ tests 13
+ℹ suites 1
+ℹ pass 0
+ℹ fail 0
+ℹ cancelled 13
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 68.081625
+
+✖ failing tests:
+
+test at scripts/contract/quotes-api.contract.test.mjs:129:3
+✖ GET /api/quotes on the fresh database: 200, JSON, []
+  'test did not finish before its parent and was cancelled'
+
+test at scripts/contract/quotes-api.contract.test.mjs:136:3
+✖ POST /api/quotes with a writer token: 201, trimmed { id, author, text } and a Location header
+  'test did not finish before its parent and was cancelled'
+
+test at scripts/contract/quotes-api.contract.test.mjs:151:3
+✖ GET /api/quotes?page=1&size=10: 200 with a bare array of { id, author, text } containing the created quote
+  'test did not finish before its parent and was cancelled'
+
+test at scripts/contract/quotes-api.contract.test.mjs:165:3
+✖ GET /api/quotes/{id}: 200 with the same three fields
+  'test did not finish before its parent and was cancelled'
+
+test at scripts/contract/quotes-api.contract.test.mjs:171:3
+✖ POST /api/quotes with invalid author/text and a writer token: 400 ValidationProblemDetails
+  'test did not finish before its parent and was cancelled'
+
+test at scripts/contract/quotes-api.contract.test.mjs:186:3
+✖ GET /api/quotes?page=1&size=0 (public): 400 ValidationProblemDetails for size
+  'test did not finish before its parent and was cancelled'
+
+test at scripts/contract/quotes-api.contract.test.mjs:192:3
+✖ POST /api/quotes with a malformed JSON body: 400 ProblemDetails with no errors object
+  'test did not finish before its parent and was cancelled'
+
+test at scripts/contract/quotes-api.contract.test.mjs:203:3
+✖ GET /api/quotes/{missing id}: 404 ProblemDetails
+  'test did not finish before its parent and was cancelled'
+
+test at scripts/contract/quotes-api.contract.test.mjs:209:3
+✖ POST /api/quotes without a token: 401 ProblemDetails, WWW-Authenticate: Bearer
+  'test did not finish before its parent and was cancelled'
+
+test at scripts/contract/quotes-api.contract.test.mjs:215:3
+✖ POST /api/quotes with an invalid token: 401 ProblemDetails, WWW-Authenticate: Bearer error="invalid_token"
+  'test did not finish before its parent and was cancelled'
+
+test at scripts/contract/quotes-api.contract.test.mjs:224:3
+✖ POST /api/auth/login with a wrong password: 401 ProblemDetails
+  'test did not finish before its parent and was cancelled'
+
+test at scripts/contract/quotes-api.contract.test.mjs:231:3
+✖ GET /api/quotes is public: no token needed, and an invalid token does not change the 200
+  'test did not finish before its parent and was cancelled'
+
+test at scripts/contract/quotes-api.contract.test.mjs:239:3
+✖ a page past the end is 200 with []
+  'test did not finish before its parent and was cancelled'
+
+test at scripts/contract/quotes-api.contract.test.mjs:101:1
+✖ Quotes API contract (characterization, real API, isolated database) (24.299167ms)
+  Error: Aborted before any write: http://localhost:5195 does not have an empty, isolated database (GET /api/quotes returned 200 with 2 quote(s)). Run scripts/contract/run-contract.sh, which creates a fresh database.
+      at SuiteContext.<anonymous> (file:///Users/arjun/Thinkschool-ArjunSagar/Day15/piece1/QuotesWeb/scripts/contract/quotes-api.contract.test.mjs:106:13)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestHook.run (node:internal/test_runner/test:1439:7)
+      at async Suite.runHook (node:internal/test_runner/test:1319:9)
+      at async Suite.run (node:internal/test_runner/test:1929:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)

@@ -1,0 +1,525 @@
+{
+  "chunk-failure": {
+    "results": [
+      {
+        "what": "chunk download fails: reported, still at the list",
+        "ok": true,
+        "seen": "This page could not be opened. Check your connection and try again. Try again"
+      },
+      {
+        "what": "Try again opens the quote without a page reload",
+        "ok": true
+      }
+    ],
+    "notes": {}
+  },
+  "history": {
+    "results": [
+      {
+        "what": "page 2 and the search survive the sign-in detour",
+        "ok": true,
+        "seen": "12,13,14,15,16,17,18,19"
+      },
+      {
+        "what": "Back: the previous quote",
+        "ok": true
+      },
+      {
+        "what": "Back again: the list (not /sign-in), focus on the card",
+        "ok": true
+      },
+      {
+        "what": "Forward: quote 12",
+        "ok": true
+      },
+      {
+        "what": "Close: the list, focus on the card",
+        "ok": true
+      },
+      {
+        "what": "browser reload: the in-memory session is gone; sign-in remembers the quote",
+        "ok": true
+      },
+      {
+        "what": "creating a quote still works (201, with the token)",
+        "ok": true
+      },
+      {
+        "what": "View created quote: /quotes/26, dialog closed",
+        "ok": true
+      },
+      {
+        "what": "no console error, warning or unhandled exception",
+        "ok": true,
+        "seen": []
+      }
+    ],
+    "notes": {}
+  },
+  "lazy-and-guard": {
+    "results": [
+      {
+        "what": "initial list: detail chunk not requested",
+        "ok": true
+      },
+      {
+        "what": "initial list: no <link> preloads the detail chunk",
+        "ok": true
+      },
+      {
+        "what": "signed out, View details → /sign-in with the destination",
+        "ok": true,
+        "seen": "/sign-in?returnUrl=%2Fquotes%2F3"
+      },
+      {
+        "what": "blocked navigation: detail chunk not requested",
+        "ok": true
+      },
+      {
+        "what": "blocked navigation: GET /api/quotes/3 not sent",
+        "ok": true
+      },
+      {
+        "what": "sign-in chunk loaded lazily",
+        "ok": true
+      },
+      {
+        "what": "axe: no violations on /sign-in (includes colour contrast)",
+        "ok": true,
+        "seen": []
+      },
+      {
+        "what": "signed out, direct URL → /sign-in; still no detail chunk or call",
+        "ok": true
+      },
+      {
+        "what": "after signing in: back at /quotes/3",
+        "ok": true
+      },
+      {
+        "what": "detail chunk requested exactly once, now",
+        "ok": true
+      },
+      {
+        "what": "one GET /api/quotes/3, 200, sent without a token (public endpoint)",
+        "ok": true,
+        "seen": [
+          {
+            "id": "65086.29",
+            "method": "GET",
+            "path": "/api/quotes/3",
+            "auth": false,
+            "status": 200
+          }
+        ]
+      },
+      {
+        "what": "focus is on the panel heading",
+        "ok": true
+      },
+      {
+        "what": "axe: no violations on /quotes/3 (includes colour contrast)",
+        "ok": true,
+        "seen": []
+      },
+      {
+        "what": "another quote: chunk not requested again",
+        "ok": true
+      },
+      {
+        "what": "no console error, warning or unhandled exception",
+        "ok": true,
+        "seen": []
+      }
+    ],
+    "notes": {
+      "initialRequests": [
+        "GET /quotes 200",
+        "GET /chunk-34YDOBXV.js 200",
+        "GET /chunk-TBCRZGSY.js 200",
+        "GET /chunk-LOU5A2PV.js 200",
+        "GET /main-EJCSR6Y5.js 200",
+        "GET /styles-N6VUCMW2.css 200",
+        "GET /api/quotes?page=1&size=10 200",
+        "GET /favicon.ico 200"
+      ],
+      "chunks": {
+        "detail": "chunk-RMDJR3NP.js",
+        "signIn": "chunk-5BN56BQB.js"
+      }
+    }
+  },
+  "transitions": {
+    "results": [
+      {
+        "what": "no transition for the initial navigation",
+        "ok": true
+      },
+      {
+        "what": "list → detail: a real transition ran; the panel slides in (detail-in, 200 ms)",
+        "ok": true,
+        "seen": [
+          "::view-transition-group(root) -ua-view-transition-group-anim-root 200ms",
+          "::view-transition-new(root) -ua-view-transition-fade-in 200ms",
+          "::view-transition-new(root) -ua-mix-blend-mode-plus-lighter 200ms",
+          "::view-transition-old(root) -ua-view-transition-fade-out 200ms",
+          "::view-transition-old(root) -ua-mix-blend-mode-plus-lighter 200ms",
+          "::view-transition-new(quote-detail) detail-in 200ms"
+        ]
+      },
+      {
+        "what": "detail → detail: old and new panel cross-fade",
+        "ok": true,
+        "seen": [
+          "::view-transition-group(quote-detail) -ua-view-transition-group-anim-quote-detail 200ms",
+          "::view-transition-group(root) -ua-view-transition-group-anim-root 200ms",
+          "::view-transition-new(root) -ua-view-transition-fade-in 200ms",
+          "::view-transition-new(root) -ua-mix-blend-mode-plus-lighter 200ms",
+          "::view-transition-old(root) -ua-view-transition-fade-out 200ms",
+          "::view-transition-old(root) -ua-mix-blend-mode-plus-lighter 200ms",
+          "::view-transition-new(quote-detail) -ua-view-transition-fade-in 200ms",
+          "::view-transition-new(quote-detail) -ua-mix-blend-mode-plus-lighter 200ms",
+          "::view-transition-old(quote-detail) -ua-view-transition-fade-out 200ms",
+          "::view-transition-old(quote-detail) -ua-mix-blend-mode-plus-lighter 200ms"
+        ]
+      },
+      {
+        "what": "detail → list (Back): the panel slides out (detail-out)",
+        "ok": true,
+        "seen": [
+          "::view-transition-group(root) -ua-view-transition-group-anim-root 200ms",
+          "::view-transition-new(root) -ua-view-transition-fade-in 200ms",
+          "::view-transition-new(root) -ua-mix-blend-mode-plus-lighter 200ms",
+          "::view-transition-old(root) -ua-view-transition-fade-out 200ms",
+          "::view-transition-old(root) -ua-mix-blend-mode-plus-lighter 200ms",
+          "::view-transition-old(quote-detail) detail-out 200ms"
+        ]
+      },
+      {
+        "what": "reduced motion: list/detail change with no ::view-transition animation at all",
+        "ok": true,
+        "seen": []
+      },
+      {
+        "what": "reduced motion: closing has none either",
+        "ok": true,
+        "seen": []
+      },
+      {
+        "what": "unsupported browser: API really absent",
+        "ok": true
+      },
+      {
+        "what": "unsupported browser: guard return, switching and Back all work",
+        "ok": true
+      },
+      {
+        "what": "no console error, warning or unhandled exception",
+        "ok": true,
+        "seen": []
+      }
+    ],
+    "notes": {
+      "open": {
+        "n": 1,
+        "ready": true,
+        "animations": [
+          "::view-transition-group(root) -ua-view-transition-group-anim-root 200ms",
+          "::view-transition-new(root) -ua-view-transition-fade-in 200ms",
+          "::view-transition-new(root) -ua-mix-blend-mode-plus-lighter 200ms",
+          "::view-transition-old(root) -ua-view-transition-fade-out 200ms",
+          "::view-transition-old(root) -ua-mix-blend-mode-plus-lighter 200ms",
+          "::view-transition-new(quote-detail) detail-in 200ms"
+        ],
+        "finished": true
+      },
+      "switch": {
+        "n": 2,
+        "ready": true,
+        "animations": [
+          "::view-transition-group(quote-detail) -ua-view-transition-group-anim-quote-detail 200ms",
+          "::view-transition-group(root) -ua-view-transition-group-anim-root 200ms",
+          "::view-transition-new(root) -ua-view-transition-fade-in 200ms",
+          "::view-transition-new(root) -ua-mix-blend-mode-plus-lighter 200ms",
+          "::view-transition-old(root) -ua-view-transition-fade-out 200ms",
+          "::view-transition-old(root) -ua-mix-blend-mode-plus-lighter 200ms",
+          "::view-transition-new(quote-detail) -ua-view-transition-fade-in 200ms",
+          "::view-transition-new(quote-detail) -ua-mix-blend-mode-plus-lighter 200ms",
+          "::view-transition-old(quote-detail) -ua-view-transition-fade-out 200ms",
+          "::view-transition-old(quote-detail) -ua-mix-blend-mode-plus-lighter 200ms"
+        ],
+        "finished": true
+      },
+      "close": {
+        "n": 4,
+        "ready": true,
+        "animations": [
+          "::view-transition-group(root) -ua-view-transition-group-anim-root 200ms",
+          "::view-transition-new(root) -ua-view-transition-fade-in 200ms",
+          "::view-transition-new(root) -ua-mix-blend-mode-plus-lighter 200ms",
+          "::view-transition-old(root) -ua-view-transition-fade-out 200ms",
+          "::view-transition-old(root) -ua-mix-blend-mode-plus-lighter 200ms",
+          "::view-transition-old(quote-detail) detail-out 200ms"
+        ],
+        "finished": true
+      },
+      "reducedMotion": {
+        "n": 7,
+        "ready": true,
+        "animations": [],
+        "finished": true
+      }
+    }
+  },
+  "parameters": {
+    "results": [
+      {
+        "what": "/quotes/abc typed in the address bar: explained after signing in",
+        "ok": true,
+        "seen": "/quotes/abc"
+      },
+      {
+        "what": "axe: no violations on an invalid link (includes colour contrast)",
+        "ok": true,
+        "seen": []
+      },
+      {
+        "what": "/quotes/0: \"not a valid quote link\", no request",
+        "ok": true
+      },
+      {
+        "what": "/quotes/-1: \"not a valid quote link\", no request",
+        "ok": true
+      },
+      {
+        "what": "/quotes/1.5: \"not a valid quote link\", no request",
+        "ok": true
+      },
+      {
+        "what": "/quotes/1e0: \"not a valid quote link\", no request",
+        "ok": true
+      },
+      {
+        "what": "/quotes/01: \"not a valid quote link\", no request",
+        "ok": true
+      },
+      {
+        "what": "/quotes/+1: \"not a valid quote link\", no request",
+        "ok": true
+      },
+      {
+        "what": "/quotes/%201: \"not a valid quote link\", no request",
+        "ok": true
+      },
+      {
+        "what": "/quotes/2147483648: \"not a valid quote link\", no request",
+        "ok": true
+      },
+      {
+        "what": "/quotes/99999999999: \"not a valid quote link\", no request",
+        "ok": true
+      },
+      {
+        "what": "/quotes/%2F: \"not a valid quote link\", no request",
+        "ok": true
+      },
+      {
+        "what": "/quotes: the list, no detail request",
+        "ok": true,
+        "seen": "/quotes"
+      },
+      {
+        "what": "/quotes/: the list, no detail request",
+        "ok": true,
+        "seen": "/quotes"
+      },
+      {
+        "what": "/quotes//: the list, no detail request",
+        "ok": true,
+        "seen": "/quotes"
+      },
+      {
+        "what": "nonexistent (999): one real 404, \"no longer available\"",
+        "ok": true
+      },
+      {
+        "what": "soft-deleted (4): one real 404, \"no longer available\"",
+        "ok": true
+      },
+      {
+        "what": "largest valid id, nonexistent (2147483647): one real 404, \"no longer available\"",
+        "ok": true
+      },
+      {
+        "what": "page load of /quotes/: the list, and GET /api/quotes/ is never sent",
+        "ok": true
+      },
+      {
+        "what": "unknown URL: Page not found",
+        "ok": true
+      },
+      {
+        "what": "axe: no violations on Page not found (includes colour contrast)",
+        "ok": true,
+        "seen": []
+      },
+      {
+        "what": "no console error, warning or unhandled exception",
+        "ok": true,
+        "seen": []
+      }
+    ],
+    "notes": {}
+  },
+  "cancellation": {
+    "results": [
+      {
+        "what": "chunk pending: still at the list",
+        "ok": true
+      },
+      {
+        "what": "sign-out while the chunk loads: the late chunk opens nothing, no request",
+        "ok": true,
+        "seen": "/quotes"
+      },
+      {
+        "what": "rapid 1 → 2 → 3: requests 1 and 2 cancelled by the browser, 3 alive",
+        "ok": true,
+        "seen": [
+          "/api/quotes/1 canceled",
+          "/api/quotes/2 canceled",
+          "/api/quotes/3 pending"
+        ]
+      },
+      {
+        "what": "three clicks in the same task: ends on the last quote",
+        "ok": true
+      },
+      {
+        "what": "valid → invalid during a retry delay: no second attempt",
+        "ok": true,
+        "seen": 1
+      },
+      {
+        "what": "sign-out during a retry delay: no second attempt, panel gone, URL /quotes",
+        "ok": true,
+        "seen": 1
+      },
+      {
+        "what": "sign-out during the request: cancelled",
+        "ok": true
+      },
+      {
+        "what": "no console error, warning or unhandled exception",
+        "ok": true,
+        "seen": []
+      }
+    ],
+    "notes": {}
+  },
+  "contract-change": {
+    "results": [
+      {
+        "what": "control: list, card and direct URL all show the quote",
+        "ok": true
+      },
+      {
+        "what": "observations recorded in notes (asserted in contract-change.spec.ts)",
+        "ok": true
+      },
+      {
+        "what": "no console error, warning or unhandled exception",
+        "ok": true,
+        "seen": []
+      }
+    ],
+    "notes": {
+      "none": {
+        "list": "3 quotes on this page · Page 1",
+        "cards": 3,
+        "hrefs": [
+          "/quotes/1",
+          "/quotes/2",
+          "/quotes/3"
+        ],
+        "listErrors": [],
+        "clicked": {
+          "url": "/quotes/1",
+          "panel": "Text 1A1Author 1Quote #1"
+        },
+        "direct": {
+          "url": "/quotes/2",
+          "panel": "Text 2A2Author 2Quote #2"
+        },
+        "detailCalls": [
+          "/api/quotes/1 200",
+          "/api/quotes/2 200"
+        ]
+      },
+      "moved": {
+        "list": "3 quotes on this page · Page 1",
+        "cards": 3,
+        "hrefs": [
+          "/quotes/1",
+          "/quotes/2",
+          "/quotes/3"
+        ],
+        "listErrors": [],
+        "clicked": {
+          "url": "/quotes/1",
+          "panel": "This quote is no longer availableIt may have been deleted. Close this panel and refresh the list."
+        },
+        "direct": {
+          "url": "/quotes/2",
+          "panel": "This quote is no longer availableIt may have been deleted. Close this panel and refresh the list."
+        },
+        "detailCalls": [
+          "/api/quotes/1 404",
+          "/api/quotes/2 404"
+        ]
+      },
+      "renamed": {
+        "list": "3 quotes on this page · Page 1",
+        "cards": 3,
+        "hrefs": [
+          "/quotes/undefined",
+          "/quotes/undefined",
+          "/quotes/undefined"
+        ],
+        "listErrors": [],
+        "clicked": {
+          "url": "/quotes/undefined",
+          "panel": "This is not a valid quote linkThe address should end in a quote number, for example /quotes/12. Close this panel and choose a quote from the list."
+        },
+        "direct": {
+          "url": "/quotes/2",
+          "panel": "Text 2A2Author 2Quote #"
+        },
+        "detailCalls": [
+          "/api/quotes/2 200"
+        ]
+      },
+      "guid": {
+        "list": "3 quotes on this page · Page 1",
+        "cards": 3,
+        "hrefs": [
+          "/quotes/0b9f3c1e-0000-4000-8000-000000000001",
+          "/quotes/0b9f3c1e-0000-4000-8000-000000000002",
+          "/quotes/0b9f3c1e-0000-4000-8000-000000000003"
+        ],
+        "listErrors": [],
+        "clicked": {
+          "url": "/quotes/0b9f3c1e-0000-4000-8000-000000000001",
+          "panel": "This is not a valid quote linkThe address should end in a quote number, for example /quotes/12. Close this panel and choose a quote from the list."
+        },
+        "direct": {
+          "url": "/quotes/2",
+          "panel": "Text 2A2Author 2Quote #0b9f3c1e-0000-4000-8000-000000000002"
+        },
+        "detailCalls": [
+          "/api/quotes/2 200"
+        ]
+      }
+    }
+  }
+}

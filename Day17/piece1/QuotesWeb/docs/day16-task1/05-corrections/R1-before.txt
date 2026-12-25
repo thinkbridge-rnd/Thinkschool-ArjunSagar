@@ -1,0 +1,84 @@
+❯ Building...
+✔ Building...
+Initial chunk files    | Names               |  Raw size
+spec-app-app.routes.js | spec-app-app.routes | 143.87 kB | 
+chunk-R7YCCYDQ.js      | -                   |  19.02 kB | 
+styles.css             | styles              |   9.00 kB | 
+chunk-RSTWSNOR.js      | -                   |   4.75 kB | 
+chunk-NI2KKZ3C.js      | -                   |   2.82 kB | 
+chunk-XBYE3WUL.js      | -                   |   2.62 kB | 
+init-testbed.js        | init-testbed        |   1.21 kB | 
+vitest-mock-patch.js   | vitest-mock-patch   | 974 bytes | 
+
+                       | Initial total       | 184.26 kB
+
+Lazy chunk files       | Names               |  Raw size
+chunk-YOD4F5JL.js      | quote-detail        |  19.76 kB | 
+chunk-2LSEMLSB.js      | sign-in-page        |   4.89 kB | 
+
+Application bundle generation complete. [1.501 seconds] - 2026-12-24T04:25:03.273Z
+
+
+ RUN  v4.1.12 /Users/arjun/Thinkschool-ArjunSagar/Day16/piece1/QuotesWeb
+
+ ❯ |QuotesWeb| src/app/app.routes.spec.ts (54 tests | 3 failed) 2775ms
+     × Next: the page wins; the late detail chunk opens nothing and requests nothing 219ms
+     × Previous: the same 222ms
+     × signed out, while the sign-in chunk is loading: the page wins too 223ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |QuotesWeb| src/app/app.routes.spec.ts > Changing page while a navigation away from the list is pending (review finding R1) > Next: the page wins; the late detail chunk opens nothing and requests nothing
+AssertionError: expected '/quotes/3' to be '/quotes' // Object.is equality
+
+Expected: "/quotes"
+Received: "/quotes/3"
+
+ ❯ src/app/app.routes.spec.ts:481:24
+    479|     await settle();
+    480|
+    481|     expect(router.url).toBe('/quotes');
+       |                        ^
+    482|     expect(router.currentNavigation()).toBeNull();
+    483|     expect(firstCard(el)).toBe('11');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |QuotesWeb| src/app/app.routes.spec.ts > Changing page while a navigation away from the list is pending (review finding R1) > Previous: the same
+AssertionError: expected '/quotes/12' to be '/quotes' // Object.is equality
+
+Expected: "/quotes"
+Received: "/quotes/12"
+
+ ❯ src/app/app.routes.spec.ts:512:24
+    510|     await settle();
+    511|
+    512|     expect(router.url).toBe('/quotes');
+       |                        ^
+    513|     expect(firstCard(el)).toBe('1');
+    514|     expect(panel()).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |QuotesWeb| src/app/app.routes.spec.ts > Changing page while a navigation away from the list is pending (review finding R1) > signed out, while the sign-in chunk is loading: the page wins too
+AssertionError: expected '/sign-in?returnUrl=%2Fquotes%2F3' to be '/quotes' // Object.is equality
+
+Expected: "/quotes"
+Received: "/sign-in?returnUrl=%2Fquotes%2F3"
+
+ ❯ src/app/app.routes.spec.ts:537:24
+    535|     await settle();
+    536|
+    537|     expect(router.url).toBe('/quotes');
+       |                        ^
+    538|     expect(firstCard(el)).toBe('11');
+    539|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 51 passed (54)
+   Start at  09:55:03
+   Duration  3.63s (transform 101ms, setup 124ms, import 182ms, tests 2.78s, environment 467ms)
+
