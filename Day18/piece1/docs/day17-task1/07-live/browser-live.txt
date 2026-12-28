@@ -1,0 +1,20 @@
+ok   list loads from the gateway 200 GW/api/quotes?page=1&size=10
+ok   search 1 of 10 on this page match · Page 1
+ok   no matches 
+ok   pagination 2 quotes on this page · Page 2 | 200 GW/api/quotes?page=2&size=10
+ok   refresh/deep link on a guarded URL asks for sign-in /sign-in?returnUrl=%2Fquotes%2F3
+ok   wrong password is refused Invalid email or password. | 401 GW/api/auth/login
+ok   sign-in returns to the quote 200 GW/api/quotes/3
+ok   validation errors Author is required. Text is required.
+ok   create Quote #14 by Live check was added.
+ok   sign-out closes the quote /quotes
+ok   user token goes only to POST /api/quotes 
+ok   no token, password or e-mail in storage or URL 
+ok   only the site and the gateway are contacted blue-sky-01c2fbf00.5.azurestaticapps.net, gateway
+ok   no CSP, CORS or script errors 
+--- states forced in the browser (the live API cannot be made to fail on request)
+ok   loading Loading quotes… · Page 1
+ok   empty 
+ok   error: the gateway answers 502 when its token is refused The Quotes API responded with an error (HTTP 502).
+ok   Retry recovers 
+ALL PASSED

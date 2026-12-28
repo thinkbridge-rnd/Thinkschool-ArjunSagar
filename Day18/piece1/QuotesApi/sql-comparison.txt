@@ -1,0 +1,79 @@
+Day 12 Task 2 - SQL EVIDENCE: EF Core (optimized endpoint) vs Dapper
+Database: QuotesPerformanceTask2 on the existing quotes-n1-sql container (read-only SELECTs only). take=50.
+
+1. THE STATEMENTS ACTUALLY SENT
+EF Core, as logged by EF itself (Executed DbCommand, Information level, one run only; CommandType=Text, CommandTimeout=30):
+  Parameters: @p='?' (DbType = Int32)
+  Commands executed for one request: 1
+-----
+SELECT [q2].[Author] AS [Group], [q3].[Id], [q3].[Author], [q3].[Text]
+FROM (
+    SELECT TOP(@p) [q0].[Author]
+    FROM (
+        SELECT DISTINCT [q].[Author]
+        FROM [Quotes] AS [q]
+        WHERE [q].[IsDeleted] = CAST(0 AS bit)
+    ) AS [q0]
+    ORDER BY [q0].[Author]
+) AS [q2]
+INNER JOIN (
+    SELECT [q1].[Id], [q1].[Author], [q1].[Text]
+    FROM [Quotes] AS [q1]
+    WHERE [q1].[IsDeleted] = CAST(0 AS bit)
+) AS [q3] ON [q2].[Author] = [q3].[Author]
+ORDER BY [q2].[Author], [q3].[Id]
+-----
+Dapper, the DapperSql constant in Extensions/PerfDapperEndpoint.cs (same text; only the parameter name differs):
+  Parameters: @take (Int32), sent through CommandDefinition. Default command timeout (30 s).
+-----
+SELECT [q2].[Author] AS [Group], [q3].[Id], [q3].[Author], [q3].[Text]
+FROM (
+    SELECT TOP(@take) [q0].[Author]
+    FROM (
+        SELECT DISTINCT [q].[Author]
+        FROM [Quotes] AS [q]
+        WHERE [q].[IsDeleted] = CAST(0 AS bit)
+    ) AS [q0]
+    ORDER BY [q0].[Author]
+) AS [q2]
+INNER JOIN (
+    SELECT [q1].[Id], [q1].[Author], [q1].[Text]
+    FROM [Quotes] AS [q1]
+    WHERE [q1].[IsDeleted] = CAST(0 AS bit)
+) AS [q3] ON [q2].[Author] = [q3].[Author]
+ORDER BY [q2].[Author], [q3].[Id]
+-----
+Server side (sys.dm_exec_query_stats + sys.dm_exec_sql_text) the two are separate cached batches that begin
+  "(@p int)SELECT ..."   (EF)      and      "(@take int)SELECT ..."   (Dapper)
+i.e. the value of take reaches SQL Server only as a typed int parameter. Both rows report the same
+  query_hash      0xE651F76BB8447585
+  query_plan_hash 0x41B8A025DA4A1446
+  rows per execution 2,080 (50 authors, 2,080 quotes).
+
+2. ACTUAL EXECUTION PLANS (plan-ef.sqlplan, plan-dapper.sqlplan; captured with perf-plan-capture.sql, STATISTICS XML)
+  Identical shape and QueryPlanHash 0x41B8A025DA4A1446; no missing-index element:
+    Nested Loops (1 exec, 2,080 rows)
+      Top (50) <- Stream Aggregate (50) <- Index Scan IX_Quotes_Author            (1 exec, 2,081 rows, 12 logical reads)
+      Index Seek IX_Quotes_Author_Covering                                        (50 execs, 2,080 rows, 315 logical reads)
+  THREE DIFFERENT READ COUNTS (all identical for EF and Dapper; they are different measurements and are not interchangeable):
+    327    = sum of the actual plan's per-operator counters for ONE execution: 12 (index scan) + 315 (50 index seeks)   [plan-ef.sqlplan, plan-dapper.sqlplan]
+    363    = STATISTICS IO, "Table 'Quotes'. Scan count 51, logical reads 363, physical reads 0" for the same single execution of each statement.
+             The 36-read gap to 327 was never investigated.
+    342.6  = average per execution over 1,500 executions of each statement (sys.dm_exec_query_stats deltas over the harness window, section 3).
+  No clustered-index access, no hash join, no sort.
+  STATISTICS TIME for the single execution captured: EF CPU 12 ms / elapsed 12 ms, Dapper CPU 3 ms / elapsed 5 ms. This is ONE execution
+  each and is not a comparison; see the DMV averages below.
+
+3. DATABASE-SIDE WORK OVER THE HARNESS WINDOW (sys.dm_exec_query_stats deltas, 1,500 executions of each statement, before/after snapshots;
+   no cache was cleared, no statistics updated, no session created)
+  statement | executions | worker time / exec | elapsed / exec | logical reads / exec
+  EF        |       1,500 |           5.14 ms |        5.14 ms |                342.6
+  Dapper    |       1,500 |           4.92 ms |        4.93 ms |                342.6
+  Same plan (same query_plan_hash) and identical average reads, so the database does the same work for both. The 0.2 ms difference in server worker time between two
+  statements with the same plan is not attributable to the client library: it is as likely to be scheduling order and noise (hypothesis, not tested). These are server-side CPU
+  figures; they are not comparable with, and must not be subtracted from, the client-side wall-clock timings in results-dapper.txt.
+
+4. CONCLUSION ON THE SQL
+  Dapper sends the same SQL, with the same parameter type, for the same plan and the same reads, and the database-side statistics show no meaningful difference. The
+  measured speed difference is therefore consistent with a difference on the application side (connection/context setup, command building, materialization, mapping), but these
+  SQL-level statistics cannot show which of those steps is responsible or how much of the difference each accounts for.
