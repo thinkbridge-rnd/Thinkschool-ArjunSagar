@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
 using QuotesApi.Authorization;
+using QuotesApi.BackgroundJobs;
 using QuotesApi.Models;
 using QuotesApi.Repositories;
 using QuotesApi.Services;
@@ -10,6 +11,8 @@ namespace QuotesApi.Extensions;
 
 public static class QuoteEndpointExtensions
 {
+    public const int MaxImportSize = 100;
+
     public static WebApplication MapQuoteEndpoints(
         this WebApplication app)
     {
@@ -17,6 +20,7 @@ public static class QuoteEndpointExtensions
 
         group.MapGet("/", GetAllAsync);
         group.MapPost("/", CreateAsync).RequireAuthorization(Policies.CanEditQuotes);
+        group.MapPost("/import", Import).RequireAuthorization(Policies.CanEditQuotes);
         group.MapGet("/{id:int}", GetByIdAsync);
         group.MapDelete("/{id:int}", DeleteAsync).RequireAuthorization(Policies.CanEditQuotes);
 
@@ -92,6 +96,62 @@ public static class QuoteEndpointExtensions
             $"/api/quotes/{created.Id}", created);
     }
 
+    /// <summary>Validates and queues a batch, then answers at once. <see cref="QuoteImportWorker"/> saves it later.</summary>
+    private static IResult Import(
+        ImportQuotesRequest request,
+        ClaimsPrincipal user,
+        HttpResponse response,
+        QuoteImportQueue queue,
+        IQuoteValidator validator,
+        IOptions<JwtOptions> jwt,
+        IOptions<EntraOptions> entra,
+        ILogger<Quote> logger)
+    {
+        // Same rule as CreateAsync: the owner comes only from the validated token.
+        var owner = QuoteOwners.FromPrincipal(user, jwt.Value, entra.Value);
+
+        if (owner is null)
+            return Results.Forbid();
+
+        if (request.Quotes is not { Count: >= 1 and <= MaxImportSize })
+            return Results.ValidationProblem(new Dictionary<string, string[]>
+            {
+                ["quotes"] = new[] { $"Send between 1 and {MaxImportSize} quotes." }
+            });
+
+        var quotes = new List<Quote>(request.Quotes.Count);
+        var errors = new Dictionary<string, string[]>();
+
+        for (var i = 0; i < request.Quotes.Count; i++)
+        {
+            var (quote, quoteErrors) = validator.Validate(request.Quotes[i] ?? new(null, null), owner);
+
+            if (quote is not null)
+                quotes.Add(quote);
+
+            foreach (var (field, messages) in quoteErrors)
+                errors[$"quotes[{i}].{field}"] = messages;
+        }
+
+        // One invalid quote rejects the batch, while the caller is still there to be told.
+        if (errors.Count > 0)
+            return Results.ValidationProblem(errors);
+
+        var job = new QuoteImportJob(Guid.NewGuid(), quotes);
+
+        if (!queue.TryEnqueue(job))
+        {
+            response.Headers.RetryAfter = "10";
+            return Results.Problem(
+                statusCode: StatusCodes.Status503ServiceUnavailable,
+                title: "The import queue is full or shutting down. Try again later.");
+        }
+
+        logger.LogInformation("Import job {JobId} accepted with {QuoteCount} quotes", job.Id, quotes.Count);
+
+        return Results.Accepted(value: new ImportAcceptedResponse(job.Id, quotes.Count));
+    }
+
     private static async Task<IResult> DeleteAsync(
         int id,
         ClaimsPrincipal user,
@@ -126,3 +186,7 @@ public static class QuoteEndpointExtensions
 }
 
 public record CreateQuoteRequest(string? Author, string? Text);
+
+public record ImportQuotesRequest(IReadOnlyList<CreateQuoteRequest?>? Quotes);
+
+public record ImportAcceptedResponse(Guid JobId, int QuoteCount);

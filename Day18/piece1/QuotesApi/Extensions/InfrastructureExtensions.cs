@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using QuotesApi.BackgroundJobs;
 using QuotesApi.Data;
 using QuotesApi.Repositories;
 using QuotesApi.Services;
@@ -44,6 +45,15 @@ public static class InfrastructureExtensions
 
         services.AddTransient<IQuoteValidator, QuoteValidator>();
         services.AddSingleton<IClock, SystemClock>();
+
+        // Bulk import: requests write to one shared queue; one worker reads it and opens a scope per job.
+        services.AddOptions<QuoteImportOptions>()
+            .Bind(configuration.GetSection(QuoteImportOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        services.AddSingleton<QuoteImportQueue>();
+        services.AddScoped<IQuoteImporter, QuoteImporter>();
+        services.AddHostedService<QuoteImportWorker>();
 
         services.AddJwtAuth(configuration);
 
