@@ -1,0 +1,7 @@
+<section class="panel" aria-labelledby="page-signin-title">
+  <h2 id="page-signin-title">Sign in to view this quote</h2>
+  <p class="intro">Opening a quote in full needs an account. Browsing and searching the list do not.</p>
+  <!-- Its own prefix: the Add-quote panel (signin) and the header dialog (header-signin) can be in the DOM too. -->
+  <app-sign-in-form idPrefix="page-signin" [heading]="null" />
+  <a class="back" routerLink="/quotes">Back to quotes</a>
+</section>

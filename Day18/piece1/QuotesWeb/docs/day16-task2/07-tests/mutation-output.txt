@@ -1,0 +1,59 @@
+DETECTED: mergeMap instead of switchMap (older answers may win)
+    - a creation supersedes the pending list request; the list shows what the newer request returns
+    - a creation while the list waits to retry: one new request, and the old retry never fires
+    - a load while a retry is waiting drops the timer: one new request now, nothing later
+    - a load while page 2 is pending asks for page 2 again, not for the page still displayed
+    - a newer load supersedes a pending one: the old subscription is cancelled and only the new answer is stored
+    - cancels a superseded request and shows only the latest response
+    … 8 failing tests in all
+
+DETECTED: exhaustMap: a load during a request is dropped
+    - a creation supersedes the pending list request; the list shows what the newer request returns
+    - a creation while the list waits to retry: one new request, and the old retry never fires
+    - a load while a retry is waiting drops the timer: one new request now, nothing later
+    - a load while page 2 is pending asks for page 2 again, not for the page still displayed
+    - a newer load supersedes a pending one: the old subscription is cancelled and only the new answer is stored
+    - cancels a superseded request and shows only the latest response
+    … 8 failing tests in all
+
+DETECTED: created quote inserted locally instead of reloading
+    - a creation from a full page 1 does not put the quote there: the API orders by id, so it is on page 2
+    - a creation supersedes the pending list request; the list shows what the newer request returns
+    - a creation while the list waits to retry: one new request, and the old retry never fires
+    - reloadAfterCreate re-requests the current page and keeps the page number, search term and open detail
+    - reloadAfterCreate shows the new quote when it lands on the current page
+    - two creations close together: the first reload is superseded by the second, which shows both
+
+DETECTED: store in root instead of per page visit
+    - destroying the explorer while a retry is pending cancels the retry timer
+
+DETECTED: requests not tied to the store's lifetime
+    - destroying the explorer while a retry is pending cancels the retry timer
+    - leaving the page cancels a waiting retry
+    - leaving the page cancels the pending request
+
+DETECTED: page and search in the page's scope, lost on leaving
+    - Back after signing in returns to the list, not to /sign-in; page and search survive the detour
+
+DETECTED: page committed when requested, not when loaded
+    - a failed page keeps the loaded page and its quotes; Retry asks for the failed page, not the loaded one
+    - commits the page together with its quotes, only when the response arrives
+    - keeps the committed page when a navigation fails, and Retry repeats the failed page
+
+DETECTED: Retry asks for the loaded page, not the failed one
+    - a failed page keeps the loaded page and its quotes; Retry asks for the failed page, not the loaded one
+    - keeps the committed page when a navigation fails, and Retry repeats the failed page
+    - reports unavailable for the failed target page, then recovers through Retry
+
+DETECTED: ignored Next still closes or abandons the quote
+    - a quote that is still being opened opens after an ignored Next
+    - an open quote stays open after an ignored Next, and closes on an accepted one
+
+DETECTED: accepted Next no longer abandons a pending quote (R1)
+    - Next: the page wins; the late detail chunk opens nothing and requests nothing
+    - Previous: the same
+    - signed out, while the sign-in chunk is loading: the page wins too
+
+DETECTED BY THE COMPILER: quotes writable by consumers (readonly types removed)
+    - TS2578: Unused '@ts-expect-error' directive. [plugin angular-compiler]
+
