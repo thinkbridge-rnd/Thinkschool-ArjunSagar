@@ -1,0 +1,15 @@
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #f8fafc;
+  --text: #1e293b;
+  --text-2: #64748b;
+  --border: #e2e8f0;
+  --accent: #2563eb;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0; color: var(--text); background: var(--bg);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 1rem; line-height: 1.5; -webkit-font-smoothing: antialiased;
+}

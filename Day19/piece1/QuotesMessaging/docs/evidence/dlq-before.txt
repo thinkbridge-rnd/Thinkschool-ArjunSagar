@@ -1,0 +1,2 @@
+DLQ quote-events/Subscriptions/author-stats/$DeadLetterQueue
+DLQ quote-events/Subscriptions/quote-audit/$DeadLetterQueue

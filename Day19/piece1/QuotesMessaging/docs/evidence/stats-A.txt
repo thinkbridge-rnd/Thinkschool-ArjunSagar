@@ -1,0 +1,73 @@
+04:52:42.060 info: QuotesMessaging.QuoteEventWorker[0] [stats-A/author-stats] STARTED pid=36699
+04:52:42.061 info: Microsoft.Hosting.Lifetime[0] Application started. Press Ctrl+C to shut down.
+04:52:42.061 info: Microsoft.Hosting.Lifetime[0] Hosting environment: Production
+04:52:42.061 info: Microsoft.Hosting.Lifetime[0] Content root path: /private/tmp/claude-501/s/954343857537/scratchpad/evidence
+04:52:43.351 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] RECEIVED MessageId=quote-published-2 Seq=2 Delivery=1
+04:52:43.669 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] APPLIED MessageId=quote-published-2 Seq=2 Delivery=1
+04:52:43.749 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] COMPLETED MessageId=quote-published-2 Seq=2 Delivery=1
+04:52:43.760 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] RECEIVED MessageId=quote-published-3 Seq=3 Delivery=1
+04:52:44.061 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] APPLIED MessageId=quote-published-3 Seq=3 Delivery=1
+04:52:44.136 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] COMPLETED MessageId=quote-published-3 Seq=3 Delivery=1
+04:52:44.145 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] RECEIVED MessageId=quote-published-5 Seq=5 Delivery=1
+04:52:44.447 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] APPLIED MessageId=quote-published-5 Seq=5 Delivery=1
+04:52:44.504 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] COMPLETED MessageId=quote-published-5 Seq=5 Delivery=1
+04:52:44.516 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] RECEIVED MessageId=quote-published-7 Seq=7 Delivery=1
+04:52:44.818 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] APPLIED MessageId=quote-published-7 Seq=7 Delivery=1
+04:52:44.917 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] COMPLETED MessageId=quote-published-7 Seq=7 Delivery=1
+04:52:44.926 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] RECEIVED MessageId=quote-published-9 Seq=9 Delivery=1
+04:52:45.227 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] APPLIED MessageId=quote-published-9 Seq=9 Delivery=1
+04:52:45.353 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] COMPLETED MessageId=quote-published-9 Seq=9 Delivery=1
+04:52:45.363 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] RECEIVED MessageId=quote-published-11 Seq=11 Delivery=1
+04:52:45.666 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] APPLIED MessageId=quote-published-11 Seq=11 Delivery=1
+04:52:45.777 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] COMPLETED MessageId=quote-published-11 Seq=11 Delivery=1
+04:52:45.787 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] RECEIVED MessageId=quote-published-13 Seq=13 Delivery=1
+04:52:46.089 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] APPLIED MessageId=quote-published-13 Seq=13 Delivery=1
+04:52:46.134 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] COMPLETED MessageId=quote-published-13 Seq=13 Delivery=1
+04:52:46.143 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] RECEIVED MessageId=quote-published-15 Seq=15 Delivery=1
+04:52:46.445 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] APPLIED MessageId=quote-published-15 Seq=15 Delivery=1
+04:52:46.547 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] COMPLETED MessageId=quote-published-15 Seq=15 Delivery=1
+04:52:46.558 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] RECEIVED MessageId=quote-published-17 Seq=17 Delivery=1
+04:52:46.860 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] APPLIED MessageId=quote-published-17 Seq=17 Delivery=1
+04:52:46.902 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] COMPLETED MessageId=quote-published-17 Seq=17 Delivery=1
+04:52:46.913 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] RECEIVED MessageId=quote-published-19 Seq=19 Delivery=1
+04:52:47.215 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] APPLIED MessageId=quote-published-19 Seq=19 Delivery=1
+04:52:47.326 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] COMPLETED MessageId=quote-published-19 Seq=19 Delivery=1
+04:52:52.470 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] RECEIVED MessageId=quote-published-101 Seq=21 Delivery=1
+04:52:52.772 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] APPLIED MessageId=quote-published-101 Seq=21 Delivery=1
+04:52:52.794 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] COMPLETED MessageId=quote-published-101 Seq=21 Delivery=1
+04:52:52.804 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] RECEIVED MessageId=quote-published-102 Seq=23 Delivery=1
+04:52:53.106 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] APPLIED MessageId=quote-published-102 Seq=23 Delivery=1
+04:52:53.218 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] COMPLETED MessageId=quote-published-102 Seq=23 Delivery=1
+04:52:53.227 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] RECEIVED MessageId=quote-published-103 Seq=25 Delivery=1
+04:52:53.681 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] DUPLICATE, no business change MessageId=quote-published-103 Seq=25 Delivery=1
+04:52:53.728 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] COMPLETED MessageId=quote-published-103 Seq=25 Delivery=1
+04:52:53.738 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] RECEIVED MessageId=quote-published-104 Seq=27 Delivery=1
+04:52:54.040 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] APPLIED MessageId=quote-published-104 Seq=27 Delivery=1
+04:52:54.070 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] COMPLETED MessageId=quote-published-104 Seq=27 Delivery=1
+04:52:54.081 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] RECEIVED MessageId=quote-published-105 Seq=29 Delivery=1
+04:52:54.383 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] APPLIED MessageId=quote-published-105 Seq=29 Delivery=1
+04:52:54.468 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] COMPLETED MessageId=quote-published-105 Seq=29 Delivery=1
+04:52:54.478 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] RECEIVED MessageId=quote-published-106 Seq=31 Delivery=1
+04:52:54.780 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] APPLIED MessageId=quote-published-106 Seq=31 Delivery=1
+04:52:54.809 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] COMPLETED MessageId=quote-published-106 Seq=31 Delivery=1
+04:52:54.819 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] RECEIVED MessageId=quote-published-107 Seq=33 Delivery=1
+04:52:55.121 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] APPLIED MessageId=quote-published-107 Seq=33 Delivery=1
+04:52:55.263 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] COMPLETED MessageId=quote-published-107 Seq=33 Delivery=1
+04:52:55.273 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] RECEIVED MessageId=quote-published-108 Seq=35 Delivery=1
+04:52:55.575 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] APPLIED MessageId=quote-published-108 Seq=35 Delivery=1
+04:52:55.640 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] COMPLETED MessageId=quote-published-108 Seq=35 Delivery=1
+04:52:55.649 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] RECEIVED MessageId=quote-published-109 Seq=37 Delivery=1
+04:52:55.952 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] APPLIED MessageId=quote-published-109 Seq=37 Delivery=1
+04:52:56.044 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] COMPLETED MessageId=quote-published-109 Seq=37 Delivery=1
+04:52:56.054 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] RECEIVED MessageId=quote-published-110 Seq=39 Delivery=1
+04:52:56.357 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] APPLIED MessageId=quote-published-110 Seq=39 Delivery=1
+04:52:56.424 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] COMPLETED MessageId=quote-published-110 Seq=39 Delivery=1
+04:53:01.645 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] RECEIVED MessageId=quote-published-901 Seq=41 Delivery=1
+04:53:02.099 fail: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] FAILED (InvalidQuoteEventException: QuoteId, Author and Text are required.) MessageId=quote-published-901 Seq=41 Delivery=1
+04:53:02.128 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] ABANDONED MessageId=quote-published-901 Seq=41 Delivery=1
+04:53:02.458 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] RECEIVED MessageId=quote-published-901 Seq=41 Delivery=3
+04:53:02.760 fail: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] FAILED (InvalidQuoteEventException: QuoteId, Author and Text are required.) MessageId=quote-published-901 Seq=41 Delivery=3
+04:53:02.779 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] ABANDONED MessageId=quote-published-901 Seq=41 Delivery=3
+04:53:05.882 info: Microsoft.Hosting.Lifetime[0] Application is shutting down...
+04:53:05.883 info: QuotesMessaging.QuoteEventWorker[0] [stats-A] STOPPING
+04:53:05.893 info: QuotesMessaging.QuoteEventWorker[0] [stats-A] STOPPED cleanly

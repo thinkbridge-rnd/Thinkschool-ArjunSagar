@@ -1,0 +1,10 @@
+04:53:28.957 info: QuotesMessaging.QuoteEventWorker[0] [stats-B/author-stats] STARTED pid=37181
+04:53:28.958 info: Microsoft.Hosting.Lifetime[0] Application started. Press Ctrl+C to shut down.
+04:53:28.958 info: Microsoft.Hosting.Lifetime[0] Hosting environment: Production
+04:53:28.958 info: Microsoft.Hosting.Lifetime[0] Content root path: /private/tmp/claude-501/s/954343857537/scratchpad/evidence
+04:53:29.448 info: QuotesMessaging.QuoteEventHandler[0] [stats-B/author-stats] RECEIVED MessageId=quote-published-201 Seq=42 Delivery=2
+04:53:29.766 info: QuotesMessaging.QuoteEventHandler[0] [stats-B/author-stats] APPLIED MessageId=quote-published-201 Seq=42 Delivery=2
+04:53:29.859 info: QuotesMessaging.QuoteEventHandler[0] [stats-B/author-stats] COMPLETED MessageId=quote-published-201 Seq=42 Delivery=2
+04:53:30.091 info: Microsoft.Hosting.Lifetime[0] Application is shutting down...
+04:53:30.094 info: QuotesMessaging.QuoteEventWorker[0] [stats-B] STOPPING
+04:53:30.106 info: QuotesMessaging.QuoteEventWorker[0] [stats-B] STOPPED cleanly

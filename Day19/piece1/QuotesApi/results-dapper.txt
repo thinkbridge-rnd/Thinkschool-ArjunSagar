@@ -1,0 +1,115 @@
+Day 12 Task 2 - EF CORE vs DAPPER on the hot read path: RESULTS
+Branch day-12-task-2. Endpoint pair: GET /api/perf/authors-with-quotes (EF, unchanged) and GET /api/perf/authors-with-quotes/dapper (new), take=50.
+Environment: Apple M2 (arm64) host, 9 GB RAM, SQL Server 2022 container quotes-n1-sql running under amd64 emulation on 127.0.0.1:1434, database
+QuotesPerformanceTask2 (10,000 quotes, 350 authors, 0 deleted; migrations InitialSqlServer + BoundAuthorAndIndex; indexes PK_Quotes, IX_Quotes_Author,
+IX_Quotes_Author_Covering). Release build, local profiling mode, Azure and telemetry export off, EF command logging off during the runs, k6 v2.4.0 on the same host.
+The profiling startup guards and the loopback restriction were in force; no migration, seed, index or data change was made (section 5).
+
+OUTCOME (short)
+  Dapper was faster by a small margin that held at the median and in throughput in all three-against-three comparisons: about 8-10 %, roughly 2 ms of a ~27 ms request
+  on this host. It is not an order-of-magnitude difference. The SQL, the plan, the logical reads and the response bytes are identical, so the difference is on the
+  application side. The p99 values are lower for Dapper in the median and the run ranges happen not to overlap (EF 46.1-51.5 ms, Dapper 40.1-46.0 ms), but the closest pair
+  differs by 0.1 ms (EF run 1 46.1 vs Dapper run 6 46.0), there are only three runs per implementation, and the host conditions varied (section 2). That is NOT enough to
+  establish a robust p99 advantage.
+
+1. CORRECTNESS BEFORE BENCHMARKING
+  Both endpoints, take=50:  HTTP 200, 493,646 bytes, 50 authors, 2,080 quotes, quoteCount == number of quotes for every author.
+  SHA-256 of both bodies: 009fd0f2d85bf4c0d4b72718aa36d5c749f48613ee1740085a4e45e776064ac2   (cmp: byte-identical)
+  One parameterized SQL statement per request in both (EF's own command log showed exactly one Executed DbCommand; the Dapper statement is one constant).
+  Actual SQL, parameter declarations, plans and reads: sql-comparison.txt, plan-ef.sqlplan, plan-dapper.sqlplan.
+
+2. END-TO-END BENCHMARK (k6, load/authors-with-quotes.js)
+  Workload: 1 VU sends 10 warm-up requests (not reported); the measured scenario starts at 10 s and runs 5 VUs back to back for 60 s; take=50; identical checks for both
+  endpoints (status 200, and 50 authors each with quotes and a matching quoteCount). Order EF, Dapper, Dapper, EF, EF, Dapper; 30 s cooldown between runs; idle gate >= 85 %
+  host CPU idle. Latency percentiles come from the measured scenario only (http_req_duration{scenario:measure}).
+
+  THROUGHPUT DENOMINATOR (corrected). k6's summary `rate` for http_reqs is count / the WHOLE test duration, not count / the 60 s measured window. The measured scenario
+  starts after a 10 s offset, so the whole test lasts ~70.0 s: for every run, measured count / k6 rate = 70.01-70.02 s (and total count / total rate gives the same 70.01-70.02 s).
+  The `req/s` first reported here (EF 133.5, Dapper 146.3) were therefore whole-run rates that include the 10 s warm-up/offset window in which the 5 VUs were not yet running.
+  The measured-window throughput is count / 60 s (approximate: requests already in flight when the 60 s ended are still completed and counted, at most one per VU).
+  The comparison between implementations is unaffected: both use the same denominator, so the ratio (+9.6 %) is the same either way.
+
+  run | impl   | requests | k6 rate (whole ~70 s) | req/s in 60 s window | p50 ms | p95 ms | p99 ms | max ms | failed | checks | host load avg at start | page-outs / swap-outs
+   1  | EF     |    9,605 |        137.2          |        160.1         |  27.2  |  37.2  |  46.1  |  113.1 |   0 %  |  100 % | 2.73 | 397 / 0
+   2  | Dapper |   10,246 |        146.3          |        170.8         |  25.7  |  34.7  |  42.2  |   84.5 |   0 %  |  100 % | 5.17 | 501 / 0
+   3  | Dapper |   10,262 |        146.6          |        171.0         |  25.7  |  34.5  |  40.1  |   71.3 |   0 %  |  100 % | 6.73 | 500 / 0
+   4  | EF     |    9,284 |        132.6          |        154.7         |  28.0  |  38.2  |  51.5  |  239.6 |   0 %  |  100 % | 7.93 | 750 / 5,956
+   5  | EF     |    9,349 |        133.5          |        155.8         |  28.0  |  37.0  |  46.3  |  173.8 |   0 %  |  100 % | 7.68 | 443 / 0
+   6  | Dapper |    9,728 |        138.9          |        162.1         |  26.8  |  37.3  |  46.0  |  282.9 |   0 %  |  100 % | 8.56 | 494 / 12,972
+  Median of the three runs per implementation (load/summarize-results.py recomputes all of this from load/results/*.json):
+    EF     : p50 28.0   p95 37.2   p99 46.3   requests 9,349    k6 rate 133.5/s (whole run)   155.8/s (60 s window)
+    Dapper : p50 25.7   p95 34.7   p99 42.2   requests 10,246   k6 rate 146.3/s (whole run)   170.8/s (60 s window)
+    Dapper vs EF: p50 -8.1 %, p95 -6.7 %, p99 -8.8 %, throughput +9.6 %.
+  Run ranges: p50 EF 27.2-28.0 vs Dapper 25.7-26.8 (do not overlap); p95 EF 37.0-38.2 vs Dapper 34.5-37.3 (overlap); p99 EF 46.1-51.5 vs Dapper 40.1-46.0 (do not overlap, but by 0.1 ms
+  at the closest pair; see the OUTCOME and the conditions below).
+  Conditions: the 85 % idle gate was always met, but the 1-minute host load average rose from 2.7 (run 1) to 8.6 (run 6), and run 4 (EF) and run 6 (Dapper) coincided with swap-outs
+  of 5,956 and 12,972 pages. Interleaving spreads such effects over both implementations but cannot remove them; EF had the quietest start (run 1) and the slowest tail (run 4).
+  Mid-run CPU samples (one `ps` sample per run, indicative only: macOS %CPU is a decayed average): API EF 152 / 159 / 140 %, Dapper 107 / 97 / 87 %; k6 76-96 %;
+  SQL container 97-129 %. The machine was CPU-saturated by design (5 VUs, k6 + API + emulated SQL Server on one host). Raw k6 exports: load/results/.
+  These 60 s runs are NOT compared with the 120 s Day 11 results.
+
+3. QUERY + MATERIALIZATION COMPARISON (temporary harness outside the repository; source copy in benchmark-tools/, not built into the application)
+  Same SQL (the harness verifies the EF statement equals the Dapper text, parameter name aside), same database, same SqlClient pool and connection string, a new
+  DbContext / SqlConnection per iteration as in a request, 300 warm-up iterations of each, then 12 blocks of 100 iterations per implementation with alternating order
+  (EF,Dapper / Dapper,EF / ...): 1,200 measured iterations each. Single caller, no concurrency.
+  Boundary A = create DbContext or SqlConnection -> open -> execute -> read -> fully materialized List<Row> (2,080 rows).
+  Boundary B = A + grouping into the 50 author groups (same code for both). HTTP, JSON serialization and the k6 client are NOT included.
+  impl   | A median | A p95  | A mean | B median | B p95  | B mean | client CPU ms / iteration | allocated KB / iteration
+  EF     |   6.84   | 10.06  |  7.26  |   7.09   | 10.24  |  7.46  |   11.38                   | 3,049
+  Dapper |   6.23   |  9.50  |  6.52  |   6.36   |  9.64  |  6.64  |    6.24                   | 1,362
+  Dapper vs EF: A median -8.9 %, A mean -10.2 %. Dapper's per-block median was lower in 12 of 12 blocks (by 0.02-0.9 ms; the smallest gap was block 11, 6.70 vs 6.72).
+  CPU and allocation are APPROXIMATE HARNESS RESULTS, not application measurements: allocation is the process-wide GC.GetTotalAllocatedBytes delta over a single sequential caller
+  (background threads are included); CPU is the harness process's total processor time over each implementation's blocks (all threads, including SqlClient and thread-pool work).
+  GC mode: the harness project REQUESTS server GC (<ServerGarbageCollector>true</ServerGarbageCollector> in benchmark-tools/Harness.csproj.txt), but the harness's
+  built Harness.runtimeconfig.json contained no System.GC.Server entry and the running harness reported GCSettings.IsServerGC = False, so the measured harness ran with
+  workstation GC. Why the requested setting did not reach the runtime configuration was not investigated and the cause is unknown. The application is CONFIGURED for
+  server GC (System.GC.Server: true in its runtimeconfig.json); its actual runtime mode was not queried during these runs. The harness and the application may therefore have
+  used different GC modes, so absolute allocation and CPU figures can differ in the application. The harness figures show only the direction of the client-side cost
+  (about half the allocation and CPU per iteration in this harness); they are not an end-to-end allocation claim for the endpoint.
+  Database side during the same window (sql-comparison.txt section 3): EF 5.14 ms, Dapper 4.92 ms worker time per execution, identical plan hash and identical average logical reads.
+  The database-side figures (server worker CPU time from sys.dm_exec_query_stats) and the harness boundary A (client wall-clock time from creating the context/connection to a
+  materialized list) are different measurements and are reported separately; they are not subtracted from one another and no application overhead is derived from them.
+  What the two sets of numbers show together: the database does the same work for both (same plan, same reads, similar server time per execution), while the client-side
+  wall-clock time, allocation and CPU measured in the harness are lower for Dapper. That is consistent with Dapper having less client-side overhead, but this evidence
+  does not quantify that overhead or isolate which client-side step is responsible.
+
+4. DATABASE SIDE (three different read counts; see sql-comparison.txt for how each was taken)
+  Identical plan for both statements: QueryPlanHash 0x41B8A025DA4A1446, same operators, same indexes IX_Quotes_Author + IX_Quotes_Author_Covering.
+    327  logical reads = the sum of the plan's per-operator counters (12 on the index scan + 315 on the 50 index seeks), from the actual plan XML of one execution
+    363  logical reads = STATISTICS IO "Table 'Quotes' ... logical reads" for the same single execution (scan count 51); the 36-read gap to 327 was not investigated
+    342.6 logical reads = the average per execution over 1,500 executions each, from sys.dm_exec_query_stats deltas during the harness window
+  The three numbers measure different things and are not interchangeable; EF and Dapper are identical under each of them. Nothing was cleared, rebuilt, updated or created.
+
+5. DID THE PERFORMANCE DATABASE CHANGE?  No. Before and after the benchmark, a read-only snapshot was identical: database list and collations, 10,000 quotes / 0 deleted /
+  350 authors, CHECKSUM_AGG(Id, Author, Text, IsDeleted) = -230530102, migration history, the three indexes, Author column length 400 bytes.
+
+6. IS THE IMPROVEMENT MEANINGFUL?
+  Measured: modest. Under 5-VU CPU saturation Dapper served ~10 % more requests with ~8 % lower median latency; in the single-caller harness the median of boundary A was ~9 % lower
+  (6.23 vs 6.84 ms) with about half the allocation and CPU. The absolute differences are about 0.6 ms in the harness and about 2.3 ms at p50 end to end under contention. That is far
+  smaller than the Day 11 gain from fixing the query (N+1 -> one join + covering index), which was an order of magnitude. Whether Dapper wins at p99 is not established by this evidence.
+  What the evidence supports: the database work is identical, and the results are consistent with the Dapper endpoint having less client-side overhead per request. What it does NOT
+  do is quantify that overhead or isolate WHICH part of the work accounts for the difference. The two endpoints differ in several ways: the EF endpoint resolves a scoped DbContext, runs EF's query pipeline (cache lookup, command
+  building, EF's reader and materializer), whereas the Dapper endpoint opens its own SqlConnection and uses Dapper's cached reader. The harness boundary A includes both context/connection
+  creation and materialization; the end-to-end runs also include DI, routing and JSON serialization, and are subject to host noise. No part of the measured latency difference is
+  attributed exclusively to Dapper's materialization.
+
+7. LIMITATIONS
+  - One host runs k6, the API and an amd64-emulated SQL Server; the machine was CPU-saturated and memory-pressured. Host load average rose across the series and two runs coincided
+    with swap-outs. The interleaved order spreads these effects but cannot remove them.
+  - Three runs per implementation. p50 and throughput separate in all three-against-three comparisons; p95 ranges overlap; p99 ranges are separated by only 0.1 ms at the closest pair.
+  - ps %CPU is indicative only. The harness's allocation and CPU figures are approximate and come from a different process than the application (workstation vs server GC).
+  - Dapper bypasses EF logging and EF tracing: neither the EF command log nor EF's OpenTelemetry instrumentation sees it (the Dapper request has no SQL log line).
+  - The two query copies must be kept equal by hand; Quotes.Tests.Integration/Perf/DapperQueryEquivalenceTests.cs asserts equivalence on SQL Server.
+  - No Span<T> or memory primitives were used or needed: nothing measured pointed to buffer handling.
+
+REPRODUCIBILITY
+  Scripts take their locations from where they live (load/, benchmark-tools/) and these optional environment variables: QUOTES_SQL_CONTAINER (default quotes-n1-sql),
+  BENCH_OUT (output folder of bench-interleaved.sh; default a new timestamped folder under $TMPDIR so committed results are not overwritten), QUOTES_API_DLL and HARNESS_WORK
+  (run-harness.sh). The SQL password is read from the container's own environment at run time (docker exec ... printenv MSSQL_SA_PASSWORD); no credentials are stored anywhere.
+  The measured series was run with earlier copies of these scripts that had the same workload, order, timings and gates but session-specific absolute paths; the paths were
+  replaced afterwards by the script-relative and environment-variable forms, and the corrected scripts were syntax-checked but NOT re-executed (benchmarks were not rerun).
+  benchmark-tools/dapper-statement.sql is the exact statement file the harness read; it is identical to the DapperSql constant in Extensions/PerfDapperEndpoint.cs.
+
+EVIDENCE FILES (all under Day12/piece2/QuotesApi)
+  load/authors-with-quotes.js, load/bench-interleaved.sh, load/start-profiling-app.sh, load/summarize-results.py, load/results/ (6 k6 exports + run-conditions.txt),
+  sql-comparison.txt, plan-ef.sqlplan, plan-dapper.sqlplan, perf-plan-capture.sql, benchmark-tools/ (harness source as .txt, run-harness.sh, dapper-statement.sql), this file.

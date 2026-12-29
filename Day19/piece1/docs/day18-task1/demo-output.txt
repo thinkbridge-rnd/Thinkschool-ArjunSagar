@@ -1,0 +1,34 @@
+== 1. The response does not wait for the 3 s job
+09:31:47.299  quotes in the API: 12
+09:31:47.341  POST /api/quotes/import
+              {"jobId":"34fc4225-bd24-4eb1-9105-4d9f5516fc20","quoteCount":2}
+              HTTP 202 in 0.022226 s
+09:31:47.386  quotes in the API: 12   (job still running)
+
+== 2. The imported quotes appear
+09:31:50.532  quotes in the API: 14
+[{'id': 13, 'author': 'Ada Lovelace', 'text': 'Demo import one'}, {'id': 14, 'author': 'Grace Hopper', 'text': 'Demo import two'}]
+
+== 3. SIGTERM with one job running and one waiting
+09:31:50.596  POST /api/quotes/import
+              {"jobId":"b8d17b27-2ac8-4353-8199-2863a00fe9e6","quoteCount":1}
+              HTTP 202 in 0.002532 s
+09:31:50.624  POST /api/quotes/import
+              {"jobId":"23c995cf-faa9-441e-8dff-ec0bb39ae820","quoteCount":1}
+              HTTP 202 in 0.001988 s
+09:31:51.157  kill -TERM
+09:31:51.187  process ended with exit code 0
+              rows in the database file: 14, from the interrupted jobs: 0
+
+== API log (UTC offset as logged)
+09:31:47.369 Info Import job 34fc4225-bd24-4eb1-9105-4d9f5516fc20 accepted with 2 quotes
+09:31:47.371 Info HTTP "POST" "/api/quotes/import" responded 202 in 21.4604 ms
+09:31:50.373 Info Import job 34fc4225-bd24-4eb1-9105-4d9f5516fc20 completed: 2 quotes saved
+09:31:50.607 Info Import job b8d17b27-2ac8-4353-8199-2863a00fe9e6 accepted with 1 quotes
+09:31:50.607 Info HTTP "POST" "/api/quotes/import" responded 202 in 1.6883 ms
+09:31:50.634 Info Import job 23c995cf-faa9-441e-8dff-ec0bb39ae820 accepted with 1 quotes
+09:31:50.634 Info HTTP "POST" "/api/quotes/import" responded 202 in 1.2365 ms
+09:31:51.160 Warn Import job b8d17b27-2ac8-4353-8199-2863a00fe9e6 interrupted by shutdown before completion was confirmed
+09:31:51.160 Info Application is shutting down...
+09:31:51.163 Warn Import job 23c995cf-faa9-441e-8dff-ec0bb39ae820 abandoned by shutdown: it was never started
+09:31:51.163 Info Quote import worker stopped
