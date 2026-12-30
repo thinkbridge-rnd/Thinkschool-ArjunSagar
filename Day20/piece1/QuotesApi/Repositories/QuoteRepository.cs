@@ -1,16 +1,20 @@
 using Microsoft.EntityFrameworkCore;
 using QuotesApi.Data;
 using QuotesApi.Models;
+using QuotesApi.Outbox;
+using QuotesApi.Services;
 
 namespace QuotesApi.Repositories;
 
 public class QuoteRepository : IQuoteRepository
 {
     private readonly QuotesDbContext _db;
+    private readonly IClock _clock;
 
-    public QuoteRepository(QuotesDbContext db)
+    public QuoteRepository(QuotesDbContext db, IClock clock)
     {
         _db = db;
+        _clock = clock;
     }
 
     public async Task<List<Quote>> GetAllAsync(
@@ -47,8 +51,17 @@ public class QuoteRepository : IQuoteRepository
     public async Task<Quote> CreateAsync(
         Quote quote, CancellationToken ct)
     {
+        // One transaction for the quote and its event: both are committed or neither is. An exception before the commit
+        // disposes the transaction, which rolls it back.
+        await using var transaction = await _db.Database.BeginTransactionAsync(ct);
+
         _db.Quotes.Add(quote);
+        await _db.SaveChangesAsync(ct); // the database generates quote.Id, which the event needs
+
+        _db.OutboxMessages.Add(OutboxMessage.ForQuote(quote, _clock.UtcNow));
         await _db.SaveChangesAsync(ct);
+
+        await transaction.CommitAsync(ct);
         return quote;
     }
 

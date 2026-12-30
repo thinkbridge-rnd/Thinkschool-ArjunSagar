@@ -8,11 +8,11 @@ using QuotesMessaging;
 
 const string Usage = """
     Set ServiceBus__Namespace to <name>.servicebus.windows.net and sign in with 'az login'.
-      worker --subscription author-stats|quote-audit --name <worker> [--work-ms 300]
+      worker --subscription author-stats --name <worker> [--work-ms 300]
       publish           [--start 1] [--count 20]   distinct events
       publish-duplicate [--start 1] [--count 1]    every event twice, with the same MessageId
       publish-poison    [--start 1]                an event without an author
-      dlq                                          peek both dead-letter queues
+      dlq                                          peek the dead-letter queue
       counts                                       show the consumers' database
     Add --db <file> to choose the database (default quotes-messaging.db).
     """;

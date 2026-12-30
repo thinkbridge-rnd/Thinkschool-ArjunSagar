@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using QuotesApi.Models;
+using QuotesApi.Outbox;
 
 namespace QuotesApi.Data;
 
@@ -24,6 +25,8 @@ public class QuotesDbContext : DbContext
     public DbSet<User> Users => Set<User>();
 
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+
+    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -64,6 +67,18 @@ public class QuotesDbContext : DbContext
                 .WithMany()
                 .HasForeignKey(t => t.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<OutboxMessage>(entity =>
+        {
+            entity.HasKey(m => m.EventId);
+            entity.Property(m => m.EventId).ValueGeneratedNever();
+            entity.Property(m => m.Payload).IsRequired();
+
+            // The relay only looks for pending events, so sent ones stay out of the index.
+            entity.HasIndex(m => m.CreatedAtUtc)
+                .HasDatabaseName("IX_OutboxMessages_Pending")
+                .HasFilter("SentAtUtc IS NULL");
         });
 
         modelBuilder.Entity<Collection>(entity =>

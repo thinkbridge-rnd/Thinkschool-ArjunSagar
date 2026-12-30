@@ -1,5 +1,7 @@
 # Day 19 Task 1: Service Bus topic, competing consumers and dead-letter queue
 
+> Day 20: this copy now uses the topic `quote-events-day20`, with only the `author-stats` subscription, and consumes events from the QuotesApi outbox. See [docs/day20-task1](../docs/day20-task1/README.md). The text below describes Day 19.
+
 A standalone demo. `QuotesApi`, the gateway and the Angular app are unchanged and do not use it.
 
 ```

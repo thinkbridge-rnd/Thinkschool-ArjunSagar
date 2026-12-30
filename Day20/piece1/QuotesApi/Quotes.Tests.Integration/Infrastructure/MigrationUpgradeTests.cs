@@ -8,14 +8,14 @@ using QuotesApi.Data;
 namespace Quotes.Tests.Integration;
 
 /// <summary>
-/// Upgrade path of the latest migration (BoundAuthorAndIndex) on the active provider, using a disposable database:
+/// Upgrade path of the latest migration (AddOutbox) on the active provider, using a disposable database:
 /// migrate to the previous migration, insert rows, migrate to the latest, and check the rows survived and the model has no pending changes.
 /// Fresh creation through the whole history is already covered by DatabaseSetupTests.
 /// </summary>
 [Collection(IntegrationCollection.Name)]
 public class MigrationUpgradeTests
 {
-    private const string Latest = "BoundAuthorAndIndex";
+    private const string Latest = "AddOutbox";
 
     [Fact]
     public async Task LatestMigration_PreservesExistingRows_AndLeavesNoPendingModelChanges()

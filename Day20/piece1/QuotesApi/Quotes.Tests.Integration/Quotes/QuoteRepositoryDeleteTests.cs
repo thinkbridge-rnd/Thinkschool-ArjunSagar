@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using QuotesApi.Data;
 using QuotesApi.Models;
 using QuotesApi.Repositories;
+using QuotesApi.Services;
 
 namespace Quotes.Tests.Integration;
 
@@ -31,7 +32,7 @@ public class QuoteRepositoryDeleteTests : IDisposable
     {
         var db = scope.ServiceProvider.GetRequiredService<QuotesDbContext>();
         var quote = Quote.Create("Author", "Text", new QuoteOwner("https://issuer.test", "owner-1")).Quote!;
-        await new QuoteRepository(db).CreateAsync(quote, default);
+        await new QuoteRepository(db, _factory.Clock).CreateAsync(quote, default);
         return quote.Id;
     }
 
@@ -42,7 +43,7 @@ public class QuoteRepositoryDeleteTests : IDisposable
         var id = await InsertQuoteAsync(scope);
         var db = scope.ServiceProvider.GetRequiredService<QuotesDbContext>();
 
-        var deleted = await new QuoteRepository(db).DeleteAsync(id, default);
+        var deleted = await new QuoteRepository(db, _factory.Clock).DeleteAsync(id, default);
 
         Assert.True(deleted);
         Assert.True((await db.Quotes.IgnoreQueryFilters().AsNoTracking().SingleAsync(q => q.Id == id)).IsDeleted);
@@ -56,7 +57,7 @@ public class QuoteRepositoryDeleteTests : IDisposable
         var existing = await InsertQuoteAsync(scope);
         var db = scope.ServiceProvider.GetRequiredService<QuotesDbContext>();
 
-        var deleted = await new QuoteRepository(db).DeleteAsync(987654, default);
+        var deleted = await new QuoteRepository(db, _factory.Clock).DeleteAsync(987654, default);
 
         Assert.False(deleted);
         Assert.False((await db.Quotes.IgnoreQueryFilters().AsNoTracking().SingleAsync(q => q.Id == existing)).IsDeleted);
@@ -67,7 +68,7 @@ public class QuoteRepositoryDeleteTests : IDisposable
     {
         await using var scope = _factory.Services.CreateAsyncScope();
         var id = await InsertQuoteAsync(scope);
-        var repository = new QuoteRepository(scope.ServiceProvider.GetRequiredService<QuotesDbContext>());
+        var repository = new QuoteRepository(scope.ServiceProvider.GetRequiredService<QuotesDbContext>(), _factory.Clock);
         Assert.True(await repository.DeleteAsync(id, default));
 
         Assert.False(await repository.DeleteAsync(id, default));
@@ -93,9 +94,9 @@ public class QuoteRepositoryDeleteTests : IDisposable
     }
 
     /// <summary>The real repository, except that DeleteAsync first lets a competing request delete the same quote.</summary>
-    private sealed class RacingQuoteRepository(QuotesDbContext db, IServiceScopeFactory scopes) : IQuoteRepository
+    private sealed class RacingQuoteRepository(QuotesDbContext db, IClock clock, IServiceScopeFactory scopes) : IQuoteRepository
     {
-        private readonly QuoteRepository _inner = new(db);
+        private readonly QuoteRepository _inner = new(db, clock);
 
         public Task<List<Quote>> GetAllAsync(int page, int size, CancellationToken ct) => _inner.GetAllAsync(page, size, ct);
         public Task<Quote?> GetByIdAsync(int id, CancellationToken ct) => _inner.GetByIdAsync(id, ct);
@@ -106,7 +107,7 @@ public class QuoteRepositoryDeleteTests : IDisposable
         {
             await using (var other = scopes.CreateAsyncScope())
             {
-                var competing = new QuoteRepository(other.ServiceProvider.GetRequiredService<QuotesDbContext>());
+                var competing = new QuoteRepository(other.ServiceProvider.GetRequiredService<QuotesDbContext>(), clock);
                 if (!await competing.DeleteAsync(id, ct)) throw new InvalidOperationException("The competing delete should win.");
             }
             return await _inner.DeleteAsync(id, ct);

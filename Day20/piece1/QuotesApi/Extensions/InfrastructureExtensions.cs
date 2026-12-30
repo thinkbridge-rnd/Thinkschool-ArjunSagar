@@ -55,6 +55,8 @@ public static class InfrastructureExtensions
         services.AddScoped<IQuoteImporter, QuoteImporter>();
         services.AddHostedService<QuoteImportWorker>();
 
+        services.AddOutbox(configuration);
+
         services.AddJwtAuth(configuration);
 
         return services;

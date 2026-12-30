@@ -98,7 +98,13 @@ public static class AzureMonitorExtensions
         if (!Uri.TryCreate(settings.KeyVaultUri, UriKind.Absolute, out var vault) || vault.Scheme != Uri.UriSchemeHttps)
             throw new InvalidOperationException("Azure:KeyVaultUri must be an absolute https URL.");
 
-        TokenCredential credential = settings.Credential switch
+        var options = new SecretClientOptions { Retry = { MaxRetries = 2, NetworkTimeout = TimeSpan.FromSeconds(15) } };
+        return new SecretClient(vault, CreateCredential(settings), options).GetSecret(settings.SecretName).Value.Value;
+    }
+
+    /// <summary>Also used by the outbox relay for Service Bus.</summary>
+    internal static TokenCredential CreateCredential(AzureSettings settings) =>
+        settings.Credential switch
         {
             AzureSettings.AzureCli => new AzureCliCredential(new AzureCliCredentialOptions { TenantId = settings.TenantId }),
             AzureSettings.ManagedIdentity => new ManagedIdentityCredential(
@@ -107,10 +113,6 @@ public static class AzureMonitorExtensions
                     : ManagedIdentityId.FromUserAssignedClientId(settings.ManagedIdentityClientId)),
             _ => throw new InvalidOperationException("Azure:Credential must be 'AzureCli' or 'ManagedIdentity'."),
         };
-
-        var options = new SecretClientOptions { Retry = { MaxRetries = 2, NetworkTimeout = TimeSpan.FromSeconds(15) } };
-        return new SecretClient(vault, credential, options).GetSecret(settings.SecretName).Value.Value;
-    }
 
     /// <summary>
     /// Serilog owns logging, so the OpenTelemetry logger provider is never called by Microsoft.Extensions.Logging. This forwards every

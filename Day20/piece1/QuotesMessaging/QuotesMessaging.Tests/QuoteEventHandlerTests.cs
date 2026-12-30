@@ -11,11 +11,11 @@ public sealed class QuoteEventHandlerTests : IDisposable
 
     public void Dispose() => _db.Dispose();
 
-    private Task HandleAsync(QuotePublished e, int workMs = 0, CancellationToken ct = default)
+    private Task HandleAsync(QuotePublished e, int workMs = 0, CancellationToken ct = default, string? messageId = null)
     {
         var handler = new QuoteEventHandler(_db.Store, new WorkerOptions("test", Topology.AuthorStats, workMs),
             NullLogger<QuoteEventHandler>.Instance);
-        var message = ServiceBusModelFactory.ServiceBusReceivedMessage(BinaryData.FromObjectAsJson(e), messageId: e.MessageId);
+        var message = ServiceBusModelFactory.ServiceBusReceivedMessage(BinaryData.FromObjectAsJson(e), messageId: messageId ?? e.MessageId);
         return handler.HandleAsync(new ProcessMessageEventArgs(message, _receiver, ct));
     }
 
@@ -29,6 +29,19 @@ public sealed class QuoteEventHandlerTests : IDisposable
 
         Assert.Equal(["complete"], _receiver.Settlements);
         Assert.Equal("1", totalWhenCompleted);
+    }
+
+    [Fact]
+    public async Task Deduplication_UsesTheBrokerMessageId_NotTheQuoteId()
+    {
+        var (first, second) = ($"{Guid.NewGuid()}", $"{Guid.NewGuid()}"); // outbox event ids
+
+        await HandleAsync(new(1, "Ada", "Text"), messageId: first);
+        await HandleAsync(new(1, "Ada", "Text"), messageId: first);  // the relay published the same event twice
+        Assert.Equal("1", _db.AuthorTotal);
+
+        await HandleAsync(new(1, "Ada", "Text"), messageId: second); // another event, although the QuoteId is the same
+        Assert.Equal("2", _db.AuthorTotal);
     }
 
     [Fact]

@@ -82,6 +82,8 @@ public sealed class QuotesApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("OpenTelemetry:ExportEnabled", "false");
         // Same for Azure: test hosts never read Key Vault or send anything to Application Insights, whatever the environment says.
         builder.UseSetting("Azure:Enabled", "false");
+        // And no test host runs the outbox relay: tests that need it create one with a fake sender.
+        builder.UseSetting("Outbox:Enabled", "false");
         TestAuth.Configure(builder, _sqlServerConnectionString
             ?? (_filePath is null ? "DataSource=:memory:" : $"Data Source={_filePath}"));
         if (_sqlServerConnectionString is not null)
