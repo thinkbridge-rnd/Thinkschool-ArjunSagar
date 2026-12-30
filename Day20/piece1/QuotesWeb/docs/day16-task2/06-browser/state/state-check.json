@@ -1,0 +1,194 @@
+{
+  "store": {
+    "results": [
+      {
+        "what": "loading: skeleton, summary and title say so",
+        "ok": true
+      },
+      {
+        "what": "the real API answers an empty library with []",
+        "ok": true
+      },
+      {
+        "what": "empty library: \"No quotes yet\", also while searching",
+        "ok": true
+      },
+      {
+        "what": "axe: no violations on the empty library (includes colour contrast)",
+        "ok": true,
+        "seen": []
+      },
+      {
+        "what": "creation during a list request: the older real answer lacks the quote, the newer has it",
+        "ok": true,
+        "seen": [
+          {
+            "id": "73609.15",
+            "method": "GET",
+            "path": "/api/quotes?page=1&size=10",
+            "auth": false,
+            "failed": "canceled"
+          },
+          {
+            "id": "73609.17",
+            "method": "GET",
+            "path": "/api/quotes?page=1&size=10",
+            "auth": false,
+            "status": 200
+          }
+        ]
+      },
+      {
+        "what": "until the newer answer arrives: still loading, created quote not inserted",
+        "ok": true
+      },
+      {
+        "what": "result: quote 1, not overwritten by the older answer",
+        "ok": true
+      },
+      {
+        "what": "two creations close together: the first reload was cancelled, the list is still loading",
+        "ok": true
+      },
+      {
+        "what": "11 quotes: quote 11 (\"AAA…\") is not on page 1, because the API orders by id",
+        "ok": true
+      },
+      {
+        "what": "Next: quote 11 is on page 2",
+        "ok": true
+      },
+      {
+        "what": "three Refresh clicks: the first two requests cancelled, the last alive",
+        "ok": true,
+        "seen": [
+          "canceled",
+          "canceled",
+          "alive"
+        ]
+      },
+      {
+        "what": "search while loading: sends nothing, still loading",
+        "ok": true
+      },
+      {
+        "what": "the filter applies to what then loads",
+        "ok": true,
+        "seen": "1 of 10 on this page match · Page 1"
+      },
+      {
+        "what": "no matches is not \"empty\": it offers Clear search",
+        "ok": true
+      },
+      {
+        "what": "page 2 fails: error for page 2, no old quotes shown",
+        "ok": true
+      },
+      {
+        "what": "axe: no violations on the error state (includes colour contrast)",
+        "ok": true,
+        "seen": []
+      },
+      {
+        "what": "Retry repeats page 2",
+        "ok": true
+      },
+      {
+        "what": "Refresh while a retry waits: 503, one new 200, the old retry never sent",
+        "ok": true,
+        "seen": "503,200"
+      },
+      {
+        "what": "creation while a retry waits: 503, one new 200, the old retry never sent",
+        "ok": true,
+        "seen": "503,200"
+      },
+      {
+        "what": "left alone, a 503 is still retried automatically",
+        "ok": true,
+        "seen": [
+          503,
+          503,
+          200
+        ]
+      },
+      {
+        "what": "leaving during a request cancels it",
+        "ok": true
+      },
+      {
+        "what": "nothing is requested while away",
+        "ok": true
+      },
+      {
+        "what": "back: loading, not the old quotes",
+        "ok": true
+      },
+      {
+        "what": "back: one fresh request for the same page; search kept",
+        "ok": true
+      },
+      {
+        "what": "leaving while a retry waits: it is never sent",
+        "ok": true
+      },
+      {
+        "what": "Next ignored during a Refresh: page 2 not requested, quote 3 stays open",
+        "ok": true
+      },
+      {
+        "what": "Next accepted: page 2, the quote is closed",
+        "ok": true
+      },
+      {
+        "what": "no console error, warning or unhandled exception",
+        "ok": true,
+        "seen": []
+      }
+    ],
+    "notes": {
+      "creationRelease": [
+        "gone",
+        "delivered"
+      ],
+      "listRequests": [
+        "/api/quotes?page=1&size=10 200",
+        "/api/quotes?page=1&size=10 canceled",
+        "/api/quotes?page=1&size=10 200",
+        "/api/quotes?page=1&size=10 200",
+        "/api/quotes?page=1&size=10 200",
+        "/api/quotes?page=1&size=10 200",
+        "/api/quotes?page=1&size=10 200",
+        "/api/quotes?page=1&size=10 200",
+        "/api/quotes?page=1&size=10 200",
+        "/api/quotes?page=1&size=10 200",
+        "/api/quotes?page=1&size=10 200",
+        "/api/quotes?page=1&size=10 canceled",
+        "/api/quotes?page=1&size=10 200",
+        "/api/quotes?page=2&size=10 200",
+        "/api/quotes?page=1&size=10 200",
+        "/api/quotes?page=1&size=10 canceled",
+        "/api/quotes?page=1&size=10 canceled",
+        "/api/quotes?page=1&size=10 200",
+        "/api/quotes?page=2&size=10 500",
+        "/api/quotes?page=2&size=10 200",
+        "/api/quotes?page=1&size=10 200",
+        "/api/quotes?page=1&size=10 503",
+        "/api/quotes?page=1&size=10 200",
+        "/api/quotes?page=1&size=10 503",
+        "/api/quotes?page=1&size=10 200",
+        "/api/quotes?page=1&size=10 503",
+        "/api/quotes?page=1&size=10 503",
+        "/api/quotes?page=1&size=10 200",
+        "/api/quotes?page=2&size=10 200",
+        "/api/quotes?page=2&size=10 canceled",
+        "/api/quotes?page=2&size=10 200",
+        "/api/quotes?page=2&size=10 503",
+        "/api/quotes?page=2&size=10 200",
+        "/api/quotes?page=1&size=10 200",
+        "/api/quotes?page=1&size=10 200",
+        "/api/quotes?page=2&size=10 200"
+      ]
+    }
+  }
+}
