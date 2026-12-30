@@ -1,0 +1,16 @@
+DLQ quote-events/Subscriptions/author-stats/$DeadLetterQueue
+  MessageId:        quote-published-901
+  SequenceNumber:   41
+  DeliveryCount:    3
+  DeadLetterReason: MaxDeliveryCountExceeded
+  Description:      Message could not be consumed after 3 delivery attempts.
+  EnqueuedTimeUtc:  2026-12-29T04:53:01.6470000Z
+  Body:             {"QuoteId":901,"Author":"","Text":"This event has no author.","MessageId":"quote-published-901"}
+DLQ quote-events/Subscriptions/quote-audit/$DeadLetterQueue
+  MessageId:        quote-published-901
+  SequenceNumber:   41
+  DeliveryCount:    3
+  DeadLetterReason: MaxDeliveryCountExceeded
+  Description:      Message could not be consumed after 3 delivery attempts.
+  EnqueuedTimeUtc:  2026-12-29T04:53:01.6470000Z
+  Body:             {"QuoteId":901,"Author":"","Text":"This event has no author.","MessageId":"quote-published-901"}

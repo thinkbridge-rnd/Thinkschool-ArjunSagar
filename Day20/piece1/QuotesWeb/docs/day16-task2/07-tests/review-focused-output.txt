@@ -1,0 +1,121 @@
+ ✓ |QuotesWeb| src/app/quotes/quotes.store.spec.ts > QuotesStore — states > sends nothing until load(), then goes from loading to list 13ms
+ ✓ |QuotesWeb| src/app/quotes/quotes.store.spec.ts > QuotesStore — states > tells an empty library from a search without matches 2ms
+ ✓ |QuotesWeb| src/app/quotes/quotes.store.spec.ts > QuotesStore — states > error → Retry → list; the message exists only while the latest request has failed 2ms
+ ✓ |QuotesWeb| src/app/quotes/quotes.store.spec.ts > QuotesStore — states > filters by author or text, ignoring case and surrounding spaces, without a request 1ms
+ ✓ |QuotesWeb| src/app/quotes/quotes.store.spec.ts > QuotesStore — pages > commits the page together with its quotes, only when the response arrives 2ms
+ ✓ |QuotesWeb| src/app/quotes/quotes.store.spec.ts > QuotesStore — pages > a failed page keeps the loaded page and its quotes; Retry asks for the failed page, not the loaded one 1ms
+ ✓ |QuotesWeb| src/app/quotes/quotes.store.spec.ts > QuotesStore — pages > ignores page changes that are not possible, reports that, and requests nothing 1ms
+ ✓ |QuotesWeb| src/app/quotes/quotes.store.spec.ts > QuotesStore — pages > two Next in a row move one page: the second is ignored while the first is pending 1ms
+ ✓ |QuotesWeb| src/app/quotes/quotes.store.spec.ts > QuotesStore — pages > exactly ten quotes: page 2 may be offered and turn out empty; Previous leads back 1ms
+ ✓ |QuotesWeb| src/app/quotes/quotes.store.spec.ts > QuotesStore — concurrent updates > a newer load supersedes a pending one: the old subscription is cancelled and only the new answer is stored 1ms
+ ✓ |QuotesWeb| src/app/quotes/quotes.store.spec.ts > QuotesStore — concurrent updates > several loads close together: one stays alive, and loading ends once, with its answer 1ms
+ ✓ |QuotesWeb| src/app/quotes/quotes.store.spec.ts > QuotesStore — concurrent updates > a load while page 2 is pending asks for page 2 again, not for the page still displayed 1ms
+ ✓ |QuotesWeb| src/app/quotes/quotes.store.spec.ts > QuotesStore — concurrent updates > a load while a retry is waiting drops the timer: one new request now, nothing later 2ms
+ ✓ |QuotesWeb| src/app/quotes/quotes.store.spec.ts > QuotesStore — concurrent updates > a search typed during a request filters what that request loads, without a second request 1ms
+ ✓ |QuotesWeb| src/app/quotes/quotes.store.spec.ts > QuotesStore — lifetime > leaving the page cancels the pending request 1ms
+ ✓ |QuotesWeb| src/app/quotes/quotes.store.spec.ts > QuotesStore — lifetime > leaving the page cancels a waiting retry 1ms
+ ✓ |QuotesWeb| src/app/quotes/quotes.store.spec.ts > QuotesStore — lifetime > a new visit starts loading, without the old quotes, at the same page and search 1ms
+ ✓ |QuotesWeb| src/app/quotes/quotes.store.spec.ts > QuotesStore — encapsulation > exposes no writable signal at runtime 1ms
+ ✓ |QuotesWeb| src/app/quotes/quotes.store.spec.ts > QuotesStore — encapsulation > does not compile when a consumer changes quotes in place (compile-time only: readonly types are not frozen objects) 0ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — filteredQuotes computed > recomputes when only the quotes signal changes 69ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — filteredQuotes computed > recomputes when only the search-term signal changes 11ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — filteredQuotes computed > matches author and text case-insensitively and trims the term 9ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Routes > "/" shows the list and requests only the list 91ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — requests and states > requests GET /api/quotes?page=1&size=10 and shows loading, then the quotes 21ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — requests and states > shows the empty state for an empty API response, not the no-matches state 10ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — requests and states > shows a distinct no-matches state with a working clear-search action 15ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — requests and states > shows an error, then Retry repeats the failed request and recovers 18ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — requests and states > destroying the explorer while a retry is pending cancels the retry timer 8ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — requests and states > reports an unreachable API (network error) and still recovers 12ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — pagination > moves Next and Previous with the right page params 22ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — pagination > disables Next on a short page 10ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Routes > "" shows the list and requests only the list 17ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Routes > "/quotes" shows the list and requests only the list 15ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Routes > "/quotes/" shows the list and requests only the list 16ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Routes > "/quotes//" shows the list and requests only the list 15ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Routes > "/quotes/?x=1" shows the list and requests only the list 14ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Routes > navigating inside the app to /quotes/ is the list too (signed in: true) 33ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — pagination > handles an empty page after an exactly full last page, and can go back 20ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — pagination > does not claim a last page: an empty page can be followed by another empty page, and Back keeps working 42ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — pagination > keeps the committed page when a navigation fails, and Retry repeats the failed page 15ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — search, refresh, cancellation > Refresh reloads the current page and keeps the search term 13ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — search, refresh, cancellation > cancels a superseded request and shows only the latest response 11ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Routes > navigating inside the app to /quotes/ is the list too (signed in: false) 31ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Routes > /nope is "Page not found", without the quotes heading or any request 16ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Routes > /quotes/5/edit is "Page not found", without the quotes heading or any request 12ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Routes > /api/quotes/5 is "Page not found", without the quotes heading or any request 10ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > authGuard > signed out: a click on View details redirects to /sign-in, and neither the chunk nor the quote is requested 35ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — matching count and document title (effect) > keeps document.title in step with the matching count and page 17ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — matching count and document title (effect) > reports loading for the requested page while a navigation is pending 13ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — matching count and document title (effect) > reports unavailable for the failed target page, then recovers through Retry 19ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — zoneless rendering > runs without zone.js and renders signal updates through the normal scheduler 9ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — quote detail panel > selecting a card fetches GET /api/quotes/{id} and shows that response (not the list object) in a named region 31ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — quote detail panel > moves focus to the panel heading when a quote is selected, and does not refetch when it is selected again 16ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — quote detail panel > rapid A then B: the request for A is cancelled and only B is ever shown 13ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > authGuard > signed out: a direct URL redirects too; signing in then opens that quote 49ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > authGuard > signed in: the quote opens 33ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > authGuard > signing in through the header dialog while on /sign-in continues to the quote as well 24ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — quote detail panel > Close cancels the pending request and returns focus to the card that opened the panel 13ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — quote detail panel > search keeps the open panel; if the opening card is filtered out, closing falls back to the search box 19ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — quote detail panel > Escape only closes the panel when pressed inside it 11ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — quote detail panel > changing page closes the panel and cancels its pending request 15ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — quote detail panel > Refresh reloads the list and re-fetches the open quote 18ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — quote detail panel > a quote deleted before Refresh shows "no longer available"; closing falls back to the search box 18ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — list and detail interleaving > the detail can resolve while the list reload is still pending, without disturbing either 21ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — list and detail interleaving > a detail error does not put the list into an error state 13ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — list and detail interleaving > a list error does not disturb a loaded detail panel, and list Retry does not refetch the detail 18ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — after a quote is created elsewhere > reloadAfterCreate re-requests the current page and keeps the page number, search term and open detail 19ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — after a quote is created elsewhere > reloadAfterCreate shows the new quote when it lands on the current page 10ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — after a quote is created elsewhere > openQuote opens the detail panel for a quote that is not on the current page, fetching it by id 15ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — presentation of long values > keeps the complete 200-character author and 1000-character text in the DOM (CSS clamps; nothing is cut in code) 7ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — presentation of long values > shows author initials in the avatar 7ms
+ ✓ |QuotesWeb| src/app/quotes/quote-explorer.spec.ts > QuoteExplorer — presentation of long values > shows the detail placeholder only while no quote is selected 10ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > authGuard > Back after signing in returns to the list, not to /sign-in; page and search survive the detour 73ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > authGuard > a hostile returnUrl ends at /quotes 31ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > authGuard > /sign-in while signed in continues to the destination without showing the form 13ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Route parameter > /quotes/0 explains the link is invalid and sends no detail request 22ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Route parameter > /quotes/-1 explains the link is invalid and sends no detail request 24ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Route parameter > /quotes/abc explains the link is invalid and sends no detail request 20ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Route parameter > /quotes/1.5 explains the link is invalid and sends no detail request 19ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Route parameter > /quotes/1e0 explains the link is invalid and sends no detail request 19ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Route parameter > /quotes/01 explains the link is invalid and sends no detail request 19ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Route parameter > /quotes/+1 explains the link is invalid and sends no detail request 20ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Route parameter > /quotes/%201 explains the link is invalid and sends no detail request 19ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Route parameter > /quotes/2147483648 explains the link is invalid and sends no detail request 18ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Route parameter > /quotes/%2F explains the link is invalid and sends no detail request 18ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Route parameter > /quotes/..%2F5 explains the link is invalid and sends no detail request 18ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Route parameter > /quotes/5%2F6 explains the link is invalid and sends no detail request 21ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Route parameter > the path parameter wins over a query parameter of the same name 11ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Route parameter > an API 404 (nonexistent or soft-deleted; the API does not say which) shows "no longer available" 16ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Route parameter > switching quotes reuses the component, cancels the superseded request and shows only the last quote 34ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Route parameter > valid → invalid cancels the request 16ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Route parameter > valid → invalid cancels a pending retry timer 19ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Back and Forward > move between the list and quotes; focus goes to the panel, then back to the card 43ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Back and Forward > Forward to a quote after signing out is guarded 43ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > The session ends > while a quote is open: the panel is gone in the next render, the URL is /quotes, Forward/Back stay guarded 35ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > The session ends > while the detail request is pending: it is cancelled 19ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > The session ends > while a retry timer is pending: nothing more is sent 20ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > The session ends > while the detail chunk is still loading (from the list): the late chunk opens nothing 109ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > The session ends > while the detail chunk is still loading (from another page): the late chunk opens nothing 112ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > The session ends > while switching from an open quote to one whose navigation is pending: ends at the list 37ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > The session ends > after a sign-in whose chunk is still loading: stays on /sign-in, which can be used again 145ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > The session ends > by a 401 for the current session: the quote closes; the dialog, its draft and its focus stay 58ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > The session ends > a stale 401 from an earlier session does not close the quote the new session opened 63ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > The session ends > an unsaved draft survives being sent to /sign-in and back 55ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Changing page while a navigation away from the list is pending (review finding R1) > Next: the page wins; the late detail chunk opens nothing and requests nothing 128ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Changing page while a navigation away from the list is pending (review finding R1) > Previous: the same 131ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Changing page while a navigation away from the list is pending (review finding R1) > signed out, while the sign-in chunk is loading: the page wins too 126ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Page changes the store ignores leave the open or opening quote alone > a quote that is still being opened opens after an ignored Next 314ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Page changes the store ignores leave the open or opening quote alone > an open quote stays open after an ignored Next, and closes on an accepted one 47ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Page changes the store ignores leave the open or opening quote alone > Previous: the same, for a quote being opened and for an open one 332ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Creating quotes while the list is loading > a creation supersedes the pending list request; the list shows what the newer request returns 47ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Creating quotes while the list is loading > two creations close together: the first reload is superseded by the second, which shows both 68ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Creating quotes while the list is loading > a creation while the list waits to retry: one new request, and the old retry never fires 39ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Creating quotes while the list is loading > a creation from a full page 1 does not put the quote there: the API orders by id, so it is on page 2 54ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Creating quotes while the list is loading > a quote whose creation finishes on another page requests no list there 50ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > A lazy chunk that cannot be downloaded > is reported, and Try again opens the quote once it can be 37ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Accessibility of the new pages > /sign-in has no axe violations and no duplicate ids 194ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Accessibility of the new pages > /nope has no axe violations and no duplicate ids 120ms
+ ✓ |QuotesWeb| src/app/app.routes.spec.ts > Accessibility of the new pages > /quotes/abc has no axe violations and no duplicate ids 208ms
+ Test Files  3 passed (3)
+      Tests  119 passed (119)

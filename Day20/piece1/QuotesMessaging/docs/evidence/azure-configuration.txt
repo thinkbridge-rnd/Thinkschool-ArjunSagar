@@ -1,0 +1,10 @@
+Subscription: Free Trial, Enabled, spending limit On (rechecked before provisioning)
+Price: Standard base unit USD 0.013441 per hour in Central India, about 0.32 per day; first 13M operations included
+Registered provider: Microsoft.ServiceBus
+Resource group: rg-day19-servicebus (centralindia)
+Namespace: sb-day19-quotes-b8fc7b, Standard, TLS 1.2 minimum, disableLocalAuth=true (no usable keys or connection strings)
+Topic: quote-events, requiresDuplicateDetection=false
+Subscriptions: author-stats and quote-audit, maxDeliveryCount=3, lockDuration=PT30S
+Roles for the signed-in user, on this namespace only: Azure Service Bus Data Sender, Azure Service Bus Data Receiver
+
+

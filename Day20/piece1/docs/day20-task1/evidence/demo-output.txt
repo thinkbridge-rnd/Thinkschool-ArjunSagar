@@ -1,0 +1,81 @@
+Transactional outbox crash demo, 2026-12-30T04:23:05Z
+Service Bus quote-events-day20/author-stats: active / dead-lettered = 0 0 
+
+== A. Crash at BeforePublish
+API started: pid 50151, DemoPauseAt=BeforePublish
+POST /api/quotes
+{"id":1,"author":"Crash Before Publish","text":"Outbox crash demo"}  HTTP 201
+relay: DEMO PAUSE BeforePublish for outbox event 459dcb66-5490-4102-83ce-ddfb177ce182, pid 50151
+kill -9 50151 -> exit code 137
+no shutdown log line: the process had no chance to clean up
+QuoteId  Author                EventId                               CreatedAtUtc                SentAtUtc     
+-------  --------------------  ------------------------------------  --------------------------  --------------
+1        Crash Before Publish  459DCB66-5490-4102-83CE-DDFB177CE182  2026-12-30 04:23:10.058912  NULL (pending)
+Service Bus quote-events-day20/author-stats: active / dead-lettered = 0 0 
+
+== A. Restart on the same database
+API started: pid 50208, DemoPauseAt=None
+09:53:15.013 Outbox event 459dcb66-5490-4102-83ce-ddfb177ce182 published
+09:53:15.030 Outbox event 459dcb66-5490-4102-83ce-ddfb177ce182 marked sent
+QuoteId  Author                EventId                               CreatedAtUtc                SentAtUtc                 
+-------  --------------------  ------------------------------------  --------------------------  --------------------------
+1        Crash Before Publish  459DCB66-5490-4102-83CE-DDFB177CE182  2026-12-30 04:23:10.058912  2026-12-30 04:23:15.014186
+Service Bus quote-events-day20/author-stats: active / dead-lettered = 1 0 
+API pid 50208 stopped normally, exit code 0
+
+== A. Consumer
+04:23:17.704 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] RECEIVED MessageId=459dcb66-5490-4102-83ce-ddfb177ce182 Seq=1 Delivery=1
+04:23:17.720 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] APPLIED MessageId=459dcb66-5490-4102-83ce-ddfb177ce182 Seq=1 Delivery=1
+04:23:17.782 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] COMPLETED MessageId=459dcb66-5490-4102-83ce-ddfb177ce182 Seq=1 Delivery=1
+
+== B. Crash at AfterPublish
+API started: pid 50321, DemoPauseAt=AfterPublish
+POST /api/quotes
+{"id":2,"author":"Crash After Publish","text":"Outbox crash demo"}  HTTP 201
+relay: DEMO PAUSE AfterPublish for outbox event faa29131-4f80-4f0e-a923-9055f13fb52c, pid 50321
+kill -9 50321 -> exit code 137
+no shutdown log line: the process had no chance to clean up
+QuoteId  Author                EventId                               CreatedAtUtc                SentAtUtc                 
+-------  --------------------  ------------------------------------  --------------------------  --------------------------
+1        Crash Before Publish  459DCB66-5490-4102-83CE-DDFB177CE182  2026-12-30 04:23:10.058912  2026-12-30 04:23:15.014186
+2        Crash After Publish   FAA29131-4F80-4F0E-A923-9055F13FB52C  2026-12-30 04:23:21.225315  NULL (pending)            
+Service Bus quote-events-day20/author-stats: active / dead-lettered = 1 0 
+
+== B. Restart on the same database
+API started: pid 50392, DemoPauseAt=None
+09:53:25.362 Outbox event faa29131-4f80-4f0e-a923-9055f13fb52c published
+09:53:25.373 Outbox event faa29131-4f80-4f0e-a923-9055f13fb52c marked sent
+QuoteId  Author                EventId                               CreatedAtUtc                SentAtUtc                 
+-------  --------------------  ------------------------------------  --------------------------  --------------------------
+1        Crash Before Publish  459DCB66-5490-4102-83CE-DDFB177CE182  2026-12-30 04:23:10.058912  2026-12-30 04:23:15.014186
+2        Crash After Publish   FAA29131-4F80-4F0E-A923-9055F13FB52C  2026-12-30 04:23:21.225315  2026-12-30 04:23:25.362676
+Service Bus quote-events-day20/author-stats: active / dead-lettered = 2 0 
+API pid 50392 stopped normally, exit code 0
+
+== B. Consumer
+04:23:27.669 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] RECEIVED MessageId=faa29131-4f80-4f0e-a923-9055f13fb52c Seq=2 Delivery=1
+04:23:27.686 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] APPLIED MessageId=faa29131-4f80-4f0e-a923-9055f13fb52c Seq=2 Delivery=1
+04:23:27.716 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] COMPLETED MessageId=faa29131-4f80-4f0e-a923-9055f13fb52c Seq=2 Delivery=1
+04:23:27.726 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] RECEIVED MessageId=faa29131-4f80-4f0e-a923-9055f13fb52c Seq=3 Delivery=1
+04:23:27.726 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] DUPLICATE, no business change MessageId=faa29131-4f80-4f0e-a923-9055f13fb52c Seq=3 Delivery=1
+04:23:27.822 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] COMPLETED MessageId=faa29131-4f80-4f0e-a923-9055f13fb52c Seq=3 Delivery=1
+
+== Final state
+Outbox:
+QuoteId  Author                EventId                               CreatedAtUtc                SentAtUtc                 
+-------  --------------------  ------------------------------------  --------------------------  --------------------------
+1        Crash Before Publish  459DCB66-5490-4102-83CE-DDFB177CE182  2026-12-30 04:23:10.058912  2026-12-30 04:23:15.014186
+2        Crash After Publish   FAA29131-4F80-4F0E-A923-9055F13FB52C  2026-12-30 04:23:21.225315  2026-12-30 04:23:25.362676
+Consumer deduplication records:
+Subscription  MessageId                             ProcessedAtUtc              
+------------  ------------------------------------  ----------------------------
+author-stats  459dcb66-5490-4102-83ce-ddfb177ce182  2026-12-30T04:23:17.7177950Z
+author-stats  faa29131-4f80-4f0e-a923-9055f13fb52c  2026-12-30T04:23:27.6841060Z
+Business effect:
+Author                QuoteCount
+--------------------  ----------
+Crash After Publish   1         
+Crash Before Publish  1         
+Service Bus quote-events-day20/author-stats: active / dead-lettered = 0 0 
+
+PASSED

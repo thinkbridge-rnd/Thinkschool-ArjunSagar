@@ -1,0 +1,17 @@
+PASS  loading: skeleton list with aria-busy and "Loading quotes…" while GET /api/quotes is pending
+PASS  empty: "No quotes yet" for the real empty database (page 1)
+PASS  empty: GET /api/quotes 200 and sent without Authorization  [{"method":"GET","path":"/api/quotes?page=1&size=10","auth":false,"t":1798004155245,"status":200}]
+PASS  error: offline GET is attempted 3 times (1 + 2 retries), each failing with no response  [attempts=3 statuses=failed:net::ERR_INTERNET_DISCONNECTED,failed:net::ERR_INTERNET_DISCONNECTED,failed:net::ERR_INTERNET_DISCONNECTED]
+PASS  error: retry gaps ≈ 500 ms then ≈ 1000 ms  [gaps=504,1003 ms]
+PASS  error: loading state stays during retries, then "Couldn’t load quotes" / "could not be reached" with Retry  [shown after 1520 ms]
+PASS  error: Retry recovers once the network is back
+PASS  403: exactly one POST was sent (no retry of a mutation or of a 4xx)  [posts=1]
+PASS  403: reader POST /api/quotes returns 403 and shows "Your account does not have permission to add quotes."  [{"method":"POST","path":"/api/quotes","auth":true,"t":1798004160096,"status":403}]
+PASS  403: values kept and still signed in
+PASS  auth scope: login and logout sent without Authorization; POST /api/quotes sent with it  [login=false logout=false post=true]
+PASS  403: no raw server details on screen
+PASS  writer: POST /api/quotes 201 with Authorization  [{"method":"POST","path":"/api/quotes","auth":true,"t":1798004162340,"status":201}]
+PASS  writer: list reload after create is a GET without Authorization  [[{"method":"GET","path":"/api/quotes?page=1&size=10","auth":false,"t":1798004162351,"status":200}]]
+PASS  writer: the created quote is listed
+PASS  no GET request carried Authorization in this phase
+16/16 passed

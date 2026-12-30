@@ -1,0 +1,36 @@
+== QuotesApi integration tests, SQLite
+  Skipped Quotes.Tests.Integration.DapperQueryEquivalenceTests.AlreadyCancelledRequest_ThrowsOperationCanceled_InsteadOfQuerying [1 ms]
+  Skipped Quotes.Tests.Integration.DapperQueryEquivalenceTests.OrdinaryData_IsOrderedByAuthorThenId_AndOmitsSoftDeletedQuotes [1 ms]
+  Skipped Quotes.Tests.Integration.DapperQueryEquivalenceTests.OrdinaryData_Dapper_ReturnsTheExactEfResponse_ForEveryTake [1 ms]
+  Skipped Quotes.Tests.Integration.DapperQueryEquivalenceTests.Take_IsSentAsATypedParameter_NotAsPartOfTheSqlText [1 ms]
+  Skipped Quotes.Tests.Integration.DapperQueryEquivalenceTests.InvalidTake_GivesTheSameBadRequest_AsTheEfEndpoint [1 ms]
+  Skipped Quotes.Tests.Integration.DapperQueryEquivalenceTests.CaseVariantAuthors_AreOneGroup_WithSameMembership_InBothEndpoints [1 ms]
+  Passed Quotes.Tests.Integration.OutboxTests.Relay_KeepsAFailedEventPending_PublishesTheOnesAfterIt_AndRetriesWithTheSameMessageId [136 ms]
+  Passed Quotes.Tests.Integration.OutboxTests.Post_WhenTheOutboxInsertFails_RollsBackTheQuoteToo [133 ms]
+  Passed Quotes.Tests.Integration.OutboxTests.Post_SavesTheQuoteAndOnePendingEventWithItsGeneratedId_WhileTheRelayIsOff [104 ms]
+  Passed Quotes.Tests.Integration.OutboxTests.Relay_WhenMarkingSentFails_PublishesAgainWithTheSameMessageId [111 ms]
+  Passed Quotes.Tests.Integration.OutboxTests.DemoPause_OutsideDevelopment_StopsStartup [70 ms]
+  Passed Quotes.Tests.Integration.MigrationUpgradeTests.LatestMigration_PreservesExistingRows_AndLeavesNoPendingModelChanges [35 ms]
+  Passed Quotes.Tests.Integration.DatabaseSetupTests.Startup_AppliesEveryEfMigration_WithoutEnsureCreated [75 ms]
+Total tests: 294
+     Passed: 288
+    Skipped: 6
+== QuotesApi integration tests, SQL Server 2022 (Testcontainers)
+  Passed Quotes.Tests.Integration.OutboxTests.Relay_KeepsAFailedEventPending_PublishesTheOnesAfterIt_AndRetriesWithTheSameMessageId [476 ms]
+  Passed Quotes.Tests.Integration.OutboxTests.Post_WhenTheOutboxInsertFails_RollsBackTheQuoteToo [762 ms]
+  Passed Quotes.Tests.Integration.OutboxTests.Post_SavesTheQuoteAndOnePendingEventWithItsGeneratedId_WhileTheRelayIsOff [392 ms]
+  Passed Quotes.Tests.Integration.OutboxTests.Relay_WhenMarkingSentFails_PublishesAgainWithTheSameMessageId [607 ms]
+  Passed Quotes.Tests.Integration.OutboxTests.DemoPause_OutsideDevelopment_StopsStartup [327 ms]
+  Passed Quotes.Tests.Integration.MigrationUpgradeTests.LatestMigration_PreservesExistingRows_AndLeavesNoPendingModelChanges [298 ms]
+  Passed Quotes.Tests.Integration.DatabaseSetupTests.Startup_AppliesEveryEfMigration_WithoutEnsureCreated [491 ms]
+Total tests: 297
+     Passed: 297
+== QuotesApi unit tests
+Total tests: 158
+     Passed: 158
+== QuotesMessaging tests
+  Passed QuotesMessaging.Tests.QuoteEventHandlerTests.Deduplication_UsesTheBrokerMessageId_NotTheQuoteId [4 ms]
+Total tests: 9
+     Passed: 9
+== Mutation check: rollback test with the transaction temporarily removed
+Assert.Equal() Failure: Expected: 0, Actual: 1 (the quote remained). Restored afterwards; it passes.
