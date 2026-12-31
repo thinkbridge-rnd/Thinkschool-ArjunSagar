@@ -1,0 +1,23 @@
+▶ Quotes API contract (characterization, real API, isolated database)
+  ✔ GET /api/quotes on the fresh database: 200, JSON, [] (0.706292ms)
+  ✔ POST /api/quotes with a writer token: 201, trimmed { id, author, text } and a Location header (24.547708ms)
+  ✔ GET /api/quotes?page=1&size=10: 200 with a bare array of { id, author, text } containing the created quote (3.61475ms)
+  ✔ GET /api/quotes/{id}: 200 with the same three fields (5.72775ms)
+  ✔ POST /api/quotes with invalid author/text and a writer token: 400 ValidationProblemDetails (9.5715ms)
+  ✔ GET /api/quotes?page=1&size=0 (public): 400 ValidationProblemDetails for size (1.335959ms)
+  ✔ POST /api/quotes with a malformed JSON body: 400 ProblemDetails with no errors object (6.184291ms)
+  ✔ GET /api/quotes/{missing id}: 404 ProblemDetails (2.596625ms)
+  ✔ POST /api/quotes without a token: 401 ProblemDetails, WWW-Authenticate: Bearer (2.299625ms)
+  ✔ POST /api/quotes with an invalid token: 401 ProblemDetails, WWW-Authenticate: Bearer error="invalid_token" (1.616959ms)
+  ✔ POST /api/auth/login with a wrong password: 401 ProblemDetails (130.337583ms)
+  ✔ GET /api/quotes is public: no token needed, and an invalid token does not change the 200 (1.981542ms)
+  ✔ a page past the end is 200 with [] (4.74625ms)
+✔ Quotes API contract (characterization, real API, isolated database) (443.241542ms)
+ℹ tests 13
+ℹ suites 1
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 487.377792

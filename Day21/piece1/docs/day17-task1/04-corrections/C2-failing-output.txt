@@ -1,0 +1,93 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  QuotesGateway -> /Users/arjun/Thinkschool-ArjunSagar/Day17/piece1/QuotesGateway/bin/Debug/net10.0/QuotesGateway.dll
+  QuotesApi -> /Users/arjun/Thinkschool-ArjunSagar/Day17/piece1/QuotesApi/bin/Debug/net10.0/QuotesApi.dll
+  QuotesGateway.Tests -> /Users/arjun/Thinkschool-ArjunSagar/Day17/piece1/QuotesGateway/QuotesGateway.Tests/bin/Debug/net10.0/QuotesGateway.Tests.dll
+Test run for /Users/arjun/Thinkschool-ArjunSagar/Day17/piece1/QuotesGateway/QuotesGateway.Tests/bin/Debug/net10.0/QuotesGateway.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.31]     QuotesGateway.Tests.GatewayTests.ApiBodyThatStallsOrBreaks_IsACleanError_WithinTheTimeout(start: "", stall: False, expected: BadGateway) [FAIL]
+  Failed QuotesGateway.Tests.GatewayTests.ApiBodyThatStallsOrBreaks_IsACleanError_WithinTheTimeout(start: "", stall: False, expected: BadGateway) [211 ms]
+  Error Message:
+   Assert.Null() Failure: Value is not null
+Expected: null
+Actual:   77
+  Stack Trace:
+     at QuotesGateway.Tests.GatewayTests.ApiBodyThatStallsOrBreaks_IsACleanError_WithinTheTimeout(String start, Boolean stall, HttpStatusCode expected) in /Users/arjun/Thinkschool-ArjunSagar/Day17/piece1/QuotesGateway/QuotesGateway.Tests/GatewayTests.cs:line 157
+   at QuotesGateway.Tests.GatewayTests.ApiBodyThatStallsOrBreaks_IsACleanError_WithinTheTimeout(String start, Boolean stall, HttpStatusCode expected) in /Users/arjun/Thinkschool-ArjunSagar/Day17/piece1/QuotesGateway/QuotesGateway.Tests/GatewayTests.cs:line 160
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:05.38]     QuotesGateway.Tests.GatewayTests.ApiBodyThatStallsOrBreaks_IsACleanError_WithinTheTimeout(start: "[{\"id\":1,", stall: True, expected: GatewayTimeout) [FAIL]
+  Failed QuotesGateway.Tests.GatewayTests.ApiBodyThatStallsOrBreaks_IsACleanError_WithinTheTimeout(start: "[{\"id\":1,", stall: True, expected: GatewayTimeout) [5 s]
+  Error Message:
+   System.TimeoutException : The operation has timed out.
+  Stack Trace:
+     at QuotesGateway.Tests.GatewayTests.ApiBodyThatStallsOrBreaks_IsACleanError_WithinTheTimeout(String start, Boolean stall, HttpStatusCode expected) in /Users/arjun/Thinkschool-ArjunSagar/Day17/piece1/QuotesGateway/QuotesGateway.Tests/GatewayTests.cs:line 154
+   at QuotesGateway.Tests.GatewayTests.ApiBodyThatStallsOrBreaks_IsACleanError_WithinTheTimeout(String start, Boolean stall, HttpStatusCode expected) in /Users/arjun/Thinkschool-ArjunSagar/Day17/piece1/QuotesGateway/QuotesGateway.Tests/GatewayTests.cs:line 160
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:10.52]     QuotesGateway.Tests.GatewayTests.ApiBodyThatStallsOrBreaks_IsACleanError_WithinTheTimeout(start: "", stall: True, expected: GatewayTimeout) [FAIL]
+  Failed QuotesGateway.Tests.GatewayTests.ApiBodyThatStallsOrBreaks_IsACleanError_WithinTheTimeout(start: "", stall: True, expected: GatewayTimeout) [5 s]
+  Error Message:
+   System.TimeoutException : The operation has timed out.
+  Stack Trace:
+     at QuotesGateway.Tests.GatewayTests.ApiBodyThatStallsOrBreaks_IsACleanError_WithinTheTimeout(String start, Boolean stall, HttpStatusCode expected) in /Users/arjun/Thinkschool-ArjunSagar/Day17/piece1/QuotesGateway/QuotesGateway.Tests/GatewayTests.cs:line 154
+   at QuotesGateway.Tests.GatewayTests.ApiBodyThatStallsOrBreaks_IsACleanError_WithinTheTimeout(String start, Boolean stall, HttpStatusCode expected) in /Users/arjun/Thinkschool-ArjunSagar/Day17/piece1/QuotesGateway/QuotesGateway.Tests/GatewayTests.cs:line 160
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:10.63]     QuotesGateway.Tests.GatewayTests.ApiBodyThatStallsOrBreaks_IsACleanError_WithinTheTimeout(start: "[{\"id\":1,", stall: False, expected: BadGateway) [FAIL]
+  Failed QuotesGateway.Tests.GatewayTests.ApiBodyThatStallsOrBreaks_IsACleanError_WithinTheTimeout(start: "[{\"id\":1,", stall: False, expected: BadGateway) [106 ms]
+  Error Message:
+   System.Net.Http.HttpRequestException : Error while copying content to a stream.
+---- System.IO.IOException : 
+-------- System.OperationCanceledException : The application aborted the request.
+  Stack Trace:
+     at System.Net.Http.HttpContent.LoadIntoBufferAsyncCore(Task serializeToStreamTask, LimitArrayPoolWriteStream tempBuffer)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext()
+   at System.Threading.Tasks.AwaitTaskContinuation.RunOrScheduleAction(IAsyncStateMachineBox box, Boolean allowInlining)
+   at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
+   at System.Threading.Tasks.Task.FinishSlow(Boolean userDelegateExecute)
+   at System.Threading.Tasks.Task.TrySetException(Object exceptionObject)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetException(Exception exception, Task`1& taskField)
+   at System.Net.Http.StreamToStreamCopy.<CopyAsync>g__DisposeSourceAsync|1_0(Task copyTask, Stream source)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext()
+   at System.Threading.Tasks.AwaitTaskContinuation.RunOrScheduleAction(IAsyncStateMachineBox box, Boolean allowInlining)
+   at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
+   at System.Threading.Tasks.Task.FinishSlow(Boolean userDelegateExecute)
+   at System.Threading.Tasks.Task.TrySetException(Object exceptionObject)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetException(Exception exception, Task`1& taskField)
+   at System.IO.Stream.<CopyToAsync>g__Core|30_0(Stream source, Stream destination, Int32 bufferSize, CancellationToken cancellationToken)
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
+   at System.Threading.Tasks.AwaitTaskContinuation.RunOrScheduleAction(IAsyncStateMachineBox box, Boolean allowInlining)
+   at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
+   at System.Threading.Tasks.Task.FinishSlow(Boolean userDelegateExecute)
+   at System.Threading.Tasks.Task.TrySetException(Object exceptionObject)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetException(Exception exception, Task`1& taskField)
+   at Microsoft.AspNetCore.TestHost.ResponseBodyReaderStream.ReadAsync(Memory`1 buffer, CancellationToken cancellationToken)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecuteFromThreadPool(Thread threadPoolThread)
+   at System.Threading.ThreadPoolWorkQueue.Dispatch()
+   at System.Threading.PortableThreadPool.WorkerThread.WorkerThreadStart()
+   at System.Threading.Thread.StartCallback()
+--- End of stack trace from previous location ---
+   at System.Net.Http.HttpContent.LoadIntoBufferAsyncCore(Task serializeToStreamTask, LimitArrayPoolWriteStream tempBuffer)
+   at System.Net.Http.HttpClient.<SendAsync>g__Core|83_0(HttpRequestMessage request, HttpCompletionOption completionOption, CancellationTokenSource cts, Boolean disposeCts, CancellationTokenSource pendingRequestsCts, CancellationToken originalCancellationToken)
+   at QuotesGateway.Tests.GatewayTests.ApiBodyThatStallsOrBreaks_IsACleanError_WithinTheTimeout(String start, Boolean stall, HttpStatusCode expected) in /Users/arjun/Thinkschool-ArjunSagar/Day17/piece1/QuotesGateway/QuotesGateway.Tests/GatewayTests.cs:line 154
+   at QuotesGateway.Tests.GatewayTests.ApiBodyThatStallsOrBreaks_IsACleanError_WithinTheTimeout(String start, Boolean stall, HttpStatusCode expected) in /Users/arjun/Thinkschool-ArjunSagar/Day17/piece1/QuotesGateway/QuotesGateway.Tests/GatewayTests.cs:line 160
+--- End of stack trace from previous location ---
+----- Inner Stack Trace -----
+   at System.IO.Pipelines.Pipe.GetReadResult(ReadResult& result)
+   at System.IO.Pipelines.Pipe.GetReadAsyncResult()
+   at Microsoft.AspNetCore.TestHost.ResponseBodyReaderStream.ReadAsync(Memory`1 buffer, CancellationToken cancellationToken)
+   at System.IO.Stream.<CopyToAsync>g__Core|30_0(Stream source, Stream destination, Int32 bufferSize, CancellationToken cancellationToken)
+   at System.Net.Http.StreamToStreamCopy.<CopyAsync>g__DisposeSourceAsync|1_0(Task copyTask, Stream source)
+   at System.Net.Http.HttpContent.LoadIntoBufferAsyncCore(Task serializeToStreamTask, LimitArrayPoolWriteStream tempBuffer)
+----- Inner Stack Trace -----
+
+
+Failed!  - Failed:     4, Passed:     1, Skipped:     0, Total:     5, Duration: 10 s - QuotesGateway.Tests.dll (net10.0)

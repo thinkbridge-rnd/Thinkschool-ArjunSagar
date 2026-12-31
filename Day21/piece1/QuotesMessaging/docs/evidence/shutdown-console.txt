@@ -1,0 +1,7 @@
+=== shutdown demo, console output (copied from the terminal session; the script's own summary file was not kept)
+SIGTERM to stats-A
+stats-A exit 0
+processed rows for 201 on author-stats after shutdown: 0
+stats-B exit 0
+audit-A exit 0
+

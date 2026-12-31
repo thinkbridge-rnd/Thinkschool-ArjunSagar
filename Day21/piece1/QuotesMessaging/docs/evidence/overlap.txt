@@ -1,0 +1,24 @@
+author-stats
+  quote-published-101 seq 21 stats-A APPLIED ; seq 22 stats-B DUPLICATE | overlapping in two processes
+  quote-published-102 seq 23 stats-A APPLIED ; seq 24 stats-B DUPLICATE | overlapping in two processes
+  quote-published-103 seq 25 stats-A DUPLICATE ; seq 26 stats-B APPLIED | overlapping in two processes
+  quote-published-104 seq 27 stats-A APPLIED ; seq 28 stats-B DUPLICATE | overlapping in two processes
+  quote-published-105 seq 29 stats-A APPLIED ; seq 30 stats-B DUPLICATE | overlapping in two processes
+  quote-published-106 seq 31 stats-A APPLIED ; seq 32 stats-B DUPLICATE | overlapping in two processes
+  quote-published-107 seq 33 stats-A APPLIED ; seq 34 stats-B DUPLICATE | overlapping in two processes
+  quote-published-108 seq 35 stats-A APPLIED ; seq 36 stats-B DUPLICATE | overlapping in two processes
+  quote-published-109 seq 37 stats-A APPLIED ; seq 38 stats-B DUPLICATE | overlapping in two processes
+  quote-published-110 seq 39 stats-A APPLIED ; seq 40 stats-B DUPLICATE | overlapping in two processes
+  overlapping pairs: 10 of 10
+quote-audit
+  quote-published-101 seq 21 audit-A APPLIED ; seq 22 audit-A DUPLICATE 
+  quote-published-102 seq 23 audit-A APPLIED ; seq 24 audit-A DUPLICATE 
+  quote-published-103 seq 25 audit-A APPLIED ; seq 26 audit-A DUPLICATE 
+  quote-published-104 seq 27 audit-A APPLIED ; seq 28 audit-A DUPLICATE 
+  quote-published-105 seq 29 audit-A APPLIED ; seq 30 audit-A DUPLICATE 
+  quote-published-106 seq 31 audit-A APPLIED ; seq 32 audit-A DUPLICATE 
+  quote-published-107 seq 33 audit-A APPLIED ; seq 34 audit-A DUPLICATE 
+  quote-published-108 seq 35 audit-A APPLIED ; seq 36 audit-A DUPLICATE 
+  quote-published-109 seq 37 audit-A APPLIED ; seq 38 audit-A DUPLICATE 
+  quote-published-110 seq 39 audit-A APPLIED ; seq 40 audit-A DUPLICATE 
+  overlapping pairs: 0 of 10

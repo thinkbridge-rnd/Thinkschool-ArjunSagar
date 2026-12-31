@@ -1,0 +1,13 @@
+Messages processed (subscription | worker | messages)
+  author-stats | stats-A | 19
+  author-stats | stats-B | 11
+  quote-audit | audit-A | 30
+AuthorStats (author | quotes)
+  Ada Lovelace | 7
+  Alan Turing | 8
+  Edsger Dijkstra | 7
+  Grace Hopper | 8
+AuthorStats total
+  30
+QuoteAudit (rows | distinct quotes)
+  30 | 30
