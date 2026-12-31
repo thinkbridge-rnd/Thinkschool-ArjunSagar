@@ -1,0 +1,31 @@
+== starting SQL Server and Redis
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8.4) and no specific platform was requested
+10000 quotes seeded
+== load: 50 users, 20s per run, alternating order
+{"name": "load-1-off", "cache": "off", "dbQueries": 124099, "requests": 124099, "failedChecks": 0, "p50": 6.993, "p95": 14.822, "p99": 24.24517999999999, "max": 175.905}
+{"name": "load-2-on", "cache": "on", "dbQueries": 1, "requests": 1009238, "failedChecks": 0, "p50": 0.806, "p95": 1.975, "p99": 3.46, "max": 53.352, "counters": {"local cache hits": 1009138, "local cache misses": 100, "distributed cache hits": 1, "distributed cache misses": 1, "data queries": 1, "local cache writes": 2, "distributed cache writes": 1, "stampede joins": 98, "tag invalidations": 0}}
+{"name": "load-3-on", "cache": "on", "dbQueries": 1, "requests": 1132195, "failedChecks": 0, "p50": 0.704, "p95": 1.766, "p99": 2.904, "max": 60.68, "counters": {"local cache hits": 1132095, "local cache misses": 100, "distributed cache hits": 1, "distributed cache misses": 1, "data queries": 1, "local cache writes": 2, "distributed cache writes": 1, "stampede joins": 98, "tag invalidations": 0}}
+{"name": "load-4-off", "cache": "off", "dbQueries": 141104, "requests": 141104, "failedChecks": 0, "p50": 6.378, "p95": 12.172, "p99": 17.47797, "max": 139.158}
+{"name": "load-5-off", "cache": "off", "dbQueries": 140321, "requests": 140321, "failedChecks": 0, "p50": 6.407, "p95": 12.257, "p99": 17.203999999999994, "max": 96.447}
+{"name": "load-6-on", "cache": "on", "dbQueries": 1, "requests": 1088339, "failedChecks": 0, "p50": 0.733, "p95": 1.855, "p99": 3.101, "max": 69.932, "counters": {"local cache hits": 1088239, "local cache misses": 100, "distributed cache hits": 1, "distributed cache misses": 1, "data queries": 1, "local cache writes": 2, "distributed cache writes": 1, "stampede joins": 98, "tag invalidations": 0}}
+== cold cache: 100 simultaneous requests for one uncached page, 5 rounds
+{"name": "cold-off-1", "cache": "off", "dbQueries": 100, "requests": 100, "failedChecks": 0, "p50": 293.0645, "p95": 337.5931, "p99": 339.07737, "max": 339.114}
+{"name": "cold-off-2", "cache": "off", "dbQueries": 100, "requests": 100, "failedChecks": 0, "p50": 108.3495, "p95": 136.82335, "p99": 137.51570999999998, "max": 137.982}
+{"name": "cold-off-3", "cache": "off", "dbQueries": 100, "requests": 100, "failedChecks": 0, "p50": 60.9995, "p95": 79.02454999999999, "p99": 79.31616, "max": 79.332}
+{"name": "cold-off-4", "cache": "off", "dbQueries": 100, "requests": 100, "failedChecks": 0, "p50": 72.42949999999999, "p95": 100.57215, "p99": 101.06145000000001, "max": 101.205}
+{"name": "cold-off-5", "cache": "off", "dbQueries": 100, "requests": 100, "failedChecks": 0, "p50": 50.551, "p95": 82.68509999999999, "p99": 83.27324, "max": 83.99}
+{"name": "cold-on-1", "cache": "on", "dbQueries": 1, "requests": 100, "failedChecks": 0, "p50": 249.2345, "p95": 250.42285, "p99": 251.26531, "max": 251.395}
+{"name": "cold-on-2", "cache": "on", "dbQueries": 1, "requests": 100, "failedChecks": 0, "p50": 47.175, "p95": 47.59225, "p99": 47.66151, "max": 47.712}
+{"name": "cold-on-3", "cache": "on", "dbQueries": 1, "requests": 100, "failedChecks": 0, "p50": 21.512, "p95": 22.87715, "p99": 23.43991, "max": 23.728}
+{"name": "cold-on-4", "cache": "on", "dbQueries": 1, "requests": 100, "failedChecks": 0, "p50": 27.732, "p95": 29.621, "p99": 29.99546, "max": 30.041}
+{"name": "cold-on-5", "cache": "on", "dbQueries": 1, "requests": 100, "failedChecks": 0, "p50": 27.519, "p95": 31.1953, "p99": 31.62871, "max": 31.699}
+counters over the 5 rounds: {'Total Local Cache Hits': 0, 'Total Local Cache Misses': 500, 'Total Distributed Cache Hits': 0, 'Total Distributed Cache Misses': 5, 'Total Data Queries': 5, 'Total Local Cache Writes': 5, 'Total Distributed Cache Writes': 5, 'Total Stampede Joins': 495, 'Total Tag Invalidations': 0}
+== Redis keeps the list across a restart of the API
+API stopped. Redis key, seconds left: quotes-api:quotes:list:v1:1:10 59
+first request of the new process: list queries in SQL Server = 0, same body = yes
+counters: {'Total Local Cache Hits': 0, 'Total Local Cache Misses': 1, 'Total Distributed Cache Hits': 1, 'Total Distributed Cache Misses': 0, 'Total Data Queries': 0, 'Total Local Cache Writes': 1, 'Total Distributed Cache Writes': 0, 'Total Stampede Joins': 0, 'Total Tag Invalidations': 0}
+== Redis stops answering (container paused)
+uncached page 21: HTTP 200 in 1.189055s
+uncached page 22: HTTP 200 in 0.026923s
+same page again, from memory: HTTP 200 in 0.000604s
+== done

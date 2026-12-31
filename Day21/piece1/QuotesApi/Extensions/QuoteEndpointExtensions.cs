@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
 using QuotesApi.Authorization;
 using QuotesApi.BackgroundJobs;
+using QuotesApi.Caching;
 using QuotesApi.Models;
 using QuotesApi.Repositories;
 using QuotesApi.Services;
@@ -29,6 +30,7 @@ public static class QuoteEndpointExtensions
 
     private static async Task<IResult> GetAllAsync(
         IQuoteRepository repository,
+        QuoteListCache listCache,
         CancellationToken ct,
         int page = 1,
         int size = 10)
@@ -47,6 +49,9 @@ public static class QuoteEndpointExtensions
 
         if (errors.Count > 0)
             return Results.ValidationProblem(errors);
+
+        if (listCache.Enabled)
+            return Results.Ok(await listCache.GetAsync(page, size, ct));
 
         var quotes = await repository.GetAllAsync(page, size, ct);
 
@@ -69,6 +74,7 @@ public static class QuoteEndpointExtensions
         CreateQuoteRequest request,
         ClaimsPrincipal user,
         IQuoteRepository repository,
+        QuoteListCache listCache,
         IQuoteValidator validator,
         IOptions<JwtOptions> jwt,
         IOptions<EntraOptions> entra,
@@ -88,6 +94,7 @@ public static class QuoteEndpointExtensions
             return Results.ValidationProblem(errors);
 
         var created = await repository.CreateAsync(quote, ct);
+        await listCache.InvalidateAsync();
 
         logger.LogInformation(
             "Created quote with ID {QuoteId}", created.Id);
@@ -156,6 +163,7 @@ public static class QuoteEndpointExtensions
         int id,
         ClaimsPrincipal user,
         IQuoteRepository repository,
+        QuoteListCache listCache,
         IAuthorizationService authorization,
         ILogger<Quote> logger,
         CancellationToken ct)
@@ -177,6 +185,8 @@ public static class QuoteEndpointExtensions
 
         if (!deleted)
             return Results.NotFound();
+
+        await listCache.InvalidateAsync();
 
         logger.LogInformation(
             "Deleted quote with ID {QuoteId}", id);

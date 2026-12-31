@@ -56,6 +56,7 @@ public static class InfrastructureExtensions
         services.AddHostedService<QuoteImportWorker>();
 
         services.AddOutbox(configuration);
+        services.AddQuoteListCache(configuration);
 
         services.AddJwtAuth(configuration);
 
