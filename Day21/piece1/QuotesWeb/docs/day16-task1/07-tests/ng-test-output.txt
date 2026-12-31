@@ -1,0 +1,8 @@
+ RUN  v4.1.12 /Users/arjun/Thinkschool-ArjunSagar/Day16/piece1/QuotesWeb
+
+
+ Test Files  16 passed (16)
+      Tests  405 passed (405)
+   Start at  09:55:19
+   Duration  4.14s (transform 843ms, setup 2.20s, import 1.80s, tests 7.19s, environment 8.31s)
+
