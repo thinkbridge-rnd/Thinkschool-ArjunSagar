@@ -25,7 +25,8 @@ builder.Services.AddHttpClient<QuotesApiProxy>((services, http) =>
     {
         AllowAutoRedirect = false, // never carry the token to another address
         UseCookies = false,
-    });
+    })
+    .AddQuotesApiResilience();
 
 // CORS only lets our page read the answers. It is not access control.
 builder.Services.AddCors();

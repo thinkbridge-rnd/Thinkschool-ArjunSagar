@@ -17,6 +17,9 @@
 
   <ItemGroup>
     <PackageReference Include="Azure.Identity" Version="1.21.0" />
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="10.11.1" />
+    <!-- The package above brings 8.4.2; BrokenCircuitException.RetryAfter needs 8.5 or later. -->
+    <PackageReference Include="Polly.Core" Version="8.5.2" />
   </ItemGroup>
 
 </Project>

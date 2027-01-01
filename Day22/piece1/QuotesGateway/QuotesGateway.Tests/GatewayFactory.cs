@@ -3,11 +3,14 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace QuotesGateway.Tests;
 
 /// <summary>The real gateway; only the managed identity and the network connection to QuotesApi are replaced.</summary>
-public sealed class GatewayFactory(HttpMessageHandler quotesApi, TokenCredential credential, TimeSpan? apiTimeout = null) : WebApplicationFactory<QuotesApiProxy>
+public sealed class GatewayFactory(
+    HttpMessageHandler quotesApi, TokenCredential credential, TimeSpan? apiTimeout = null,
+    Action<QuotesApiResilienceOptions>? resilience = null, ILoggerProvider? logs = null) : WebApplicationFactory<QuotesApiProxy>
 {
     public const string Origin = "https://web.example";
     public const string Audience = "aaaaaaaa-0000-0000-0000-000000000001";
@@ -22,6 +25,8 @@ public sealed class GatewayFactory(HttpMessageHandler quotesApi, TokenCredential
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton(credential);
+            services.Configure(resilience ?? (o => o.RetryDelay = TimeSpan.FromMilliseconds(1))); // only the waiting is shortened
+            if (logs is not null) services.AddSingleton(logs);
             services.AddHttpClient(nameof(QuotesApiProxy)).ConfigurePrimaryHttpMessageHandler(() => quotesApi)
                 .ConfigureHttpClient(http => http.Timeout = apiTimeout ?? http.Timeout);
         });

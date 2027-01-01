@@ -121,6 +121,15 @@ describe('retryInterceptor', () => {
       expect(result.error).toMatchObject({ kind: 'unavailable', status: 503 });
     });
 
+    it('sends nothing more when the gateway reports an open circuit (503, Retry-After: 15)', async () => {
+      const { http, result, get, fail } = setup();
+      get();
+      fail(503, { 'Retry-After': '15' });
+      await vi.advanceTimersByTimeAsync(60_000);
+      http.expectNone(URL);
+      expect(result.error).toMatchObject({ kind: 'unavailable', status: 503 });
+    });
+
     it('ignores an invalid value and uses the backoff', async () => {
       const { http, get, fail, waitExactly } = setup();
       get();

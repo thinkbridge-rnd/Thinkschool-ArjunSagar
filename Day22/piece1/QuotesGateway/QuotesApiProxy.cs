@@ -3,6 +3,9 @@ using System.Net.Http.Headers;
 using Azure.Core;
 using Azure.Identity;
 using Microsoft.Extensions.Options;
+using Polly.CircuitBreaker;
+using Polly.RateLimiting;
+using Polly.Timeout;
 
 namespace QuotesGateway;
 
@@ -54,7 +57,18 @@ public sealed class QuotesApiProxy(
             logger.LogError(e, "Could not get a managed identity token");
             await WriteProblemAsync(context, StatusCodes.Status503ServiceUnavailable);
         }
-        catch (OperationCanceledException e)
+        catch (BrokenCircuitException e)
+        {
+            // More than 4 s also tells the Angular app to stop retrying.
+            logger.LogWarning("Refused: the QuotesApi circuit is open");
+            await WriteRefusedAsync(context, e.RetryAfter);
+        }
+        catch (RateLimiterRejectedException)
+        {
+            logger.LogWarning("Refused: too many QuotesApi calls in progress (bulkhead full)");
+            await WriteRefusedAsync(context, retryAfter: null);
+        }
+        catch (Exception e) when (e is OperationCanceledException or TimeoutRejectedException)
         {
             logger.LogError(e, "QuotesApi did not answer in time");
             await WriteProblemAsync(context, StatusCodes.Status504GatewayTimeout);
@@ -118,6 +132,14 @@ public sealed class QuotesApiProxy(
         target.ContentType = source.Content.Headers.ContentType?.ToString();
         target.ContentLength = source.Content.Headers.ContentLength;
         await source.Content.CopyToAsync(target.Body, ct);
+    }
+
+    /// <summary>503 for a call that was never sent. Retry-After is in whole seconds, rounded up, and at least 1.</summary>
+    private static Task WriteRefusedAsync(HttpContext context, TimeSpan? retryAfter)
+    {
+        var seconds = Math.Max(1, (int)Math.Ceiling((retryAfter ?? TimeSpan.Zero).TotalSeconds));
+        context.Response.Headers.RetryAfter = seconds.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return WriteProblemAsync(context, StatusCodes.Status503ServiceUnavailable);
     }
 
     private static Task WriteProblemAsync(HttpContext context, int status)
