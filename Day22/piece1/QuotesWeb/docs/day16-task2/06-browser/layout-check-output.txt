@@ -1,0 +1,6 @@
+layout-check (fixtures, Chrome/159.0.8154.113, widths 360/768/1280) → <scratch>/layout
+  360px: scrollWidth 360/360; detail(extreme) panel 630px, body 567/1635px; overlap 0; previews 3311111111
+  768px: scrollWidth 768/768; detail(extreme) panel 630px, body 567/778px; overlap 0; previews 3311111111
+  1280px: scrollWidth 1280/1280; detail(extreme) panel 860px, body 797/1404px; overlap 0; previews 3311111111
+  axe-core (real browser, incl. colour contrast): 18 scans, 0 violations
+PASSED: no horizontal overflow, no overlap, bounded panel, focus checks OK, axe clean.

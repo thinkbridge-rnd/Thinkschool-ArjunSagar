@@ -1,0 +1,36 @@
+Namespace sb-day19-quotes-b8fc7b (existing, Standard, key access disabled). State after the demo.
+== topic quote-events
+{
+  "duplicateDetection": false,
+  "status": "Active"
+}
+[
+  {
+    "active": 0,
+    "deadLettered": 1,
+    "lock": "PT30S",
+    "maxDelivery": 3,
+    "name": "author-stats"
+  },
+  {
+    "active": 0,
+    "deadLettered": 1,
+    "lock": "PT30S",
+    "maxDelivery": 3,
+    "name": "quote-audit"
+  }
+]
+== topic quote-events-day20
+{
+  "duplicateDetection": false,
+  "status": "Active"
+}
+[
+  {
+    "active": 0,
+    "deadLettered": 0,
+    "lock": "PT30S",
+    "maxDelivery": 3,
+    "name": "author-stats"
+  }
+]

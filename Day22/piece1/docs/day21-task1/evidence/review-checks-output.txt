@@ -1,0 +1,50 @@
+== 1. Default settings, no Redis connection configured and no Redis running
+GET /api/quotes: HTTP 200, 10 quotes; 'redis' in the API log: False
+== 2. Invalidation through real Redis, one instance
+create:
+  list correct afterwards: True; tag timestamp in Redis advanced: True
+delete:
+  list correct afterwards: True; tag timestamp in Redis advanced: True
+import (saved by the background worker):
+  list correct afterwards: True; tag timestamp in Redis advanced: True
+Redis keys: ['quotes-api:__MSFT_HCT__quotes', 'quotes-api:quotes:list:v1:1:100']
+== 3. A second instance (B) is not told about a write on A
+A right after the write: new list
+B right after the write: {90: 'OLD', 91: 'OLD'}
+  B shows the new list after 15 s (A has read this page since, so Redis holds the new one)
+  B shows the new list after 60 s (nobody has read this page since)
+== 4. Redis stops answering: three uncached pages in a row, 5 rounds
+round 1: HTTP 200 1.517s, HTTP 200 0.009s, HTTP 200 0.001s
+round 2: HTTP 200 0.879s, HTTP 200 0.004s, HTTP 200 0.002s
+round 3: HTTP 200 0.873s, HTTP 200 0.001s, HTTP 200 0.001s
+round 4: HTTP 200 0.897s, HTTP 200 0.003s, HTTP 200 0.002s
+round 5: HTTP 200 0.892s, HTTP 200 0.005s, HTTP 200 0.004s
+distinct Redis errors in the API log:
+  5x StackExchange.Redis.RedisTimeoutException: Timeout awaiting response 
+  1x StackExchange.Redis.RedisConnectionException: No connection is active/available to service this operation: HMSET quotes-api:quotes:list:v1:1001:1
+  1x StackExchange.Redis.RedisConnectionException: No connection is active/available to service this operation: HGET quotes-api:quotes:list:v1:1002:1
+  1x StackExchange.Redis.RedisConnectionException: No connection is active/available to service this operation: HMSET quotes-api:quotes:list:v1:1002:1
+  1x StackExchange.Redis.RedisConnectionException: No connection is active/available to service this operation: HGET quotes-api:quotes:list:v1:1003:1
+  1x StackExchange.Redis.RedisConnectionException: No connection is active/available to service this operation: HMSET quotes-api:quotes:list:v1:1003:1
+  1x StackExchange.Redis.RedisConnectionException: No connection is active/available to service this operation: HMSET quotes-api:quotes:list:v1:1004:1
+  1x StackExchange.Redis.RedisConnectionException: No connection is active/available to service this operation: HGET quotes-api:quotes:list:v1:1005:1
+  1x StackExchange.Redis.RedisConnectionException: No connection is active/available to service this operation: HMSET quotes-api:quotes:list:v1:1005:1
+  1x StackExchange.Redis.RedisConnectionException: No connection is active/available to service this operation: HGET quotes-api:quotes:list:v1:1006:1
+  1x StackExchange.Redis.RedisConnectionException: No connection is active/available to service this operation: HMSET quotes-api:quotes:list:v1:1006:1
+  1x StackExchange.Redis.RedisConnectionException: No connection is active/available to service this operation: HMSET quotes-api:quotes:list:v1:1007:1
+  1x StackExchange.Redis.RedisConnectionException: No connection is active/available to service this operation: HGET quotes-api:quotes:list:v1:1008:1
+  1x StackExchange.Redis.RedisConnectionException: No connection is active/available to service this operation: HMSET quotes-api:quotes:list:v1:1008:1
+  1x StackExchange.Redis.RedisConnectionException: No connection is active/available to service this operation: HGET quotes-api:quotes:list:v1:1009:1
+  1x StackExchange.Redis.RedisConnectionException: No connection is active/available to service this operation: HMSET quotes-api:quotes:list:v1:1009:1
+  1x StackExchange.Redis.RedisConnectionException: No connection is active/available to service this operation: HMSET quotes-api:quotes:list:v1:1010:1
+  1x StackExchange.Redis.RedisConnectionException: No connection is active/available to service this operation: HGET quotes-api:quotes:list:v1:1011:1
+  1x StackExchange.Redis.RedisConnectionException: No connection is active/available to service this operation: HMSET quotes-api:quotes:list:v1:1011:1
+  1x StackExchange.Redis.RedisConnectionException: No connection is active/available to service this operation: HGET quotes-api:quotes:list:v1:1012:1
+  1x StackExchange.Redis.RedisConnectionException: No connection is active/available to service this operation: HMSET quotes-api:quotes:list:v1:1012:1
+  1x StackExchange.Redis.RedisConnectionException: No connection is active/available to service this operation: HMSET quotes-api:quotes:list:v1:1013:1
+  1x StackExchange.Redis.RedisConnectionException: No connection is active/available to service this operation: HGET quotes-api:quotes:list:v1:1014:1
+  1x StackExchange.Redis.RedisConnectionException: No connection is active/available to service this operation: HMSET quotes-api:quotes:list:v1:1014:1
+  1x StackExchange.Redis.RedisConnectionException: No connection is active/available to service this operation: HGET quotes-api:quotes:list:v1:1015:1
+  1x StackExchange.Redis.RedisConnectionException: No connection is active/available to service this operation: HMSET quotes-api:quotes:list:v1:1015:1
+  first timeout in full: TimeoutException: Timeout awaiting response (outbound=0KiB, inbound=0KiB, 1494ms elapsed, timeout is 500ms), command=HGET, next: HMGET quotes-api:quotes:list:v1:1001:1, inst: 0, qu: 0, qs: 2, aw: False, bw: SpinningDown, rs: ReadAsync, ws: Idle, in: 0, in-pipe: 0, out-pipe: 0, last-in: 349, cur-in: 0, sync-ops: 3, async-ops: 42, serverEndpoint: 127.0.0.1:6391, conn-sec: 64.03, aoc: 0, mc: 1/1/0, mgr: 10 of 10 availab
+== done

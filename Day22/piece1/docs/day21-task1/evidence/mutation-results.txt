@@ -1,0 +1,43 @@
+Each mutation was made in a temporary copy of the project, never in the repository. Command in each copy:
+  dotnet test Quotes.Tests.Integration --filter QuoteListCacheTests   (SQLite)
+
+== no-invalidation
+QuoteListCache.InvalidateAsync: `await cache.RemoveByTagAsync(Tag);` -> `await Task.CompletedTask;`
+
+  Failed Quotes.Tests.Integration.QuoteListCacheTests.CreateDeleteAndImport_EachRefreshTheCachedList [353 ms]
+  Error Message:
+   Assert.Equal() Failure: Collections differ
+           ↓ (pos 0)
+Expected: ["Created"]
+Actual:   []
+  Failed Quotes.Tests.Integration.QuoteListCacheTests.RedisUnreachable_ReadsAndWritesStillWork [2 s]
+  Error Message:
+   Assert.Equal() Failure: Collections differ
+           ↓ (pos 0)
+Expected: ["Saved without Redis"]
+Actual:   []
+Failed!  - Failed:     2, Passed:     5, Skipped:     0, Total:     7, Duration: 4 s - Quotes.Tests.Integration.dll (net10.0)
+
+== no-coalescing
+QuoteListCache.GetAsync: key `...{page}:{size}` -> `...{page}:{size}:{Guid.NewGuid()}` (no two calls share a key)
+
+  Failed Quotes.Tests.Integration.QuoteListCacheTests.CreateDeleteAndImport_EachRefreshTheCachedList [260 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 0
+Actual:   1
+  Failed Quotes.Tests.Integration.QuoteListCacheTests.FirstCallerCancelling_DoesNotFailTheCallersThatJoinedIt [169 ms]
+  Error Message:
+   Assert.ThrowsAny() Failure: No exception was thrown
+Expected: typeof(System.OperationCanceledException)
+  Failed Quotes.Tests.Integration.QuoteListCacheTests.ConcurrentMisses_ForOneKey_RunOneQuery [150 ms]
+  Error Message:
+   Assert.DoesNotContain() Failure: Filter matched in collection
+                                                                                                ↓ (pos 1)
+Collection: [Task<IReadOnlyList<CachedQuote>,<GetAsync>d__9> { Status = WaitingForActivation }, Task<IReadOnlyList<CachedQuote>> { Status = RanToCompletion }, Task<IReadOnlyList<CachedQuote>> { Status = RanToCompletion }, Task<IReadOnlyList<CachedQuote>> { Status = RanToCompletion }, Task<IReadOnlyList<CachedQuote>> { Status = RanToCompletion }, ···]
+  Failed Quotes.Tests.Integration.QuoteListCacheTests.RestartedInstance_ReadsTheListFromRedis_WithTheSameJsonAsWithoutCache [320 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 0
+Actual:   1
+Failed!  - Failed:     4, Passed:     3, Skipped:     0, Total:     7, Duration: 3 s - Quotes.Tests.Integration.dll (net10.0)

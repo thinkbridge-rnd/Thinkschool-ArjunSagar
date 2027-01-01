@@ -1,0 +1,46 @@
+Each protection was broken in a throwaway clone; at least one check had to fail (first four failures shown).
+The first version of the last mutation did not compile; this is its corrected run.
+
+== guard-always-allows:       Tests  7 failed | 395 passed (402)
+     × signed out: a click on View details redirects to /sign-in, and neither the chunk nor the quote is requested 55ms
+     × signed out: a direct URL redirects too; signing in then opens that quote 24ms
+     × Back after signing in returns to the list, not to /sign-in; page and search survive the detour 58ms
+     × a hostile returnUrl ends at /quotes 100ms
+== id-not-validated:       Tests  22 failed | 380 passed (402)
+     × rejects "" 4ms
+     × rejects " " 1ms
+     × rejects "0" 0ms
+     × rejects "-1" 1ms
+== eager-detail-import (browser): 10 of 15 checks passed; quote-detail lazy chunk in build: 1
+FAIL [lazy-and-guard] initial list: detail chunk not requested
+FAIL [lazy-and-guard] blocked navigation: detail chunk not requested
+FAIL [lazy-and-guard] signed out, direct URL → /sign-in; still no detail chunk or call
+FAIL [lazy-and-guard] detail chunk requested exactly once, now
+== no-reduced-motion-rule (browser): 7 of 9 checks passed; quote-detail lazy chunk in build: 1
+FAIL [transitions] reduced motion: list/detail change with no ::view-transition animation at all
+FAIL [transitions] reduced motion: closing has none either
+== no-pending-abort:       Tests  3 failed | 399 passed (402)
+     × while the detail chunk is still loading (from the list): the late chunk opens nothing 264ms
+     × while the detail chunk is still loading (from another page): the late chunk opens nothing 253ms
+     × after a sign-in whose chunk is still loading: stays on /sign-in, which can be used again 259ms
+== outlet-not-gated:       Tests  1 failed | 401 passed (402)
+     × while a quote is open: the panel is gone in the next render, the URL is /quotes, Forward/Back stay guarded 43ms
+== return-url-unchecked:       Tests  57 failed | 345 passed (402)
+     × /quotes/ → /quotes 9ms
+     × falls back to /quotes for " " 1ms
+     × falls back to /quotes for "quotes/5" 1ms
+     × falls back to /quotes for "./quotes/5" 1ms
+== mergeMap-not-switchMap:       Tests  6 failed | 396 passed (402)
+     × a new id while a retry is pending cancels the old retry timer; only the new quote is requested 15ms
+     × cancels the request for A when B is selected, and only ever shows B 13ms
+     × rapid A then B: the request for A is cancelled and only B is ever shown 61ms
+     × switching quotes reuses the component, cancels the superseded request and shows only the last quote 47ms
+== C1-reverted:       Tests  6 failed | 396 passed (402)
+     × detail endpoint moved (404 at /api/quotes/{id}): the list works, but every quote claims to be "no longer available" 299ms
+     × signed out: a click on View details redirects to /sign-in, and neither the chunk nor the quote is requested 188ms
+     × signed out: a direct URL redirects too; signing in then opens that quote 109ms
+     × signing in through the header dialog while on /sign-in continues to the quote as well 34ms
+== no-empty-segment-route:       Tests  3 failed | 399 passed (402)
+     × "/quotes//" shows the list and requests only the list 66ms
+     × navigating inside the app to /quotes/ is the list too (signed in: true) 96ms
+     × navigating inside the app to /quotes/ is the list too (signed in: false) 64ms

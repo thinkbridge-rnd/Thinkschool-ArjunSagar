@@ -1,0 +1,5 @@
+sqlite: Passed!  - Failed:     0, Passed:   295, Skipped:     6, Total:   301, Duration: 36 s - Quotes.Tests.Integration.dll (net10.0)
+sqlserver: Passed!  - Failed:     0, Passed:   304, Skipped:     0, Total:   304, Duration: 1 m 55 s - Quotes.Tests.Integration.dll (net10.0)
+unit: Passed!  - Failed:     0, Passed:   158, Skipped:     0, Total:   158, Duration: 1 s - Quotes.Tests.Unit.dll (net10.0)
+gateway: Passed!  - Failed:     0, Passed:    24, Skipped:     0, Total:    24, Duration: 3 s - QuotesGateway.Tests.dll (net10.0)
+messaging: Passed!  - Failed:     0, Passed:     9, Skipped:     0, Total:     9, Duration: 3 s - QuotesMessaging.Tests.dll (net10.0)

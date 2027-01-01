@@ -1,0 +1,13 @@
+04:23:27.050 info: QuotesMessaging.QuoteEventWorker[0] [stats-A/author-stats] STARTED pid=50435
+04:23:27.052 info: Microsoft.Hosting.Lifetime[0] Application started. Press Ctrl+C to shut down.
+04:23:27.052 info: Microsoft.Hosting.Lifetime[0] Hosting environment: Production
+04:23:27.052 info: Microsoft.Hosting.Lifetime[0] Content root path: /private/var/folders/cf/dj31glv161x7cpnc6t_680gc0000gn/T/tmp.QArWb8ohdF/consumer
+04:23:27.669 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] RECEIVED MessageId=faa29131-4f80-4f0e-a923-9055f13fb52c Seq=2 Delivery=1
+04:23:27.686 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] APPLIED MessageId=faa29131-4f80-4f0e-a923-9055f13fb52c Seq=2 Delivery=1
+04:23:27.716 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] COMPLETED MessageId=faa29131-4f80-4f0e-a923-9055f13fb52c Seq=2 Delivery=1
+04:23:27.726 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] RECEIVED MessageId=faa29131-4f80-4f0e-a923-9055f13fb52c Seq=3 Delivery=1
+04:23:27.726 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] DUPLICATE, no business change MessageId=faa29131-4f80-4f0e-a923-9055f13fb52c Seq=3 Delivery=1
+04:23:27.822 info: QuotesMessaging.QuoteEventHandler[0] [stats-A/author-stats] COMPLETED MessageId=faa29131-4f80-4f0e-a923-9055f13fb52c Seq=3 Delivery=1
+04:23:29.917 info: Microsoft.Hosting.Lifetime[0] Application is shutting down...
+04:23:29.921 info: QuotesMessaging.QuoteEventWorker[0] [stats-A] STOPPING
+04:23:29.936 info: QuotesMessaging.QuoteEventWorker[0] [stats-A] STOPPED cleanly

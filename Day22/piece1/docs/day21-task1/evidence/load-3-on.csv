@@ -1,0 +1,309 @@
+Timestamp,Provider,Counter Name,Counter Type,Mean/Increment
+12/31/2026 10:24:21,Microsoft-Extensions-HybridCache,Total Local Cache Hits,Metric,0
+12/31/2026 10:24:21,Microsoft-Extensions-HybridCache,Total Local Cache Misses,Metric,0
+12/31/2026 10:24:21,Microsoft-Extensions-HybridCache,Total Distributed Cache Hits,Metric,0
+12/31/2026 10:24:21,Microsoft-Extensions-HybridCache,Total Distributed Cache Misses,Metric,0
+12/31/2026 10:24:21,Microsoft-Extensions-HybridCache,Total Data Queries,Metric,0
+12/31/2026 10:24:21,Microsoft-Extensions-HybridCache,Current Data Queries,Metric,0
+12/31/2026 10:24:21,Microsoft-Extensions-HybridCache,Current Distributed Cache Fetches,Metric,0
+12/31/2026 10:24:21,Microsoft-Extensions-HybridCache,Total Local Cache Writes,Metric,0
+12/31/2026 10:24:21,Microsoft-Extensions-HybridCache,Total Distributed Cache Writes,Metric,0
+12/31/2026 10:24:21,Microsoft-Extensions-HybridCache,Total Stampede Joins,Metric,0
+12/31/2026 10:24:21,Microsoft-Extensions-HybridCache,Total Tag Invalidations,Metric,0
+12/31/2026 10:24:22,Microsoft-Extensions-HybridCache,Total Local Cache Hits,Metric,0
+12/31/2026 10:24:23,Microsoft-Extensions-HybridCache,Total Local Cache Hits,Metric,0
+12/31/2026 10:24:22,Microsoft-Extensions-HybridCache,Total Local Cache Misses,Metric,0
+12/31/2026 10:24:22,Microsoft-Extensions-HybridCache,Total Distributed Cache Hits,Metric,0
+12/31/2026 10:24:22,Microsoft-Extensions-HybridCache,Total Distributed Cache Misses,Metric,0
+12/31/2026 10:24:22,Microsoft-Extensions-HybridCache,Total Data Queries,Metric,0
+12/31/2026 10:24:22,Microsoft-Extensions-HybridCache,Current Data Queries,Metric,0
+12/31/2026 10:24:22,Microsoft-Extensions-HybridCache,Current Distributed Cache Fetches,Metric,0
+12/31/2026 10:24:22,Microsoft-Extensions-HybridCache,Total Local Cache Writes,Metric,0
+12/31/2026 10:24:22,Microsoft-Extensions-HybridCache,Total Distributed Cache Writes,Metric,0
+12/31/2026 10:24:22,Microsoft-Extensions-HybridCache,Total Stampede Joins,Metric,0
+12/31/2026 10:24:22,Microsoft-Extensions-HybridCache,Total Tag Invalidations,Metric,0
+12/31/2026 10:24:23,Microsoft-Extensions-HybridCache,Total Local Cache Misses,Metric,0
+12/31/2026 10:24:23,Microsoft-Extensions-HybridCache,Total Distributed Cache Hits,Metric,0
+12/31/2026 10:24:23,Microsoft-Extensions-HybridCache,Total Distributed Cache Misses,Metric,0
+12/31/2026 10:24:23,Microsoft-Extensions-HybridCache,Total Data Queries,Metric,0
+12/31/2026 10:24:23,Microsoft-Extensions-HybridCache,Current Data Queries,Metric,0
+12/31/2026 10:24:23,Microsoft-Extensions-HybridCache,Current Distributed Cache Fetches,Metric,0
+12/31/2026 10:24:23,Microsoft-Extensions-HybridCache,Total Local Cache Writes,Metric,0
+12/31/2026 10:24:23,Microsoft-Extensions-HybridCache,Total Distributed Cache Writes,Metric,0
+12/31/2026 10:24:23,Microsoft-Extensions-HybridCache,Total Stampede Joins,Metric,0
+12/31/2026 10:24:23,Microsoft-Extensions-HybridCache,Total Tag Invalidations,Metric,0
+12/31/2026 10:24:24,Microsoft-Extensions-HybridCache,Total Local Cache Hits,Metric,38731
+12/31/2026 10:24:24,Microsoft-Extensions-HybridCache,Total Local Cache Misses,Metric,50
+12/31/2026 10:24:24,Microsoft-Extensions-HybridCache,Total Distributed Cache Hits,Metric,0
+12/31/2026 10:24:24,Microsoft-Extensions-HybridCache,Total Distributed Cache Misses,Metric,1
+12/31/2026 10:24:24,Microsoft-Extensions-HybridCache,Total Data Queries,Metric,1
+12/31/2026 10:24:24,Microsoft-Extensions-HybridCache,Current Data Queries,Metric,0
+12/31/2026 10:24:24,Microsoft-Extensions-HybridCache,Current Distributed Cache Fetches,Metric,0
+12/31/2026 10:24:24,Microsoft-Extensions-HybridCache,Total Local Cache Writes,Metric,1
+12/31/2026 10:24:24,Microsoft-Extensions-HybridCache,Total Distributed Cache Writes,Metric,1
+12/31/2026 10:24:24,Microsoft-Extensions-HybridCache,Total Stampede Joins,Metric,49
+12/31/2026 10:24:24,Microsoft-Extensions-HybridCache,Total Tag Invalidations,Metric,0
+12/31/2026 10:24:25,Microsoft-Extensions-HybridCache,Total Local Cache Hits,Metric,92273
+12/31/2026 10:24:25,Microsoft-Extensions-HybridCache,Total Local Cache Misses,Metric,50
+12/31/2026 10:24:25,Microsoft-Extensions-HybridCache,Total Distributed Cache Hits,Metric,0
+12/31/2026 10:24:25,Microsoft-Extensions-HybridCache,Total Distributed Cache Misses,Metric,1
+12/31/2026 10:24:25,Microsoft-Extensions-HybridCache,Total Data Queries,Metric,1
+12/31/2026 10:24:25,Microsoft-Extensions-HybridCache,Current Data Queries,Metric,0
+12/31/2026 10:24:25,Microsoft-Extensions-HybridCache,Current Distributed Cache Fetches,Metric,0
+12/31/2026 10:24:25,Microsoft-Extensions-HybridCache,Total Local Cache Writes,Metric,1
+12/31/2026 10:24:25,Microsoft-Extensions-HybridCache,Total Distributed Cache Writes,Metric,1
+12/31/2026 10:24:25,Microsoft-Extensions-HybridCache,Total Stampede Joins,Metric,49
+12/31/2026 10:24:25,Microsoft-Extensions-HybridCache,Total Tag Invalidations,Metric,0
+12/31/2026 10:24:26,Microsoft-Extensions-HybridCache,Total Local Cache Hits,Metric,146299
+12/31/2026 10:24:26,Microsoft-Extensions-HybridCache,Total Local Cache Misses,Metric,50
+12/31/2026 10:24:26,Microsoft-Extensions-HybridCache,Total Distributed Cache Hits,Metric,0
+12/31/2026 10:24:26,Microsoft-Extensions-HybridCache,Total Distributed Cache Misses,Metric,1
+12/31/2026 10:24:26,Microsoft-Extensions-HybridCache,Total Data Queries,Metric,1
+12/31/2026 10:24:26,Microsoft-Extensions-HybridCache,Current Data Queries,Metric,0
+12/31/2026 10:24:26,Microsoft-Extensions-HybridCache,Current Distributed Cache Fetches,Metric,0
+12/31/2026 10:24:26,Microsoft-Extensions-HybridCache,Total Local Cache Writes,Metric,1
+12/31/2026 10:24:26,Microsoft-Extensions-HybridCache,Total Distributed Cache Writes,Metric,1
+12/31/2026 10:24:26,Microsoft-Extensions-HybridCache,Total Stampede Joins,Metric,49
+12/31/2026 10:24:26,Microsoft-Extensions-HybridCache,Total Tag Invalidations,Metric,0
+12/31/2026 10:24:27,Microsoft-Extensions-HybridCache,Total Local Cache Hits,Metric,202243
+12/31/2026 10:24:27,Microsoft-Extensions-HybridCache,Total Local Cache Misses,Metric,50
+12/31/2026 10:24:27,Microsoft-Extensions-HybridCache,Total Distributed Cache Hits,Metric,0
+12/31/2026 10:24:27,Microsoft-Extensions-HybridCache,Total Distributed Cache Misses,Metric,1
+12/31/2026 10:24:27,Microsoft-Extensions-HybridCache,Total Data Queries,Metric,1
+12/31/2026 10:24:27,Microsoft-Extensions-HybridCache,Current Data Queries,Metric,0
+12/31/2026 10:24:27,Microsoft-Extensions-HybridCache,Current Distributed Cache Fetches,Metric,0
+12/31/2026 10:24:27,Microsoft-Extensions-HybridCache,Total Local Cache Writes,Metric,1
+12/31/2026 10:24:27,Microsoft-Extensions-HybridCache,Total Distributed Cache Writes,Metric,1
+12/31/2026 10:24:27,Microsoft-Extensions-HybridCache,Total Stampede Joins,Metric,49
+12/31/2026 10:24:27,Microsoft-Extensions-HybridCache,Total Tag Invalidations,Metric,0
+12/31/2026 10:24:28,Microsoft-Extensions-HybridCache,Total Local Cache Hits,Metric,258052
+12/31/2026 10:24:28,Microsoft-Extensions-HybridCache,Total Local Cache Misses,Metric,50
+12/31/2026 10:24:28,Microsoft-Extensions-HybridCache,Total Distributed Cache Hits,Metric,0
+12/31/2026 10:24:28,Microsoft-Extensions-HybridCache,Total Distributed Cache Misses,Metric,1
+12/31/2026 10:24:28,Microsoft-Extensions-HybridCache,Total Data Queries,Metric,1
+12/31/2026 10:24:28,Microsoft-Extensions-HybridCache,Current Data Queries,Metric,0
+12/31/2026 10:24:28,Microsoft-Extensions-HybridCache,Current Distributed Cache Fetches,Metric,0
+12/31/2026 10:24:28,Microsoft-Extensions-HybridCache,Total Local Cache Writes,Metric,1
+12/31/2026 10:24:28,Microsoft-Extensions-HybridCache,Total Distributed Cache Writes,Metric,1
+12/31/2026 10:24:28,Microsoft-Extensions-HybridCache,Total Stampede Joins,Metric,49
+12/31/2026 10:24:28,Microsoft-Extensions-HybridCache,Total Tag Invalidations,Metric,0
+12/31/2026 10:24:29,Microsoft-Extensions-HybridCache,Total Local Cache Hits,Metric,313664
+12/31/2026 10:24:29,Microsoft-Extensions-HybridCache,Total Local Cache Misses,Metric,50
+12/31/2026 10:24:29,Microsoft-Extensions-HybridCache,Total Distributed Cache Hits,Metric,0
+12/31/2026 10:24:29,Microsoft-Extensions-HybridCache,Total Distributed Cache Misses,Metric,1
+12/31/2026 10:24:29,Microsoft-Extensions-HybridCache,Total Data Queries,Metric,1
+12/31/2026 10:24:29,Microsoft-Extensions-HybridCache,Current Data Queries,Metric,0
+12/31/2026 10:24:29,Microsoft-Extensions-HybridCache,Current Distributed Cache Fetches,Metric,0
+12/31/2026 10:24:29,Microsoft-Extensions-HybridCache,Total Local Cache Writes,Metric,1
+12/31/2026 10:24:29,Microsoft-Extensions-HybridCache,Total Distributed Cache Writes,Metric,1
+12/31/2026 10:24:29,Microsoft-Extensions-HybridCache,Total Stampede Joins,Metric,49
+12/31/2026 10:24:29,Microsoft-Extensions-HybridCache,Total Tag Invalidations,Metric,0
+12/31/2026 10:24:30,Microsoft-Extensions-HybridCache,Total Local Cache Hits,Metric,369625
+12/31/2026 10:24:30,Microsoft-Extensions-HybridCache,Total Local Cache Misses,Metric,50
+12/31/2026 10:24:30,Microsoft-Extensions-HybridCache,Total Distributed Cache Hits,Metric,0
+12/31/2026 10:24:30,Microsoft-Extensions-HybridCache,Total Distributed Cache Misses,Metric,1
+12/31/2026 10:24:30,Microsoft-Extensions-HybridCache,Total Data Queries,Metric,1
+12/31/2026 10:24:30,Microsoft-Extensions-HybridCache,Current Data Queries,Metric,0
+12/31/2026 10:24:30,Microsoft-Extensions-HybridCache,Current Distributed Cache Fetches,Metric,0
+12/31/2026 10:24:30,Microsoft-Extensions-HybridCache,Total Local Cache Writes,Metric,1
+12/31/2026 10:24:30,Microsoft-Extensions-HybridCache,Total Distributed Cache Writes,Metric,1
+12/31/2026 10:24:30,Microsoft-Extensions-HybridCache,Total Stampede Joins,Metric,49
+12/31/2026 10:24:30,Microsoft-Extensions-HybridCache,Total Tag Invalidations,Metric,0
+12/31/2026 10:24:31,Microsoft-Extensions-HybridCache,Total Local Cache Hits,Metric,426222
+12/31/2026 10:24:31,Microsoft-Extensions-HybridCache,Total Local Cache Misses,Metric,50
+12/31/2026 10:24:31,Microsoft-Extensions-HybridCache,Total Distributed Cache Hits,Metric,0
+12/31/2026 10:24:31,Microsoft-Extensions-HybridCache,Total Distributed Cache Misses,Metric,1
+12/31/2026 10:24:31,Microsoft-Extensions-HybridCache,Total Data Queries,Metric,1
+12/31/2026 10:24:31,Microsoft-Extensions-HybridCache,Current Data Queries,Metric,0
+12/31/2026 10:24:31,Microsoft-Extensions-HybridCache,Current Distributed Cache Fetches,Metric,0
+12/31/2026 10:24:31,Microsoft-Extensions-HybridCache,Total Local Cache Writes,Metric,1
+12/31/2026 10:24:31,Microsoft-Extensions-HybridCache,Total Distributed Cache Writes,Metric,1
+12/31/2026 10:24:31,Microsoft-Extensions-HybridCache,Total Stampede Joins,Metric,49
+12/31/2026 10:24:31,Microsoft-Extensions-HybridCache,Total Tag Invalidations,Metric,0
+12/31/2026 10:24:32,Microsoft-Extensions-HybridCache,Total Local Cache Hits,Metric,483658
+12/31/2026 10:24:32,Microsoft-Extensions-HybridCache,Total Local Cache Misses,Metric,50
+12/31/2026 10:24:32,Microsoft-Extensions-HybridCache,Total Distributed Cache Hits,Metric,0
+12/31/2026 10:24:32,Microsoft-Extensions-HybridCache,Total Distributed Cache Misses,Metric,1
+12/31/2026 10:24:32,Microsoft-Extensions-HybridCache,Total Data Queries,Metric,1
+12/31/2026 10:24:32,Microsoft-Extensions-HybridCache,Current Data Queries,Metric,0
+12/31/2026 10:24:32,Microsoft-Extensions-HybridCache,Current Distributed Cache Fetches,Metric,0
+12/31/2026 10:24:32,Microsoft-Extensions-HybridCache,Total Local Cache Writes,Metric,1
+12/31/2026 10:24:32,Microsoft-Extensions-HybridCache,Total Distributed Cache Writes,Metric,1
+12/31/2026 10:24:32,Microsoft-Extensions-HybridCache,Total Stampede Joins,Metric,49
+12/31/2026 10:24:32,Microsoft-Extensions-HybridCache,Total Tag Invalidations,Metric,0
+12/31/2026 10:24:33,Microsoft-Extensions-HybridCache,Total Local Cache Hits,Metric,541596
+12/31/2026 10:24:33,Microsoft-Extensions-HybridCache,Total Local Cache Misses,Metric,50
+12/31/2026 10:24:33,Microsoft-Extensions-HybridCache,Total Distributed Cache Hits,Metric,0
+12/31/2026 10:24:33,Microsoft-Extensions-HybridCache,Total Distributed Cache Misses,Metric,1
+12/31/2026 10:24:33,Microsoft-Extensions-HybridCache,Total Data Queries,Metric,1
+12/31/2026 10:24:33,Microsoft-Extensions-HybridCache,Current Data Queries,Metric,0
+12/31/2026 10:24:33,Microsoft-Extensions-HybridCache,Current Distributed Cache Fetches,Metric,0
+12/31/2026 10:24:33,Microsoft-Extensions-HybridCache,Total Local Cache Writes,Metric,1
+12/31/2026 10:24:33,Microsoft-Extensions-HybridCache,Total Distributed Cache Writes,Metric,1
+12/31/2026 10:24:33,Microsoft-Extensions-HybridCache,Total Stampede Joins,Metric,49
+12/31/2026 10:24:33,Microsoft-Extensions-HybridCache,Total Tag Invalidations,Metric,0
+12/31/2026 10:24:34,Microsoft-Extensions-HybridCache,Total Local Cache Hits,Metric,599278
+12/31/2026 10:24:34,Microsoft-Extensions-HybridCache,Total Local Cache Misses,Metric,50
+12/31/2026 10:24:34,Microsoft-Extensions-HybridCache,Total Distributed Cache Hits,Metric,0
+12/31/2026 10:24:34,Microsoft-Extensions-HybridCache,Total Distributed Cache Misses,Metric,1
+12/31/2026 10:24:34,Microsoft-Extensions-HybridCache,Total Data Queries,Metric,1
+12/31/2026 10:24:34,Microsoft-Extensions-HybridCache,Current Data Queries,Metric,0
+12/31/2026 10:24:34,Microsoft-Extensions-HybridCache,Current Distributed Cache Fetches,Metric,0
+12/31/2026 10:24:34,Microsoft-Extensions-HybridCache,Total Local Cache Writes,Metric,1
+12/31/2026 10:24:34,Microsoft-Extensions-HybridCache,Total Distributed Cache Writes,Metric,1
+12/31/2026 10:24:34,Microsoft-Extensions-HybridCache,Total Stampede Joins,Metric,49
+12/31/2026 10:24:34,Microsoft-Extensions-HybridCache,Total Tag Invalidations,Metric,0
+12/31/2026 10:24:35,Microsoft-Extensions-HybridCache,Total Local Cache Hits,Metric,657291
+12/31/2026 10:24:35,Microsoft-Extensions-HybridCache,Total Local Cache Misses,Metric,50
+12/31/2026 10:24:35,Microsoft-Extensions-HybridCache,Total Distributed Cache Hits,Metric,0
+12/31/2026 10:24:35,Microsoft-Extensions-HybridCache,Total Distributed Cache Misses,Metric,1
+12/31/2026 10:24:35,Microsoft-Extensions-HybridCache,Total Data Queries,Metric,1
+12/31/2026 10:24:35,Microsoft-Extensions-HybridCache,Current Data Queries,Metric,0
+12/31/2026 10:24:35,Microsoft-Extensions-HybridCache,Current Distributed Cache Fetches,Metric,0
+12/31/2026 10:24:35,Microsoft-Extensions-HybridCache,Total Local Cache Writes,Metric,1
+12/31/2026 10:24:35,Microsoft-Extensions-HybridCache,Total Distributed Cache Writes,Metric,1
+12/31/2026 10:24:35,Microsoft-Extensions-HybridCache,Total Stampede Joins,Metric,49
+12/31/2026 10:24:35,Microsoft-Extensions-HybridCache,Total Tag Invalidations,Metric,0
+12/31/2026 10:24:36,Microsoft-Extensions-HybridCache,Total Local Cache Hits,Metric,714983
+12/31/2026 10:24:36,Microsoft-Extensions-HybridCache,Total Local Cache Misses,Metric,50
+12/31/2026 10:24:36,Microsoft-Extensions-HybridCache,Total Distributed Cache Hits,Metric,0
+12/31/2026 10:24:36,Microsoft-Extensions-HybridCache,Total Distributed Cache Misses,Metric,1
+12/31/2026 10:24:36,Microsoft-Extensions-HybridCache,Total Data Queries,Metric,1
+12/31/2026 10:24:36,Microsoft-Extensions-HybridCache,Current Data Queries,Metric,0
+12/31/2026 10:24:36,Microsoft-Extensions-HybridCache,Current Distributed Cache Fetches,Metric,0
+12/31/2026 10:24:36,Microsoft-Extensions-HybridCache,Total Local Cache Writes,Metric,1
+12/31/2026 10:24:36,Microsoft-Extensions-HybridCache,Total Distributed Cache Writes,Metric,1
+12/31/2026 10:24:36,Microsoft-Extensions-HybridCache,Total Stampede Joins,Metric,49
+12/31/2026 10:24:36,Microsoft-Extensions-HybridCache,Total Tag Invalidations,Metric,0
+12/31/2026 10:24:37,Microsoft-Extensions-HybridCache,Total Local Cache Hits,Metric,773700
+12/31/2026 10:24:37,Microsoft-Extensions-HybridCache,Total Local Cache Misses,Metric,50
+12/31/2026 10:24:37,Microsoft-Extensions-HybridCache,Total Distributed Cache Hits,Metric,0
+12/31/2026 10:24:37,Microsoft-Extensions-HybridCache,Total Distributed Cache Misses,Metric,1
+12/31/2026 10:24:37,Microsoft-Extensions-HybridCache,Total Data Queries,Metric,1
+12/31/2026 10:24:37,Microsoft-Extensions-HybridCache,Current Data Queries,Metric,0
+12/31/2026 10:24:37,Microsoft-Extensions-HybridCache,Current Distributed Cache Fetches,Metric,0
+12/31/2026 10:24:37,Microsoft-Extensions-HybridCache,Total Local Cache Writes,Metric,1
+12/31/2026 10:24:37,Microsoft-Extensions-HybridCache,Total Distributed Cache Writes,Metric,1
+12/31/2026 10:24:37,Microsoft-Extensions-HybridCache,Total Stampede Joins,Metric,49
+12/31/2026 10:24:37,Microsoft-Extensions-HybridCache,Total Tag Invalidations,Metric,0
+12/31/2026 10:24:38,Microsoft-Extensions-HybridCache,Total Local Cache Hits,Metric,832077
+12/31/2026 10:24:38,Microsoft-Extensions-HybridCache,Total Local Cache Misses,Metric,50
+12/31/2026 10:24:38,Microsoft-Extensions-HybridCache,Total Distributed Cache Hits,Metric,0
+12/31/2026 10:24:38,Microsoft-Extensions-HybridCache,Total Distributed Cache Misses,Metric,1
+12/31/2026 10:24:38,Microsoft-Extensions-HybridCache,Total Data Queries,Metric,1
+12/31/2026 10:24:38,Microsoft-Extensions-HybridCache,Current Data Queries,Metric,0
+12/31/2026 10:24:38,Microsoft-Extensions-HybridCache,Current Distributed Cache Fetches,Metric,0
+12/31/2026 10:24:38,Microsoft-Extensions-HybridCache,Total Local Cache Writes,Metric,1
+12/31/2026 10:24:38,Microsoft-Extensions-HybridCache,Total Distributed Cache Writes,Metric,1
+12/31/2026 10:24:38,Microsoft-Extensions-HybridCache,Total Stampede Joins,Metric,49
+12/31/2026 10:24:38,Microsoft-Extensions-HybridCache,Total Tag Invalidations,Metric,0
+12/31/2026 10:24:39,Microsoft-Extensions-HybridCache,Total Local Cache Hits,Metric,889207
+12/31/2026 10:24:39,Microsoft-Extensions-HybridCache,Total Local Cache Misses,Metric,100
+12/31/2026 10:24:39,Microsoft-Extensions-HybridCache,Total Distributed Cache Hits,Metric,1
+12/31/2026 10:24:39,Microsoft-Extensions-HybridCache,Total Distributed Cache Misses,Metric,1
+12/31/2026 10:24:39,Microsoft-Extensions-HybridCache,Total Data Queries,Metric,1
+12/31/2026 10:24:39,Microsoft-Extensions-HybridCache,Current Data Queries,Metric,0
+12/31/2026 10:24:39,Microsoft-Extensions-HybridCache,Current Distributed Cache Fetches,Metric,0
+12/31/2026 10:24:39,Microsoft-Extensions-HybridCache,Total Local Cache Writes,Metric,2
+12/31/2026 10:24:39,Microsoft-Extensions-HybridCache,Total Distributed Cache Writes,Metric,1
+12/31/2026 10:24:39,Microsoft-Extensions-HybridCache,Total Stampede Joins,Metric,98
+12/31/2026 10:24:39,Microsoft-Extensions-HybridCache,Total Tag Invalidations,Metric,0
+12/31/2026 10:24:40,Microsoft-Extensions-HybridCache,Total Local Cache Hits,Metric,947943
+12/31/2026 10:24:40,Microsoft-Extensions-HybridCache,Total Local Cache Misses,Metric,100
+12/31/2026 10:24:40,Microsoft-Extensions-HybridCache,Total Distributed Cache Hits,Metric,1
+12/31/2026 10:24:40,Microsoft-Extensions-HybridCache,Total Distributed Cache Misses,Metric,1
+12/31/2026 10:24:40,Microsoft-Extensions-HybridCache,Total Data Queries,Metric,1
+12/31/2026 10:24:40,Microsoft-Extensions-HybridCache,Current Data Queries,Metric,0
+12/31/2026 10:24:40,Microsoft-Extensions-HybridCache,Current Distributed Cache Fetches,Metric,0
+12/31/2026 10:24:40,Microsoft-Extensions-HybridCache,Total Local Cache Writes,Metric,2
+12/31/2026 10:24:40,Microsoft-Extensions-HybridCache,Total Distributed Cache Writes,Metric,1
+12/31/2026 10:24:40,Microsoft-Extensions-HybridCache,Total Stampede Joins,Metric,98
+12/31/2026 10:24:40,Microsoft-Extensions-HybridCache,Total Tag Invalidations,Metric,0
+12/31/2026 10:24:41,Microsoft-Extensions-HybridCache,Total Local Cache Hits,Metric,1006356
+12/31/2026 10:24:41,Microsoft-Extensions-HybridCache,Total Local Cache Misses,Metric,100
+12/31/2026 10:24:41,Microsoft-Extensions-HybridCache,Total Distributed Cache Hits,Metric,1
+12/31/2026 10:24:41,Microsoft-Extensions-HybridCache,Total Distributed Cache Misses,Metric,1
+12/31/2026 10:24:41,Microsoft-Extensions-HybridCache,Total Data Queries,Metric,1
+12/31/2026 10:24:41,Microsoft-Extensions-HybridCache,Current Data Queries,Metric,0
+12/31/2026 10:24:41,Microsoft-Extensions-HybridCache,Current Distributed Cache Fetches,Metric,0
+12/31/2026 10:24:41,Microsoft-Extensions-HybridCache,Total Local Cache Writes,Metric,2
+12/31/2026 10:24:41,Microsoft-Extensions-HybridCache,Total Distributed Cache Writes,Metric,1
+12/31/2026 10:24:41,Microsoft-Extensions-HybridCache,Total Stampede Joins,Metric,98
+12/31/2026 10:24:41,Microsoft-Extensions-HybridCache,Total Tag Invalidations,Metric,0
+12/31/2026 10:24:42,Microsoft-Extensions-HybridCache,Total Local Cache Hits,Metric,1064324
+12/31/2026 10:24:42,Microsoft-Extensions-HybridCache,Total Local Cache Misses,Metric,100
+12/31/2026 10:24:42,Microsoft-Extensions-HybridCache,Total Distributed Cache Hits,Metric,1
+12/31/2026 10:24:42,Microsoft-Extensions-HybridCache,Total Distributed Cache Misses,Metric,1
+12/31/2026 10:24:42,Microsoft-Extensions-HybridCache,Total Data Queries,Metric,1
+12/31/2026 10:24:42,Microsoft-Extensions-HybridCache,Current Data Queries,Metric,0
+12/31/2026 10:24:42,Microsoft-Extensions-HybridCache,Current Distributed Cache Fetches,Metric,0
+12/31/2026 10:24:42,Microsoft-Extensions-HybridCache,Total Local Cache Writes,Metric,2
+12/31/2026 10:24:42,Microsoft-Extensions-HybridCache,Total Distributed Cache Writes,Metric,1
+12/31/2026 10:24:42,Microsoft-Extensions-HybridCache,Total Stampede Joins,Metric,98
+12/31/2026 10:24:42,Microsoft-Extensions-HybridCache,Total Tag Invalidations,Metric,0
+12/31/2026 10:24:43,Microsoft-Extensions-HybridCache,Total Local Cache Hits,Metric,1122193
+12/31/2026 10:24:43,Microsoft-Extensions-HybridCache,Total Local Cache Misses,Metric,100
+12/31/2026 10:24:43,Microsoft-Extensions-HybridCache,Total Distributed Cache Hits,Metric,1
+12/31/2026 10:24:43,Microsoft-Extensions-HybridCache,Total Distributed Cache Misses,Metric,1
+12/31/2026 10:24:43,Microsoft-Extensions-HybridCache,Total Data Queries,Metric,1
+12/31/2026 10:24:43,Microsoft-Extensions-HybridCache,Current Data Queries,Metric,0
+12/31/2026 10:24:43,Microsoft-Extensions-HybridCache,Current Distributed Cache Fetches,Metric,0
+12/31/2026 10:24:43,Microsoft-Extensions-HybridCache,Total Local Cache Writes,Metric,2
+12/31/2026 10:24:43,Microsoft-Extensions-HybridCache,Total Distributed Cache Writes,Metric,1
+12/31/2026 10:24:43,Microsoft-Extensions-HybridCache,Total Stampede Joins,Metric,98
+12/31/2026 10:24:43,Microsoft-Extensions-HybridCache,Total Tag Invalidations,Metric,0
+12/31/2026 10:24:44,Microsoft-Extensions-HybridCache,Total Local Cache Hits,Metric,1132095
+12/31/2026 10:24:44,Microsoft-Extensions-HybridCache,Total Local Cache Misses,Metric,100
+12/31/2026 10:24:44,Microsoft-Extensions-HybridCache,Total Distributed Cache Hits,Metric,1
+12/31/2026 10:24:44,Microsoft-Extensions-HybridCache,Total Distributed Cache Misses,Metric,1
+12/31/2026 10:24:44,Microsoft-Extensions-HybridCache,Total Data Queries,Metric,1
+12/31/2026 10:24:44,Microsoft-Extensions-HybridCache,Current Data Queries,Metric,0
+12/31/2026 10:24:44,Microsoft-Extensions-HybridCache,Current Distributed Cache Fetches,Metric,0
+12/31/2026 10:24:44,Microsoft-Extensions-HybridCache,Total Local Cache Writes,Metric,2
+12/31/2026 10:24:44,Microsoft-Extensions-HybridCache,Total Distributed Cache Writes,Metric,1
+12/31/2026 10:24:44,Microsoft-Extensions-HybridCache,Total Stampede Joins,Metric,98
+12/31/2026 10:24:44,Microsoft-Extensions-HybridCache,Total Tag Invalidations,Metric,0
+12/31/2026 10:24:45,Microsoft-Extensions-HybridCache,Total Local Cache Hits,Metric,1132095
+12/31/2026 10:24:45,Microsoft-Extensions-HybridCache,Total Local Cache Misses,Metric,100
+12/31/2026 10:24:45,Microsoft-Extensions-HybridCache,Total Distributed Cache Hits,Metric,1
+12/31/2026 10:24:45,Microsoft-Extensions-HybridCache,Total Distributed Cache Misses,Metric,1
+12/31/2026 10:24:45,Microsoft-Extensions-HybridCache,Total Data Queries,Metric,1
+12/31/2026 10:24:45,Microsoft-Extensions-HybridCache,Current Data Queries,Metric,0
+12/31/2026 10:24:45,Microsoft-Extensions-HybridCache,Current Distributed Cache Fetches,Metric,0
+12/31/2026 10:24:45,Microsoft-Extensions-HybridCache,Total Local Cache Writes,Metric,2
+12/31/2026 10:24:45,Microsoft-Extensions-HybridCache,Total Distributed Cache Writes,Metric,1
+12/31/2026 10:24:45,Microsoft-Extensions-HybridCache,Total Stampede Joins,Metric,98
+12/31/2026 10:24:45,Microsoft-Extensions-HybridCache,Total Tag Invalidations,Metric,0
+12/31/2026 10:24:46,Microsoft-Extensions-HybridCache,Total Local Cache Hits,Metric,1132095
+12/31/2026 10:24:46,Microsoft-Extensions-HybridCache,Total Local Cache Misses,Metric,100
+12/31/2026 10:24:46,Microsoft-Extensions-HybridCache,Total Distributed Cache Hits,Metric,1
+12/31/2026 10:24:46,Microsoft-Extensions-HybridCache,Total Distributed Cache Misses,Metric,1
+12/31/2026 10:24:46,Microsoft-Extensions-HybridCache,Total Data Queries,Metric,1
+12/31/2026 10:24:46,Microsoft-Extensions-HybridCache,Current Data Queries,Metric,0
+12/31/2026 10:24:46,Microsoft-Extensions-HybridCache,Current Distributed Cache Fetches,Metric,0
+12/31/2026 10:24:46,Microsoft-Extensions-HybridCache,Total Local Cache Writes,Metric,2
+12/31/2026 10:24:46,Microsoft-Extensions-HybridCache,Total Distributed Cache Writes,Metric,1
+12/31/2026 10:24:46,Microsoft-Extensions-HybridCache,Total Stampede Joins,Metric,98
+12/31/2026 10:24:46,Microsoft-Extensions-HybridCache,Total Tag Invalidations,Metric,0
+12/31/2026 10:24:47,Microsoft-Extensions-HybridCache,Total Local Cache Hits,Metric,1132095
+12/31/2026 10:24:47,Microsoft-Extensions-HybridCache,Total Local Cache Misses,Metric,100
+12/31/2026 10:24:47,Microsoft-Extensions-HybridCache,Total Distributed Cache Hits,Metric,1
+12/31/2026 10:24:47,Microsoft-Extensions-HybridCache,Total Distributed Cache Misses,Metric,1
+12/31/2026 10:24:47,Microsoft-Extensions-HybridCache,Total Data Queries,Metric,1
+12/31/2026 10:24:47,Microsoft-Extensions-HybridCache,Current Data Queries,Metric,0
+12/31/2026 10:24:47,Microsoft-Extensions-HybridCache,Current Distributed Cache Fetches,Metric,0
+12/31/2026 10:24:47,Microsoft-Extensions-HybridCache,Total Local Cache Writes,Metric,2
+12/31/2026 10:24:47,Microsoft-Extensions-HybridCache,Total Distributed Cache Writes,Metric,1
+12/31/2026 10:24:47,Microsoft-Extensions-HybridCache,Total Stampede Joins,Metric,98
+12/31/2026 10:24:47,Microsoft-Extensions-HybridCache,Total Tag Invalidations,Metric,0
+12/31/2026 10:24:48,Microsoft-Extensions-HybridCache,Total Local Cache Hits,Metric,1132095
+12/31/2026 10:24:48,Microsoft-Extensions-HybridCache,Total Local Cache Misses,Metric,100
+12/31/2026 10:24:48,Microsoft-Extensions-HybridCache,Total Distributed Cache Hits,Metric,1
+12/31/2026 10:24:48,Microsoft-Extensions-HybridCache,Total Distributed Cache Misses,Metric,1
+12/31/2026 10:24:48,Microsoft-Extensions-HybridCache,Total Data Queries,Metric,1
+12/31/2026 10:24:48,Microsoft-Extensions-HybridCache,Current Data Queries,Metric,0
+12/31/2026 10:24:48,Microsoft-Extensions-HybridCache,Current Distributed Cache Fetches,Metric,0
+12/31/2026 10:24:48,Microsoft-Extensions-HybridCache,Total Local Cache Writes,Metric,2
+12/31/2026 10:24:48,Microsoft-Extensions-HybridCache,Total Distributed Cache Writes,Metric,1
+12/31/2026 10:24:48,Microsoft-Extensions-HybridCache,Total Stampede Joins,Metric,98
+12/31/2026 10:24:48,Microsoft-Extensions-HybridCache,Total Tag Invalidations,Metric,0
