@@ -1,0 +1,136 @@
+04:52:42.191 info: QuotesMessaging.QuoteEventWorker[0] [audit-A/quote-audit] STARTED pid=36701
+04:52:42.192 info: Microsoft.Hosting.Lifetime[0] Application started. Press Ctrl+C to shut down.
+04:52:42.192 info: Microsoft.Hosting.Lifetime[0] Hosting environment: Production
+04:52:42.192 info: Microsoft.Hosting.Lifetime[0] Content root path: /private/tmp/claude-501/s/954343857537/scratchpad/evidence
+04:52:43.273 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-1 Seq=1 Delivery=1
+04:52:43.591 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] APPLIED MessageId=quote-published-1 Seq=1 Delivery=1
+04:52:43.749 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-1 Seq=1 Delivery=1
+04:52:43.760 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-2 Seq=2 Delivery=1
+04:52:44.213 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] APPLIED MessageId=quote-published-2 Seq=2 Delivery=1
+04:52:44.342 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-2 Seq=2 Delivery=1
+04:52:44.353 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-3 Seq=3 Delivery=1
+04:52:44.654 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] APPLIED MessageId=quote-published-3 Seq=3 Delivery=1
+04:52:44.681 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-3 Seq=3 Delivery=1
+04:52:44.692 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-4 Seq=4 Delivery=1
+04:52:44.994 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] APPLIED MessageId=quote-published-4 Seq=4 Delivery=1
+04:52:45.059 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-4 Seq=4 Delivery=1
+04:52:45.070 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-5 Seq=5 Delivery=1
+04:52:45.372 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] APPLIED MessageId=quote-published-5 Seq=5 Delivery=1
+04:52:45.486 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-5 Seq=5 Delivery=1
+04:52:45.495 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-6 Seq=6 Delivery=1
+04:52:45.797 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] APPLIED MessageId=quote-published-6 Seq=6 Delivery=1
+04:52:45.923 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-6 Seq=6 Delivery=1
+04:52:45.932 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-7 Seq=7 Delivery=1
+04:52:46.234 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] APPLIED MessageId=quote-published-7 Seq=7 Delivery=1
+04:52:46.261 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-7 Seq=7 Delivery=1
+04:52:46.270 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-8 Seq=8 Delivery=1
+04:52:46.572 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] APPLIED MessageId=quote-published-8 Seq=8 Delivery=1
+04:52:46.670 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-8 Seq=8 Delivery=1
+04:52:46.680 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-9 Seq=9 Delivery=1
+04:52:46.981 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] APPLIED MessageId=quote-published-9 Seq=9 Delivery=1
+04:52:47.108 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-9 Seq=9 Delivery=1
+04:52:47.119 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-10 Seq=10 Delivery=1
+04:52:47.421 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] APPLIED MessageId=quote-published-10 Seq=10 Delivery=1
+04:52:47.471 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-10 Seq=10 Delivery=1
+04:52:47.480 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-11 Seq=11 Delivery=1
+04:52:47.782 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] APPLIED MessageId=quote-published-11 Seq=11 Delivery=1
+04:52:47.809 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-11 Seq=11 Delivery=1
+04:52:47.818 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-12 Seq=12 Delivery=1
+04:52:48.120 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] APPLIED MessageId=quote-published-12 Seq=12 Delivery=1
+04:52:48.202 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-12 Seq=12 Delivery=1
+04:52:48.212 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-13 Seq=13 Delivery=1
+04:52:48.514 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] APPLIED MessageId=quote-published-13 Seq=13 Delivery=1
+04:52:48.590 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-13 Seq=13 Delivery=1
+04:52:48.599 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-14 Seq=14 Delivery=1
+04:52:48.901 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] APPLIED MessageId=quote-published-14 Seq=14 Delivery=1
+04:52:48.966 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-14 Seq=14 Delivery=1
+04:52:48.975 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-15 Seq=15 Delivery=1
+04:52:49.278 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] APPLIED MessageId=quote-published-15 Seq=15 Delivery=1
+04:52:49.308 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-15 Seq=15 Delivery=1
+04:52:49.318 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-16 Seq=16 Delivery=1
+04:52:49.620 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] APPLIED MessageId=quote-published-16 Seq=16 Delivery=1
+04:52:49.653 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-16 Seq=16 Delivery=1
+04:52:49.662 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-17 Seq=17 Delivery=1
+04:52:49.965 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] APPLIED MessageId=quote-published-17 Seq=17 Delivery=1
+04:52:50.033 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-17 Seq=17 Delivery=1
+04:52:50.042 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-18 Seq=18 Delivery=1
+04:52:50.345 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] APPLIED MessageId=quote-published-18 Seq=18 Delivery=1
+04:52:50.465 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-18 Seq=18 Delivery=1
+04:52:50.474 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-19 Seq=19 Delivery=1
+04:52:50.776 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] APPLIED MessageId=quote-published-19 Seq=19 Delivery=1
+04:52:50.795 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-19 Seq=19 Delivery=1
+04:52:50.805 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-20 Seq=20 Delivery=1
+04:52:51.107 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] APPLIED MessageId=quote-published-20 Seq=20 Delivery=1
+04:52:51.203 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-20 Seq=20 Delivery=1
+04:52:52.471 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-101 Seq=21 Delivery=1
+04:52:52.773 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] APPLIED MessageId=quote-published-101 Seq=21 Delivery=1
+04:52:52.794 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-101 Seq=21 Delivery=1
+04:52:52.805 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-101 Seq=22 Delivery=1
+04:52:53.107 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] DUPLICATE, no business change MessageId=quote-published-101 Seq=22 Delivery=1
+04:52:53.218 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-101 Seq=22 Delivery=1
+04:52:53.227 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-102 Seq=23 Delivery=1
+04:52:53.529 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] APPLIED MessageId=quote-published-102 Seq=23 Delivery=1
+04:52:53.598 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-102 Seq=23 Delivery=1
+04:52:53.607 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-102 Seq=24 Delivery=1
+04:52:53.909 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] DUPLICATE, no business change MessageId=quote-published-102 Seq=24 Delivery=1
+04:52:54.034 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-102 Seq=24 Delivery=1
+04:52:54.044 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-103 Seq=25 Delivery=1
+04:52:54.346 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] APPLIED MessageId=quote-published-103 Seq=25 Delivery=1
+04:52:54.481 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-103 Seq=25 Delivery=1
+04:52:54.491 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-103 Seq=26 Delivery=1
+04:52:54.792 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] DUPLICATE, no business change MessageId=quote-published-103 Seq=26 Delivery=1
+04:52:54.810 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-103 Seq=26 Delivery=1
+04:52:54.819 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-104 Seq=27 Delivery=1
+04:52:55.272 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] APPLIED MessageId=quote-published-104 Seq=27 Delivery=1
+04:52:55.357 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-104 Seq=27 Delivery=1
+04:52:55.366 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-104 Seq=28 Delivery=1
+04:52:55.668 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] DUPLICATE, no business change MessageId=quote-published-104 Seq=28 Delivery=1
+04:52:55.764 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-104 Seq=28 Delivery=1
+04:52:55.774 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-105 Seq=29 Delivery=1
+04:52:56.075 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] APPLIED MessageId=quote-published-105 Seq=29 Delivery=1
+04:52:56.107 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-105 Seq=29 Delivery=1
+04:52:56.117 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-105 Seq=30 Delivery=1
+04:52:56.569 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] DUPLICATE, no business change MessageId=quote-published-105 Seq=30 Delivery=1
+04:52:56.687 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-105 Seq=30 Delivery=1
+04:52:56.697 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-106 Seq=31 Delivery=1
+04:52:56.999 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] APPLIED MessageId=quote-published-106 Seq=31 Delivery=1
+04:52:57.027 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-106 Seq=31 Delivery=1
+04:52:57.038 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-106 Seq=32 Delivery=1
+04:52:57.338 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] DUPLICATE, no business change MessageId=quote-published-106 Seq=32 Delivery=1
+04:52:57.372 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-106 Seq=32 Delivery=1
+04:52:57.381 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-107 Seq=33 Delivery=1
+04:52:57.684 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] APPLIED MessageId=quote-published-107 Seq=33 Delivery=1
+04:52:57.724 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-107 Seq=33 Delivery=1
+04:52:57.736 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-107 Seq=34 Delivery=1
+04:52:58.038 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] DUPLICATE, no business change MessageId=quote-published-107 Seq=34 Delivery=1
+04:52:58.075 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-107 Seq=34 Delivery=1
+04:52:58.084 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-108 Seq=35 Delivery=1
+04:52:58.386 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] APPLIED MessageId=quote-published-108 Seq=35 Delivery=1
+04:52:58.480 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-108 Seq=35 Delivery=1
+04:52:58.492 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-108 Seq=36 Delivery=1
+04:52:58.793 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] DUPLICATE, no business change MessageId=quote-published-108 Seq=36 Delivery=1
+04:52:58.825 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-108 Seq=36 Delivery=1
+04:52:58.834 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-109 Seq=37 Delivery=1
+04:52:59.136 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] APPLIED MessageId=quote-published-109 Seq=37 Delivery=1
+04:52:59.168 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-109 Seq=37 Delivery=1
+04:52:59.177 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-109 Seq=38 Delivery=1
+04:52:59.478 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] DUPLICATE, no business change MessageId=quote-published-109 Seq=38 Delivery=1
+04:52:59.572 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-109 Seq=38 Delivery=1
+04:52:59.584 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-110 Seq=39 Delivery=1
+04:52:59.886 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] APPLIED MessageId=quote-published-110 Seq=39 Delivery=1
+04:53:00.021 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-110 Seq=39 Delivery=1
+04:53:00.031 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-110 Seq=40 Delivery=1
+04:53:00.332 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] DUPLICATE, no business change MessageId=quote-published-110 Seq=40 Delivery=1
+04:53:00.420 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] COMPLETED MessageId=quote-published-110 Seq=40 Delivery=1
+04:53:01.645 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-901 Seq=41 Delivery=1
+04:53:01.948 fail: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] FAILED (InvalidQuoteEventException: QuoteId, Author and Text are required.) MessageId=quote-published-901 Seq=41 Delivery=1
+04:53:01.975 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] ABANDONED MessageId=quote-published-901 Seq=41 Delivery=1
+04:53:01.985 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-901 Seq=41 Delivery=2
+04:53:02.287 fail: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] FAILED (InvalidQuoteEventException: QuoteId, Author and Text are required.) MessageId=quote-published-901 Seq=41 Delivery=2
+04:53:02.302 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] ABANDONED MessageId=quote-published-901 Seq=41 Delivery=2
+04:53:02.313 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] RECEIVED MessageId=quote-published-901 Seq=41 Delivery=3
+04:53:02.615 fail: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] FAILED (InvalidQuoteEventException: QuoteId, Author and Text are required.) MessageId=quote-published-901 Seq=41 Delivery=3
+04:53:02.632 info: QuotesMessaging.QuoteEventHandler[0] [audit-A/quote-audit] ABANDONED MessageId=quote-published-901 Seq=41 Delivery=3
+04:53:05.882 info: Microsoft.Hosting.Lifetime[0] Application is shutting down...
+04:53:05.883 info: QuotesMessaging.QuoteEventWorker[0] [audit-A] STOPPING
+04:53:05.893 info: QuotesMessaging.QuoteEventWorker[0] [audit-A] STOPPED cleanly

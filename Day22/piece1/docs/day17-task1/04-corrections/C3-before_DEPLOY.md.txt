@@ -1,0 +1,80 @@
+# Deployment runbook
+
+Run from `Day17/piece1` in zsh, signed in with `az login` as the subscription owner, after `az acr login -n acrquotesapimfrk4hsbtrzgk`.
+Nothing here is automatic: the GitHub workflow publishes only the static files.
+
+## 1. App registration for the API (the token's audience; no secret is created)
+
+```sh
+az provider register --namespace Microsoft.Web --wait
+APP_ID=$(az ad app create --display-name quotesapi-week1 --sign-in-audience AzureADMyOrg \
+  --requested-access-token-version 2 --query appId -o tsv)
+az ad app update --id $APP_ID --identifier-uris api://$APP_ID
+az ad sp create --id $APP_ID
+```
+
+Version 2 matters: a v1 token has another issuer and audience format and the API answers 401.
+
+## 2. Images
+
+```sh
+ACR=acrquotesapimfrk4hsbtrzgk.azurecr.io
+dotnet publish QuotesGateway --os linux --arch x64 -c Release /t:PublishContainer -p:ContainerRegistry=$ACR -p:ContainerImageTag=day17
+dotnet publish QuotesApi --os linux --arch x64 -c Release /t:PublishContainer -p:ContainerRegistry=$ACR \
+  -p:ContainerRepository=quotes-api/api-quotes-dev -p:ContainerImageTag=day17
+```
+
+The running image keeps its own tag: `quotes-api/api-quotes-dev:azd-deploy-1796981623`
+(`sha256:53b4bb6c0b06093c86b60c5239c559e876aa2d51134361c92238646cb2e06865`).
+
+## 3. New resources (does not touch `quotesapi`)
+
+```sh
+az deployment group what-if -g thinkschool-rg -f infra/main.bicep -p apiAudience=$APP_ID gatewayImage=$ACR/quotes-gateway:day17
+az deployment group create  -g thinkschool-rg -n day17 -f infra/main.bicep -p apiAudience=$APP_ID gatewayImage=$ACR/quotes-gateway:day17 \
+  --query properties.outputs
+```
+
+The gateway already works against the current API, which ignores the extra header. Check
+`https://quotes-gateway…/api/quotes` before step 4.
+
+## 4. New revision of `quotesapi`
+
+From here on, direct calls to the Week-1 URL get 401. The URL, identity, signing key and monitoring settings stay.
+
+```sh
+PRINCIPAL=$(az identity show -g thinkschool-rg -n id-quotes-gateway --query principalId -o tsv)
+read -s "PW?Demo password (long and random): "
+HASH=$(printf %s "$PW" | htpasswd -niBC 12 demo | cut -d: -f2 | head -1); unset PW
+az containerapp secret set -g thinkschool-rg -n quotesapi --secrets "demo-password-hash=$HASH" -o none; unset HASH
+az containerapp update -g thinkschool-rg -n quotesapi --image $ACR/quotes-api/api-quotes-dev:day17 --set-env-vars \
+  Gateway__TenantId=$(az account show --query tenantId -o tsv) Gateway__Audience=$APP_ID Gateway__PrincipalId=$PRINCIPAL \
+  Demo__Email=<demo e-mail> Demo__PasswordHash=secretref:demo-password-hash -o none
+```
+
+If a setting is missing the new revision does not start, and the old one keeps serving.
+
+## 5. GitHub (public identifiers, so variables and not secrets)
+
+```sh
+gh variable set DAY17_AZURE_CLIENT_ID --body "$(az identity show -g thinkschool-rg -n id-github-quotesweb --query clientId -o tsv)"
+gh variable set DAY17_AZURE_TENANT_ID --body "$(az account show --query tenantId -o tsv)"
+gh variable set DAY17_AZURE_SUBSCRIPTION_ID --body "$(az account show --query id -o tsv)"
+```
+
+Merging to `main` then builds, tests and publishes the site.
+
+## Rollback
+
+```sh
+# The API exactly as before: old image, old settings, public again.
+az containerapp revision copy -g thinkschool-rg -n quotesapi --from-revision quotesapi--0000002
+# Everything added in step 3 and 1.
+az staticwebapp delete -g thinkschool-rg -n swa-quotesweb
+az containerapp delete -g thinkschool-rg -n quotes-gateway
+az role assignment delete --assignee <principal of id-quotes-gateway / id-github-quotesweb>
+az identity delete -g thinkschool-rg -n id-quotes-gateway
+az identity delete -g thinkschool-rg -n id-github-quotesweb
+az role definition delete --name 'Static Web App Deployer (thinkschool-rg)' --scope <resource group id>
+az ad app delete --id $APP_ID
+```

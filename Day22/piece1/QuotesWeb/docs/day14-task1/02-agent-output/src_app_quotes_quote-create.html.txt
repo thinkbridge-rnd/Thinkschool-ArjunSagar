@@ -1,0 +1,121 @@
+<section class="create" aria-labelledby="create-heading">
+  <h2 id="create-heading">Add a quote</h2>
+
+  <div class="auth">
+    @if (auth.isSignedIn()) {
+      <p class="signed-in" #signedInStatus tabindex="-1" role="status">
+        Signed in as <strong>{{ auth.userEmail() }}</strong>
+      </p>
+      <button type="button" class="button" (click)="signOut()">Sign out</button>
+    } @else {
+      <form class="signin" [formGroup]="loginForm" (ngSubmit)="signIn()" aria-labelledby="signin-heading">
+        <h3 id="signin-heading">Sign in to add quotes</h3>
+        @if (signInNotice(); as notice) {
+          <p class="notice" id="signin-notice" role="alert">{{ notice }}</p>
+        }
+        <div class="signin-fields">
+          <div class="field">
+            <label for="signin-email">Email</label>
+            <input
+              id="signin-email"
+              #emailInput
+              type="email"
+              formControlName="email"
+              autocomplete="username"
+              [readOnly]="loginPending()"
+              [attr.aria-invalid]="emailError() ? 'true' : null"
+              [attr.aria-describedby]="emailError() ? 'signin-email-error' : signInNotice() ? 'signin-notice' : null"
+            />
+            <p class="field-error" id="signin-email-error" aria-live="polite">{{ emailError() }}</p>
+          </div>
+          <div class="field">
+            <label for="signin-password">Password</label>
+            <input
+              id="signin-password"
+              #passwordInput
+              type="password"
+              formControlName="password"
+              autocomplete="current-password"
+              [readOnly]="loginPending()"
+              [attr.aria-invalid]="passwordError() || loginError() ? 'true' : null"
+              [attr.aria-describedby]="passwordError() ? 'signin-password-error' : loginError() ? 'signin-login-error' : null"
+            />
+            <p class="field-error" id="signin-password-error" aria-live="polite">{{ passwordError() }}</p>
+          </div>
+        </div>
+        @if (loginError(); as message) {
+          <p class="form-error" id="signin-login-error" role="alert">{{ message }}</p>
+        }
+        <button type="submit" class="button" [attr.aria-disabled]="loginPending() ? 'true' : null">
+          {{ loginPending() ? 'Signing in…' : 'Sign in' }}
+        </button>
+      </form>
+    }
+  </div>
+
+  <form class="quote-form" [formGroup]="form" (ngSubmit)="submit()" aria-label="New quote">
+    <div class="field">
+      <label for="quote-author">Author <span class="required">(required)</span></label>
+      <input
+        id="quote-author"
+        #authorInput
+        type="text"
+        formControlName="author"
+        autocomplete="off"
+        [readOnly]="submitting()"
+        [attr.aria-readonly]="submitting() ? 'true' : null"
+        [attr.aria-invalid]="authorView().showErrors ? 'true' : null"
+        [attr.aria-describedby]="authorView().showErrors ? 'quote-author-hint quote-author-error' : 'quote-author-hint'"
+      />
+      <p class="hint" id="quote-author-hint">Up to {{ authorMax }} characters. <span class="count">{{ authorLength() }} / {{ authorMax }}</span></p>
+      <p class="field-error" id="quote-author-error" aria-live="polite">
+        @if (authorView().showErrors) {
+          @for (m of authorView().messages; track m) {
+            <span>{{ m }}</span>
+          }
+        }
+      </p>
+    </div>
+
+    <div class="field">
+      <label for="quote-text">Quote <span class="required">(required)</span></label>
+      <textarea
+        id="quote-text"
+        #textInput
+        rows="4"
+        formControlName="text"
+        [readOnly]="submitting()"
+        [attr.aria-readonly]="submitting() ? 'true' : null"
+        [attr.aria-invalid]="textView().showErrors ? 'true' : null"
+        [attr.aria-describedby]="textView().showErrors ? 'quote-text-hint quote-text-error' : 'quote-text-hint'"
+      ></textarea>
+      <p class="hint" id="quote-text-hint">Up to {{ textMax }} characters. <span class="count">{{ textLength() }} / {{ textMax }}</span></p>
+      <p class="field-error" id="quote-text-error" aria-live="polite">
+        @if (textView().showErrors) {
+          @for (m of textView().messages; track m) {
+            <span>{{ m }}</span>
+          }
+        }
+      </p>
+    </div>
+
+    @if (submitError(); as message) {
+      <p class="form-error" role="alert">{{ message }}</p>
+    }
+
+    <div class="actions">
+      <button type="submit" class="button primary" [attr.aria-disabled]="submitting() ? 'true' : null">
+        {{ submitting() ? 'Adding…' : 'Add quote' }}
+      </button>
+    </div>
+
+    @if (status() === 'success' && createdQuote(); as quote) {
+      <div class="success" role="status">
+        <p #successHeading tabindex="-1">
+          Quote <strong>#{{ quote.id }}</strong> by {{ quote.author }} was added.
+        </p>
+        <button type="button" class="button" (click)="viewCreated()">View created quote</button>
+      </div>
+    }
+  </form>
+</section>

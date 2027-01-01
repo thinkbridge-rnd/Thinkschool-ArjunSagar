@@ -1,0 +1,12 @@
+Existing tests, before the additions
+NOT DETECTED [existing tests] 'readonly' removed from Quote.id:        Tests  80 passed (80)
+NOT DETECTED [existing tests] 'readonly' removed from Quote.author:        Tests  80 passed (80)
+DETECTED [existing tests] 'readonly' removed from Quote.text: ✘ [ERROR] TS2578: Unused '@ts-expect-error' directive. [plugin angular-compiler]; 
+NOT DETECTED [existing tests] ignored Previous still closes or abandons the quote:        Tests  80 passed (80)
+
+With the additions
+DETECTED [new tests] 'readonly' removed from Quote.id: ✘ [ERROR] TS2578: Unused '@ts-expect-error' directive. [plugin angular-compiler]; 
+DETECTED [new tests] 'readonly' removed from Quote.author: ✘ [ERROR] TS2578: Unused '@ts-expect-error' directive. [plugin angular-compiler]; 
+DETECTED [new tests] 'readonly' removed from Quote.text: ✘ [ERROR] TS2578: Unused '@ts-expect-error' directive. [plugin angular-compiler]; 
+DETECTED [new tests] ignored Previous still closes or abandons the quote: × Previous: the same, for a quote being opened and for an open one; ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 80 passed (81)
